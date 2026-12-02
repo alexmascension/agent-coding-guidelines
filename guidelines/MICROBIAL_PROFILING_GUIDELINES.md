@@ -1,6 +1,6 @@
 # Microbial profiling of host RNA-seq leftovers: guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.0.0 (2026-12-02)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.1.0 (2026-12-02)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
@@ -183,6 +183,8 @@
   * *Why:* an analysis notebook reviewed for this guide (local experience) computed host counts with the filter of the
     non-host counts, so both columns were equal and the derived "unmapped" column was wrong; an invariant check
     catches this on the first run.
+  * Recipe: `recipes/microbial/qc.py` (`host_removal_qc`: QC table with fractions; `QCInvariantError` lists every
+    violated invariant).
 
 ## 5. Reference databases
 
@@ -202,6 +204,8 @@
   several taxa to their lowest common ancestor (LCA).**
   * *Why:* duplicated accessions otherwise go to one arbitrary taxon. In the ALS reprocessing (local experience), the
     RefSeq protein-to-taxon map went from 78,505,495 to 65,940,148 accessions, 5,775,427 of them resolved by LCA.
+  * Recipe: `recipes/microbial/taxonomy.py` (`collapse_accessions` and a command line that streams an accession map
+    sorted by accession; refuses unsorted input and existing outputs).
 * `MPROF-DB-005` **Bracken needs one database build per read length**; build every read length present in the cohort
   [Lu 2017].
 * `MPROF-DB-006` **Write a manifest next to each database**: tool and version, build parameters, checksum of the
@@ -237,6 +241,8 @@
     genera [Ascensión 2025].
 * `MPROF-PROF-006` **KrakenUniq: filter on unique k-mers per taxon.** `--hll-precision` sets the precision of the
   cardinality estimate and does not filter anything [Breitwieser 2018].
+  * Recipe: `recipes/microbial/krakenuniq.py` (`read_report`, `kmer_filter` with the thresholds of the tiers below;
+    lenient uses 500).
 * `MPROF-PROF-007` Marker-gene profilers (MetaPhlAn [Blanco-Míguez 2023]) MAY be added as a further strategy. An
   RNA-seq benchmark recommended Kraken2 complemented with MetaPhlAn [Jurado-Rueda 2023].
   * *Trade-off:* markers are protein-coding genes, so in RNA data their counts reflect expression, and rRNA reads,
@@ -273,11 +279,14 @@ the filter is the unique k-mer threshold.
 * `MPROF-STD-003` **Keep three states apart: a count above 0; 0 (the profiler ran and did not report the taxon);
   missing (the profiler failed or did not run on that sample).** Missing MUST NOT be set to 0 (`STAT-EXPL-002`).
   * *Why:* merging the two inflates zeros for profilers that failed and hides failures.
+  * Recipe: `recipes/microbial/counts.py` (`three_state_table` from long counts and a table of runs with status
+    `ok`, `failed` or `not_run`).
 * `MPROF-STD-004` **Key every table by taxon identifier**, not by name; names collide across ranks and kingdoms.
 * `MPROF-STD-005` **Remove host taxa (the host's lineage) and unclassified reads from the microbial table before any
   compositional transformation**; their counts go to the QC table (`MPROF-HOST-004`).
   * *Why:* the host dominates the composition, so the composition of the rest reflects host removal rather than
     microbes.
+  * Recipe: `recipes/microbial/counts.py` (`remove_host_and_unclassified`, `per_million_nonhost`).
 
 ## 8. Quality control of the profiles
 
@@ -299,6 +308,8 @@ the filter is the unique k-mer threshold.
   curve has no clear knee. Check the threshold on the in silico controls.
   * *Why:* most false positives sit in the low tail; a knee is a criterion that does not depend on the outcome.
   * *Trade-off:* rare true taxa are lost; that is the price of specificity in low-biomass data.
+  * Recipe: `recipes/microbial/detection.py` (`knee_threshold`, `apply_detection_limit` with a report of the
+    threshold and its source per profiler).
 
 ## 9. Consensus across profilers
 
@@ -312,6 +323,7 @@ the filter is the unique k-mer threshold.
   4. **The contaminant layer** (§10), applied on top of any of the above.
   * *Why:* intersecting classifiers removed most false positive species, and a detection limit removed more
     [Garrido-Sanz 2022].
+  * Recipe: `recipes/microbial/detection.py` (`strategy_vote`; missing when too few strategies ran).
 * `MPROF-CONS-002` **Count agreement by strategy, not by profiler.** A plain vote of k of n profilers MUST NOT be the
   primary detection rule.
   * *Why:* two k-mer profilers on one database are not independent evidence; a k-of-n vote counts correlated
@@ -336,6 +348,7 @@ the filter is the unique k-mer threshold.
   * *Why:* the original flags use raw counts (coefficient of variation above 1, minimum below 100 reads, mean below
     250 reads), which depend on depth and on each profiler's scale, so the same taxon gets different flags in deep and
     shallow libraries.
+  * Recipe: `recipes/microbial/detection.py` (`flag_scores`; the default thresholds are placeholders to calibrate).
 * `MPROF-CONS-006` **Genome evidence for candidate taxa is gathered by pooling reads across samples** (or per group)
   when per-sample depth is too low: re-align the reads assigned to the taxon to its genomes and to the host, and test
   breadth and evenness of coverage. Assembly of pooled non-host reads MAY be added.
@@ -352,6 +365,8 @@ the filter is the unique k-mer threshold.
     can be found from their recurrence across samples [Liu 2022b].
   * *Deviate when:* batch and condition are confounded; the screen then cannot separate them, and the study reports
     the comparison as confounded (`STAT-BATCH-004`).
+  * Recipe: `recipes/microbial/contaminants.py` (`batch_screen`: chi-square of presence against batch with
+    Benjamini-Hochberg, Cramér's V against batch and condition, and the batch-condition association).
 * `MPROF-CONT-002` **With blanks, add a control-based method**: decontam's prevalence mode (taxa more prevalent in
   blanks than in samples) and frequency mode (taxa whose frequency falls as input rises) [Davis 2018], or source
   modelling with SCRuB [Austin 2023], read subtraction with microDecon [McKnight 2019], or control-aware comparison
@@ -364,6 +379,8 @@ the filter is the unique k-mer threshold.
   contaminants [Salter 2014; Weiss 2014], water-system contaminants such as *Bradyrhizobium* [Laurence 2014], and
   skin flora such as *Cutibacterium acnes* [Mollerup 2016]. A genus on such a list needs the evidence of §11 before
   it is reported in a claim of type (b) or (c).
+  * Recipe: `recipes/microbial/contaminants.py` (`annotate_genera` with the shipped list of the genera of Table 1 of
+    [Salter 2014] and *Cutibacterium*; a project MAY extend it with the genera of its blanks).
 * `MPROF-CONT-005` Prevalence and abundance filters reduce technical noise and complement contaminant removal; they
   do not replace it [Cao 2021].
 
@@ -492,7 +509,19 @@ applies this guide:
 
 ## 16. Implementation
 
-Planned recipes for version 1.1.0 (listed in `TODO.md`): KrakenUniq unique k-mer filter, LCA collapse of a protein
-accession map, taxpasta tables at fixed ranks, the three-state count table with the strategy-aware vote and the
-compositional flag score, the knee-based detection limit, the host-removal QC table with its invariants, contaminant
-annotation, and batch-structured contaminant screening.
+| Task | Tool or recipe |
+|---|---|
+| Database builds | nf-core/createtaxdb (pinned release) |
+| Profiling | nf-core/taxprofiler (pinned release) |
+| Standardized tables | taxpasta |
+| LCA collapse of a protein accession map | `recipes/microbial/taxonomy.py` |
+| KrakenUniq unique k-mer filter | `recipes/microbial/krakenuniq.py` |
+| Three-state count table, host removal, reads per million non-host | `recipes/microbial/counts.py` |
+| Host-removal QC table and invariants | `recipes/microbial/qc.py` |
+| Knee-based detection limit, strategy-aware vote, compositional flag score | `recipes/microbial/detection.py` |
+| Contaminant annotation, batch-structured screen | `recipes/microbial/contaminants.py` |
+| Contaminant removal with blanks | decontam, SCRuB, microDecon (external) |
+| Differential abundance | ANCOM-BC2, LinDA, ALDEx2, MaAsLin2 (external, R) |
+
+Tests on synthetic data check the contract of each recipe (`recipes/README.md`), not the performance of the method on
+real data; the thresholds of a study are calibrated on its in silico controls (`MPROF-PROF-004`).

@@ -26,12 +26,10 @@ would go; remove an item in the change that completes it.
   documentation, local experience) and state the scope of comparative claims (datasets, criterion); trace each
   MUST/MUST NOT, threshold and superlative to the passage or figure of its source (audit §1.15).
 - `OMICS_REFERENCES.md` [Hennig 2007]: the note is empty; no abstract was accessible (CrossRef, Europe PMC).
-- `MICROBIAL_PROFILING_GUIDELINES.md` 1.1.0: recipes in `recipes/microbial/` with tests (§16): KrakenUniq unique
-  k-mer filter, LCA collapse of a protein accession map, taxpasta tables at fixed ranks, three-state count table with
-  the strategy-aware vote and the compositional flag score, knee-based detection limit, host-removal QC table with
-  invariants, contaminant annotation with a versioned genus list, batch-structured contaminant screen.
 - `MICROBIAL_PROFILING_GUIDELINES.md`: long reads, non-host reads of host DNA sequencing, and virus discovery
-  (assembly of unmapped reads) are out of scope in 1.0.0.
+  (assembly of unmapped reads) are out of scope in 1.0.0. Recipes not yet written: read-level validation of candidate
+  taxa pooled across samples (`MPROF-CONS-006`, `MPROF-VAL-001`) and the in silico controls (`MPROF-CTRL-003`,
+  `MPROF-CTRL-004`), which wrap external simulators.
 
 ## Tooling
 

@@ -7,6 +7,34 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-02 (MICROBIAL_PROFILING 1.1.0, recipes 0.10.0)
+
+### MICROBIAL_PROFILING_GUIDELINES.md [1.1.0]
+
+#### Added
+
+- Recipe links in `MPROF-DB-004`, `MPROF-HOST-006`, `MPROF-PROF-006`, `MPROF-STD-003`, `MPROF-STD-005`,
+  `MPROF-QC-003`, `MPROF-CONS-001`, `MPROF-CONS-005`, `MPROF-CONT-001` and `MPROF-CONT-004`; §16 lists tools and
+  recipes per task.
+
+### recipes/ [0.10.0]
+
+#### Added
+
+- `microbial/taxonomy.py`: `read_nodes`, `lineage`, `lca`, `is_descendant`, and `collapse_accessions` with a command
+  line that streams an accession map sorted by accession and collapses accessions shared by several taxa to their
+  LCA (unsorted input, unknown taxids and existing outputs refused).
+- `microbial/krakenuniq.py`: report reader and unique k-mer filter with the thresholds of the tiers (strict 2000,
+  balanced 1000, lenient 500).
+- `microbial/counts.py`: three-state count table from long counts and a table of runs; removal of the host clade
+  and unclassified reads; reads per million non-host.
+- `microbial/qc.py`: host-removal QC table and its invariants (`QCInvariantError`).
+- `microbial/detection.py`: knee of the rank-ordered abundance curve (Kneedle difference curve, offline) with a
+  fixed-floor fallback; strategy-aware vote; flag score on CLR values.
+- `microbial/contaminants.py` and `microbial/data/contaminant_genera.tsv` (93 genera: Table 1 of [Salter 2014] and
+  *Cutibacterium* [Mollerup 2016]); batch-structured contaminant screen.
+- `tests/test_microbial_recipes.py` (21 tests on synthetic data); package data for `recipes.microbial`.
+
 ## 2026-12-02 (MICROBIAL_PROFILING 1.0.0; CODING 4.5.0, RNASEQ_BULK 3.5.0, STATISTICS 2.3.1)
 
 ### MICROBIAL_PROFILING_GUIDELINES.md [1.0.0]
