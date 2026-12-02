@@ -1,6 +1,6 @@
 # Bulk RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.4.0 (2026-11-05)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.5.0 (2026-12-02)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Conesa 2016]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Schurch 2016†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -14,7 +14,8 @@
 * Audience: coding agents and people with introductory statistics.
 * Copy with `OMICS_REFERENCES.md`, `STATISTICS_GUIDELINES.md` and `STATISTICS_REFERENCES.md`. Related guides:
   `SEX_INFERENCE_GUIDELINES.md` (sex checks and sex-matched references), `SAMPLE_IDENTITY_GUIDELINES.md` (duplicates,
-  swaps), `DECONVOLUTION_GUIDELINES.md` (cell composition).
+  swaps), `DECONVOLUTION_GUIDELINES.md` (cell composition), `MICROBIAL_PROFILING_GUIDELINES.md` (microbial reads
+  among the unmapped reads).
 * Scope: short-read bulk RNA-seq of human and mouse, from FASTQ to gene- and transcript-level differential analysis and
   enrichment. Workflow references: [Conesa 2016; Love 2016a; Chen 2016; Law 2014†].
 * Language: Python first (`pydeseq2`, `gseapy`, `decoupler`); R packages through scripts (`CODING_GUIDELINES.md` §3).
@@ -76,6 +77,12 @@
     transferable; set them from the cohort's distribution.
 * `BULK-RQC-003` Sex and identity checks follow `SEX_INFERENCE_GUIDELINES.md` and `SAMPLE_IDENTITY_GUIDELINES.md`; run them before
   any analysis that combines samples.
+* `BULK-RQC-005` **Reads that do not align to the host MAY be profiled for microbial content; if they are, the profiling follows
+  `MICROBIAL_PROFILING_GUIDELINES.md`.** Keep the unaligned reads of the host alignment (e.g. `--save_unaligned` in
+  nf-core/rnaseq) when such a profiling is planned, and record the library protocol (`MICROBIAL_PROFILING_GUIDELINES.md`
+  §2).
+  * *Why:* the microbial fraction of host RNA-seq is a low-biomass sample dominated by contaminants; analysing it
+    with the habits of host expression analysis produces false findings [Salter 2014; Gihawi 2023].
 
 ## 4. Quantification
 

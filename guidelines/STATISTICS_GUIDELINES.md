@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.3.0 (2026-11-05)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.3.1 (2026-12-02)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -165,7 +165,7 @@
 | Proportion without known $k$, strictly between 0 and 1 | Beta regression | Its support is (0, 1): exact 0s or 1s need a zero/one-inflated beta model or a documented transformation. With known $k$ and extra variation, use a beta-binomial or quasi-binomial model. |
 | Ordered categories (scores, grades) | Proportional-odds (ordinal logistic) model | |
 | Time to event | Cox proportional hazards or parametric survival model | Censored observations MUST NOT be dropped. |
-| Compositions (relative abundances summing to 1) | Log-ratio methods (CLR: centred log-ratio, ALR: additive log-ratio) | Correlations between raw proportions are spurious [Gloor 2017]. |
+| Compositions (relative abundances summing to 1) | Log-ratio methods (CLR: centred log-ratio, ALR: additive log-ratio) | Correlations between raw proportions are spurious [Gloor 2017]. Microbial counts from host sequencing: `MICROBIAL_PROFILING_GUIDELINES.md` §12. |
 | Repeated or nested measurements | Mixed model, GEE: generalized estimating equations, or aggregation to the experimental unit | §4 (hierarchical data). |
 
 ### 3.3 Specific rules

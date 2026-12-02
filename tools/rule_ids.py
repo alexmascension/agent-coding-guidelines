@@ -40,6 +40,7 @@ PREFIX = {
     "HPC_GUIDELINES.md": "HPC",
     "AGENTIC_GUIDELINES.md": "AGT",
     "MANUSCRIPT_GUIDELINES.md": "MS",
+    "MICROBIAL_PROFILING_GUIDELINES.md": "MPROF",
 }
 # Topic code per section number. Sections absent from a map contain no rules: scope and audience
 # notes (§0 of the
@@ -200,6 +201,22 @@ TOPIC = {
         6: "RESP",
         7: "WRITE",
         8: "REP",
+    },
+    "MPROF": {
+        1: "CLAIM",
+        2: "PROT",
+        3: "CTRL",
+        4: "HOST",
+        5: "DB",
+        6: "PROF",
+        7: "STD",
+        8: "QC",
+        9: "CONS",
+        10: "CONT",
+        11: "VAL",
+        12: "STAT",
+        13: "REP",
+        14: "HPC",
     },
 }
 # Subsections with their own topic (overrides the section topic from the subsection heading on).
