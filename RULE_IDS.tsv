@@ -569,6 +569,7 @@ MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number in the text comes from
 MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Broken or superseded runs are moved out of reach as CODE-PROV-006 (superseded re
 MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every figure, table and number from a clean c
 MS-TRACE-005	active	MANUSCRIPT_GUIDELINES.md	Data and code availability statements name what a reader needs to obtain them: a
+MS-TRACE-006	active	MANUSCRIPT_GUIDELINES.md	Keep a provenance record for every number and fact that is not generated, and ch
 MS-WRITE-001	active	MANUSCRIPT_GUIDELINES.md	Say what is computed and what it gives. Avoid figurative verbs ("pushes the erro
 MS-WRITE-002	active	MANUSCRIPT_GUIDELINES.md	Write for the reader who acts on the text. Documents for funders, committees and
 MS-WRITE-003	active	MANUSCRIPT_GUIDELINES.md	Text drafted or revised by an AI is the authors' responsibility, checked by them

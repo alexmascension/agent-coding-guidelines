@@ -6,7 +6,7 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 §0 (versioning).
 
 
-## 2026-12-02 (AGENTIC 1.4.0): upstream source review
+## 2026-12-02 (AGENTIC 1.4.0, MANUSCRIPT 1.3.0): upstream source review
 
 ### AGENTIC_GUIDELINES.md [1.4.0]
 
@@ -42,6 +42,25 @@ Upstream: shocklab/co-scientist-toolkit at `df6784a` (from `d1d35f5`; `guidance/
 "Checking route", which would change `AGT-VER-005` (negative controls), is not adapted and awaits a maintainer
 decision. Drafted by Claude (Opus 5.5) in a scheduled Claude Code cloud session (`AGT-INSTR-008`); the wording has
 not been tested against behaviour (`AGT-INSTR-004`).
+
+### MANUSCRIPT_GUIDELINES.md [1.3.0]
+
+#### Added
+
+- `MS-TRACE-006` (§2, traceability): a provenance record for every number and fact that is not generated
+  (recomputing command, file, citation, or the reason a chosen setting is not a result), checked mechanically
+  against the manuscript at the printed precision.
+
+#### Changed
+
+- `MS-CITE-003` (§4, citations): a claim check runs once on a finished draft; after corrections only the changed
+  claims are checked again.
+- §0: the skill `paper-provenance` added to the sources.
+
+#### Note
+
+Upstream: shocklab/co-scientist-toolkit at `df6784a` (from `d1d35f5`; `guidance/paper-CLAUDE.md`, skills
+`paper-provenance` and `claim-fact-checker`). Drafted by Claude (Opus 5.5) in a scheduled Claude Code cloud session.
 
 ## 2026-11-22 (AGENTIC 1.3.0)
 
