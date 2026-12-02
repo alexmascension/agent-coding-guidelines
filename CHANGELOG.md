@@ -6,6 +6,24 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 §0 (versioning).
 
 
+
+## 2026-12-01 (DIPC announcement: login node limits)
+
+### hpc_sites/DIPC_HYPERION.md
+
+- §1: login nodes renamed to their current host names (`hyperion-login-01`, `hyperion-login-02`); per-account limits
+  on login nodes lowered to 2 GB of memory and 2 cores (from 4 GB and 4 cores) on 2026-12-01; reboots close `tmux`
+  and `screen` sessions but not Slurm jobs; interactive example `salloc -n 1 -c 4 --mem=8G -t 01:00:00`;
+  long-running controllers as their own low-resource job, because a controller in `tmux` dies with the node and a
+  Nextflow JVM with `-Xmx4g` no longer fits. Header records the date of the check.
+
+#### Note
+
+Source: email of the DIPC HPC team of 2026-12-01 (reboot of both login nodes to apply the limits). On that morning
+one account had a Nextflow controller (13 days running, about 1.4 GB resident, `-Xmx4g`) and two watch processes on
+`hyperion-login-01`, and a promotion loop on `hyperion-login-02`. Drafted by Claude (Opus 5.5) in a Claude
+Science session.
+
 ## 2026-11-22 (AGENTIC 1.3.0)
 
 ### AGENTIC_GUIDELINES.md [1.3.0]

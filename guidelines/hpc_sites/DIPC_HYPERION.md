@@ -2,17 +2,30 @@
 
 > Companion of `HPC_GUIDELINES.md`. Checked against the DIPC Supercomputing Center documentation
 > (<https://scc.dipc.org/docs/systems/hyperion/>, <https://scc.dipc.org/docs/jobs/slurm/>,
-> <https://scc.dipc.org/docs/jobs/gpus/>, <https://scc.dipc.org/docs/getting-started/storage/>) on **2026-10-16**; §8 adds observations
+> <https://scc.dipc.org/docs/jobs/gpus/>, <https://scc.dipc.org/docs/getting-started/storage/>) on **2026-10-16**, and §1 against the centre's announcement of 2026-12-01 (login node limits); §8 adds observations
 > made by projects on the cluster (2026-10-03 to 2026-10-23). Facts, not rules: when this file and the centre's documentation disagree, the documentation wins; update the file
 > and its date. Support: `support-hpc@dipc.org`.
 
 ## 1. Access and login nodes
 
-* `ssh <user>@hyperion.sw.ehu.es` (login nodes `hyperion-01`, `hyperion-02`).
-* Login nodes are for file management, editing and compilation. **Resource-intensive processes on login nodes are
-  terminated and the account may be suspended** (`HPC-AGENT-001`). Interactive work:
-  `salloc --qos=test ...` or `srun --qos=test --pty bash`.
-* Long-running controllers (Nextflow) run inside `tmux` or `screen`.
+* `ssh <user>@hyperion.sw.ehu.es` (login nodes `hyperion-login-01` and `hyperion-login-02`, as reported by `hostname`
+  on 2026-12-01).
+* Login nodes are for editing files, managing data, submitting jobs and light compilation or testing.
+  **Resource-intensive processes on login nodes are terminated and the account may be suspended**
+  (`HPC-AGENT-001`). Heavier work (large builds, pre- or post-processing, multi-core tests, large language models)
+  runs in an interactive allocation on a compute node, for example `salloc -n 1 -c 4 --mem=8G -t 01:00:00`
+  (<https://scc.dipc.org/docs/jobs/slurm/#salloc-interactive-allocation>), or `salloc --qos=test ...` /
+  `srun --qos=test --pty bash`.
+* **Per-account limits on login nodes (since 2026-12-01):** 2 GB of memory and the equivalent of 2 cores (previously
+  4 GB and 4 cores). The centre announced further restrictions if heavy work continues on login nodes; requests
+  about these limits go to `support-hpc@dipc.org`.
+* **Reboots close every session on the node**, including `tmux` and `screen`; queued and running Slurm jobs are not
+  affected. The limit change on 2026-12-01 was applied by rebooting the two login nodes 30 minutes apart, announced
+  the same morning.
+* **Long-running controllers** (Nextflow, Snakemake, watch loops) therefore run as their own long, low-resource job
+  (`HPC-WF-001`): a controller in `tmux` on a login node dies with the node, and a Nextflow JVM started with
+  `NXF_OPTS="-Xms512m -Xmx4g"` (as a bulk RNA-seq project did) does not fit the 2 GB limit. A controller that was
+  running on a login node is relaunched with `-resume` after the reboot.
 
 ## 2. Storage roles
 
