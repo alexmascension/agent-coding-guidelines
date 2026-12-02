@@ -6,6 +6,62 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 §0 (versioning).
 
 
+## 2026-12-02 (AGENTIC 1.4.0, MANUSCRIPT 1.3.0): upstream source review
+
+### AGENTIC_GUIDELINES.md [1.4.0]
+
+#### Added
+
+- `AGT-PROP-003` (§1, proportionality): spare budget or model allowance is never a reason for an extra review or
+  checking layer.
+- `AGT-LOOP-007` (§12, iteration): the signals that checking is outgrowing the work it checks, and the remedy (stop
+  adding checks, bring the simplest route to the goal; run the deliverable once end to end on development data before
+  building substantial checking code).
+- `AGT-LOOP-008` (§12): before a large compute commitment on ongoing work, a fresh reader states what real output
+  exists and the simplest route to the goal.
+
+#### Changed
+
+- `AGT-USER-003` (§7): on computational work spanning sessions, decisions open with the goal, its deliverables and
+  their real output; a choice explainable only through the project's own machinery is not put to the user.
+- `AGT-BATCH-004` (§8): status reports open with the real output made since the last report and give the checking
+  effort beside the production effort.
+- `AGT-SESS-003` (§11): the handoff is updated at decisions, merges or pushes, job submissions or completions and
+  the end of a session, not after every edit, and kept to a few thousand words.
+- `AGT-INTENT-002` to `AGT-INTENT-004` and `AGT-INTENT-006` (§13, eliciting intent): look further without asking
+  and do not reopen settled decisions; ask a question only when its answer changes what gets built; ask the why
+  first, openly; once it is known, present named choices with their trade-offs and a recommendation; process steps
+  are the agent's calls; when nothing is open, the first message carries the short design for approval.
+- §0: superpowers reviewed at commit `22f0b46`.
+
+#### Note
+
+Upstream: shocklab/co-scientist-toolkit at `df6784a` (from `d1d35f5`; `guidance/CLAUDE-starter.md`,
+`guidance/handoff-CURRENT.md`, skills `fable-mode`, `convergence-check`, `decision-page`) and obra/superpowers at
+`22f0b46` (v7.0.2, from `2ce8aa1`; skill `brainstorming`). The ideas were rewritten, not copied. The co-scientist
+"Checking route", which would change `AGT-VER-005` (negative controls), is not adapted and awaits a maintainer
+decision. Drafted by Claude in a scheduled Claude Code cloud session (`AGT-INSTR-008`); the wording has
+not been tested against behaviour (`AGT-INSTR-004`).
+
+### MANUSCRIPT_GUIDELINES.md [1.3.0]
+
+#### Added
+
+- `MS-TRACE-006` (§2, traceability): a provenance record for every number and fact that is not generated
+  (recomputing command, file, citation, or the reason a chosen setting is not a result), checked mechanically
+  against the manuscript at the printed precision.
+
+#### Changed
+
+- `MS-CITE-003` (§4, citations): a claim check runs once on a finished draft; after corrections only the changed
+  claims are checked again.
+- §0: the skill `paper-provenance` added to the sources.
+
+#### Note
+
+Upstream: shocklab/co-scientist-toolkit at `df6784a` (from `d1d35f5`; `guidance/paper-CLAUDE.md`, skills
+`paper-provenance` and `claim-fact-checker`). Drafted by Claude in a scheduled Claude Code cloud session.
+
 ## 2026-11-22 (AGENTIC 1.3.0)
 
 ### AGENTIC_GUIDELINES.md [1.3.0]

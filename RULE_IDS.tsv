@@ -49,7 +49,7 @@ AGT-INSTR-008	active	AGENTIC_GUIDELINES.md	A proposed change to shared instructi
 AGT-INTENT-001	active	AGENTIC_GUIDELINES.md	Start with a private check: what do I know about what the user wants, and why? I
 AGT-INTENT-002	active	AGENTIC_GUIDELINES.md	Look before you ask. Read what the user referred to (files, a plan, earlier conv
 AGT-INTENT-003	active	AGENTIC_GUIDELINES.md	Make the first message move the work forward. When the user has described what t
-AGT-INTENT-004	active	AGENTIC_GUIDELINES.md	Ask one question per message, open before closed. Ask open questions first and o
+AGT-INTENT-004	active	AGENTIC_GUIDELINES.md	Ask only what would change what gets built, one question per message, open befor
 AGT-INTENT-005	active	AGENTIC_GUIDELINES.md	Play back what you understood, in parts. As soon as one part is understood (its 
 AGT-INTENT-006	active	AGENTIC_GUIDELINES.md	Lay out the approaches before writing anything up. Generate several real ways of
 AGT-INTENT-007	active	AGENTIC_GUIDELINES.md	Size the work and write it down. Say how big the work is, in plain words; the us
@@ -62,6 +62,8 @@ AGT-LOOP-003	active	AGENTIC_GUIDELINES.md	Check for drift from the original moti
 AGT-LOOP-004	active	AGENTIC_GUIDELINES.md	Triage an idea before investing substantial compute or time in it. Write down th
 AGT-LOOP-005	active	AGENTIC_GUIDELINES.md	Fix predictions before the pilot: the predicted direction and rough size of the 
 AGT-LOOP-006	active	AGENTIC_GUIDELINES.md	After three failed attempts at the same problem, stop and question the approach.
+AGT-LOOP-007	active	AGENTIC_GUIDELINES.md	Watch for checking outgrowing the work. The signals: review rounds and checking 
+AGT-LOOP-008	active	AGENTIC_GUIDELINES.md	Before a large compute commitment on ongoing work, ask a fresh reader what exist
 AGT-PLAN-001	active	AGENTIC_GUIDELINES.md	A plan records the decisions the implementer cannot make alone: which files are 
 AGT-PLAN-002	active	AGENTIC_GUIDELINES.md	Tasks are the smallest units that carry their own check and are worth reviewing 
 AGT-PLAN-003	active	AGENTIC_GUIDELINES.md	A specification's silence is not permission. List the inputs and conditions the 
@@ -73,6 +75,7 @@ AGT-PRIV-003	active	AGENTIC_GUIDELINES.md	MUST NOT send a manuscript, grant appl
 AGT-PRIV-004	active	AGENTIC_GUIDELINES.md	SHOULD NOT send the full text of a subscription paper to an AI service. Use an o
 AGT-PROP-001	active	AGENTIC_GUIDELINES.md	Scale the rigour of this guide to the cost of being wrong. Ask what a mistake wo
 AGT-PROP-002	active	AGENTIC_GUIDELINES.md	Within a task, spend the effort where the risk is: on the parts the scope flagge
+AGT-PROP-003	active	AGENTIC_GUIDELINES.md	Spare capacity is not a reason to check more. Unused budget, compute or model al
 AGT-REP-001	active	AGENTIC_GUIDELINES.md	The handoff files in use (§11, sessions and handoffs) and the workstream that ow
 AGT-REP-002	active	AGENTIC_GUIDELINES.md	Standing authorisations for batches (§8, unattended and batch work), with their 
 AGT-REP-003	active	AGENTIC_GUIDELINES.md	Material the agent must not read and why (§10, confidential and licensed materia
@@ -90,7 +93,7 @@ AGT-SCOPE-002	active	AGENTIC_GUIDELINES.md	List the main risks, not only the ste
 AGT-SCOPE-003	active	AGENTIC_GUIDELINES.md	Before an expensive run, decide what it must keep for its result to be checked a
 AGT-SESS-001	active	AGENTIC_GUIDELINES.md	Keep the changing state of the project in a handoff file, handoffs/CURRENT.md: t
 AGT-SESS-002	active	AGENTIC_GUIDELINES.md	A new session reads the handoff first and checks it against the live state (git 
-AGT-SESS-003	active	AGENTIC_GUIDELINES.md	Update the handoff whenever that state changes, keeping the previous version (in
+AGT-SESS-003	active	AGENTIC_GUIDELINES.md	Update the handoff at the points where that state changes for the next session: 
 AGT-SESS-004	active	AGENTIC_GUIDELINES.md	Parallel lines of work keep one handoff each, handoffs/<workstream>.md, rewritte
 AGT-SESS-005	active	AGENTIC_GUIDELINES.md	The conversation is not the archive. Sources, scripts, outputs, decisions and le
 AGT-SESS-006	active	AGENTIC_GUIDELINES.md	When the task changes during a long session, update the handoff and propose a fr
@@ -566,6 +569,7 @@ MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number in the text comes from
 MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Broken or superseded runs are moved out of reach as CODE-PROV-006 (superseded re
 MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every figure, table and number from a clean c
 MS-TRACE-005	active	MANUSCRIPT_GUIDELINES.md	Data and code availability statements name what a reader needs to obtain them: a
+MS-TRACE-006	active	MANUSCRIPT_GUIDELINES.md	Keep a provenance record for every number and fact that is not generated, and ch
 MS-WRITE-001	active	MANUSCRIPT_GUIDELINES.md	Say what is computed and what it gives. Avoid figurative verbs ("pushes the erro
 MS-WRITE-002	active	MANUSCRIPT_GUIDELINES.md	Write for the reader who acts on the text. Documents for funders, committees and
 MS-WRITE-003	active	MANUSCRIPT_GUIDELINES.md	Text drafted or revised by an AI is the authors' responsibility, checked by them

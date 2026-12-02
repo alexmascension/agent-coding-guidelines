@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.0 (2026-11-22)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.4.0 (2026-12-02)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
@@ -25,7 +25,7 @@
   `guidance/CLAUDE-starter.md`, `guidance/paper-CLAUDE.md`, `guidance/handoff-CURRENT.md` and the skills
   `fable-mode`, `pre-register`, `convergence-check`, `decision-page` and `claim-fact-checker`. Others adapt the
   skills of superpowers (Jesse Vincent and Prime Radiant; <https://github.com/obra/superpowers>; MIT licence;
-  reviewed at commit `2ce8aa1`): `brainstorming` (§13), `writing-plans` and `executing-plans` (§14),
+  reviewed at commit `22f0b46`): `brainstorming` (§13), `writing-plans` and `executing-plans` (§14),
   `requesting-code-review` and `receiving-code-review` (§15), `writing-skills` with its references and the
   design note on positive instructions (§16), and `verification-before-completion`, `subagent-driven-development`,
   `dispatching-parallel-agents` and `systematic-debugging` (rules in §3, §5, §6, §8, §9 and §12). All of them were
@@ -45,6 +45,11 @@
 * `AGT-PROP-002` **Within a task, spend the effort where the risk is**: on the parts the scope flagged as uncertain
   (§2, scope before work) and on the results a conclusion rests on. Mechanical parts get mechanical treatment and
   may be delegated (§9, delegation).
+* `AGT-PROP-003` **Spare capacity is not a reason to check more.** Unused budget, compute or model allowance never
+  justifies an extra review, a second pass of a check or a further layer of checking; the stakes of the result decide
+  how much checking it gets (`AGT-PROP-001`).
+  * *Why:* checking that is added because it is affordable grows without bound and displaces the work it checks;
+    its cost is the user's time to read it and the real output not produced meanwhile.
 
 ## 2. Scope before work
 
@@ -209,6 +214,12 @@
   reason, so that the user can answer compactly ("1 and 3 as recommended, not 2"). Items not yet the user's to
   decide (still being prepared, or routine work the agent can do) are labelled as such and not counted.
   * After long work, start with where things stand and what awaits the user's decision; give the detail on request.
+  * On computational work that spans several sessions, open the decisions with the goal, its deliverables and the
+    real output each has so far, in a few lines, and say which deliverable each decision serves. A choice that can
+    only be explained through the project's own machinery (a test rig, a rule or a label coined during the work) is
+    not put to the user: make it, or propose how to remove the machinery.
+    * *Why:* a decision framed in the session's machinery cannot be judged by someone who did not watch the work,
+      and a page of such decisions hides that the deliverable has not advanced.
 * `AGT-USER-004` **Record each substantive decision in the decisions log when it is made**: the date, the decision
   quoting the user's words, the reason, and the files or evidence used (`CODE-PROJ-009`, decisions log).
 * `AGT-USER-005` **Turn a correction into a rule at the narrowest scope where it applies.** The fix for the task at
@@ -239,6 +250,11 @@
 * `AGT-BATCH-004` **The closing report states what was attempted, passed, failed and remains uncertain**, the
   decision the evidence supports, and the resources used (compute time, elapsed time, model usage), separately
   where measurable. Failed attempts are kept and counted.
+  * A status report on computational work opens with the real output made since the last report: the deliverable
+    the goal names, made from the target data or a development share of it (e.g. the count matrix of all samples,
+    not a simulated one). Synthetic tests, pilots, benchmarks and checking runs are not real output. Then give the
+    checking effort (review rounds, lines of checking code) beside the production effort (runs, compute time);
+    `AGT-LOOP-007` (checking outgrowing the work) says what to do when the first outweighs the second.
 * `AGT-BATCH-005` **An unattended or scheduled agent has no one to approve its commands.** Before scheduling it,
   grant exactly the permissions it needs and test one run by hand. Judge each run from its log or transcript, not
   from its exit status.
@@ -347,8 +363,13 @@
   step. Standing rules stay in `PROJECT_CONTEXT.md` and history in the decisions log; the handoff holds neither.
 * `AGT-SESS-002` **A new session reads the handoff first and checks it against the live state** (git status and
   log, the job queue, the results folders) before relying on it (`AGT-EVID-005`, dated snapshots).
-* `AGT-SESS-003` **Update the handoff whenever that state changes**, keeping the previous version (in git, or in
-  `handoffs/archive/` when the handoff is not tracked). Remove finished items; their record is in the decisions log.
+* `AGT-SESS-003` **Update the handoff at the points where that state changes for the next session**: a decision by
+  the user, a merge or push, a job submitted or finished, and the end of a session; not after every edit. Keep the
+  previous version (in git, or in `handoffs/archive/` when the handoff is not tracked). Remove finished items; their
+  record is in the decisions log. Keep the handoff short (a few thousand words at most): detail goes in the files it
+  points to.
+  * *Why:* a handoff rewritten after every change costs a turn each time and grows until a new session no longer
+    reads it in full.
 * `AGT-SESS-004` **Parallel lines of work keep one handoff each**, `handoffs/<workstream>.md`, rewritten only by
   the session that owns the workstream. Another session that finds something relevant appends a dated line under
   `## From other sessions` for the owner to incorporate.
@@ -414,6 +435,22 @@
   transient failure (a dropped connection, an archive incident: `CODE-DL-002`, `CODE-DL-005`) are not attempts.
   * *Example:* a third adjustment of normalization that still leaves clusters driven by batch points at the design
     (batch confounded with condition, `STAT-DES-004`), not at the normalization.
+* `AGT-LOOP-007` **Watch for checking outgrowing the work.** The signals: review rounds and checking code grow faster
+  than the runs or text they check; new checks are written to check earlier checks; or a day passes with checking,
+  pilots and synthetic tests but no real output (`AGT-BATCH-004`, status reports). When one appears, stop adding
+  checks and bring the user the simplest route to the goal. Before building substantial checking code or running long
+  synthetic tests, run the deliverable once end to end on development data (never on held-out data), look at its
+  outputs and show the result to the user, labelled exploratory (`AGT-CLAIM-005`).
+  * *Why:* checking is easier to extend than the analysis is to finish, so a project can spend weeks hardening a
+    pipeline that has never produced the result it exists for; the first end-to-end run shows which checks matter.
+  * *Example:* a third simulation study of a deconvolution method's failure modes, before the method has been run
+    on the real bulk samples once, is checking outgrowing the work.
+* `AGT-LOOP-008` **Before a large compute commitment on ongoing work, ask a fresh reader what exists.** A reviewer
+  with no part in the work (a fresh-context subagent or a second session, `AGT-CHAL-002`) reads the project's files
+  once and states what real output exists and the simplest route from there to the goal; the answer goes to the user
+  with the cost of the commitment (`CODE-AGENT-005`, expensive jobs).
+  * *Why:* the session that built the machinery sees the work through it; a fresh reader sees what the files show.
+  * *Deviate when:* the commitment is a rerun of an approved, unchanged procedure.
 
 ## 13. Eliciting intent
 
@@ -428,22 +465,40 @@ document) and what they want, or why, is not settled. Disambiguating a defined t
   * *Trade-off:* questions cost the user's time; the check keeps trivial requests cheap.
 * `AGT-INTENT-002` **Look before you ask.** Read what the user referred to (files, a plan, earlier conversation) and
   what it connects to, until you can explain how the relevant parts work today and what the request would touch.
-  Never ask what the project already answers (`CODE-AGENT-001`).
+  Never ask what the project already answers or reopen what the user has already decided (`CODE-AGENT-001`). When
+  looking further would help (deeper into the project, the user's files and data, the literature), go and look,
+  then say what was looked for and what was found.
 * `AGT-INTENT-003` **Make the first message move the work forward.** When the user has described what they want,
   restate it in your own words (what, for whom, why), add what you found that bears on it (how the relevant parts
-  work, a constraint, a conflict, a cheaper path), and end with one question: the open point whose answer would
-  most change what gets built. When they have not, ask one open question, in their terms, about the biggest
-  unsettled point, and say what the answer would change. If they did not ask for a design conversation, offer once
-  to proceed without it; if they accept, state any significant choice of method or tool in one line and do the
-  work.
-* `AGT-INTENT-004` **Ask one question per message, open before closed.** Ask open questions first and offer a short
-  menu only when the user is stuck: options steer people towards the agent's assumptions. Build each question on
-  the last answer or on something found, say what the answer would change, and when the user says "just guess",
-  propose something concrete with its reason. Cover, as territory rather than as a script: what the thing is and
-  what makes it special; why now, and what success looks like; goals, non-goals and anti-goals (what would make it
-  a failure even if it technically works); prior art; the current state; the details the user cares about; and
-  which choices the user wants to make and which they hand over. This rhythm is for eliciting intent; the
+  work, a constraint, a conflict, a cheaper path) and invite corrections. Then end with the first of these that
+  applies: if they have not said why they want it, one open question about the why, in their terms, with no
+  answers to pick from, even if the why can be guessed; if the request leaves open something that would change
+  what gets built, a question about the point that would change it most; if nothing is open and only one way is
+  sensible, the short design itself (the approach, one line on why the others do not fit, the design in a few
+  lines) for the user to approve. When they have not described what they want, ask one open question, in their
+  terms, about the biggest unsettled point, and say what the answer would change. If they did not ask for a design
+  conversation, offer once to proceed without it; if they accept, state any significant choice of method or tool
+  in one line and do the work.
+* `AGT-INTENT-004` **Ask only what would change what gets built, one question per message, open before closed.** Ask
+  a question only when its answer would change what gets built and neither the request nor the project answers it;
+  otherwise state the call and its reason as a proposal the user can correct, and go on. Process steps (writing
+  things up, where files go, looking further, how to show something) are the agent's calls: make them and say so.
+  Until the why is known, ask open questions with no example answers: options steer people towards the agent's
+  assumptions. Once the why is known, present a decision whose choices can be named as those choices, each sketched
+  concretely with its trade-off, and the one the agent would pick. Read from how the user talks which choices of
+  method and tool they want to make: someone who raises the how or asks about trade-offs gets the options with a
+  pick; someone who talks about outcomes is handing the how over, so make those calls and state each in a line. Build
+  each question on the last answer or on something found, say what the answer would change, and when the user says
+  "just guess", propose something concrete with its reason. Cover, as territory rather than as a script: what the
+  thing is and what makes it special; why now, and what success looks like; goals, non-goals and anti-goals (what
+  would make it a failure even if it technically works); prior art; the current state; the details the user cares
+  about; and which choices the user wants to make and which they hand over. This rhythm is for eliciting intent; the
   questions that disambiguate a defined task are grouped (`CODE-AGENT-001`).
+  * *Why:* in superpowers' blind-graded test conversations, asking only questions whose answer changes the build,
+    asking the why first and giving named choices with a recommendation cut filler questions from 41 to 23 and
+    brought out the reason for the request before any approach in 33 of 33 conversations (28 of 33 before). The
+    evidence is one project's scenario tests with one harness; check it against the conversations observed
+    (`AGT-INSTR-004`).
   * *Example:* "If the gene list is for wet-lab validation I would favour precision and a short list; if it feeds
     a screen, recall. Which is it for?"
 * `AGT-INTENT-005` **Play back what you understood, in parts.** As soon as one part is understood (its purpose, who
@@ -454,7 +509,10 @@ document) and what they want, or why, is not settled. Disambiguating a defined t
 * `AGT-INTENT-006` **Lay out the approaches before writing anything up.** Generate several real ways of doing it,
   drop the weak ones (including any that work against why the user wants it, or that the existing work rules out),
   and present two or three, each grounded in what the project does, with its trade-off; recommend one and say
-  why, in a message of its own. When only one way is sensible, say why the others do not fit.
+  why, in a message of its own; if the user has handed the how over, say which one will be used instead of asking.
+  When only one way is sensible, say why the others do not fit, and give the design in the next message (or, when
+  nothing was open from the start, in the first message, `AGT-INTENT-003`). The user's approval of a design shown
+  in a message covers the approach and the design; write it up as approved.
 * `AGT-INTENT-007` **Size the work and write it down.** Say how big the work is, in plain words; the user can
   override it. A small change gets a short written summary of what was agreed. A project gets a design that a
   competent person in the domain could plan from without going back to the user: the intent and why; goals,
