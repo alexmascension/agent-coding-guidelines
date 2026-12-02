@@ -40,7 +40,7 @@ Upstream: shocklab/co-scientist-toolkit at `df6784a` (from `d1d35f5`; `guidance/
 `guidance/handoff-CURRENT.md`, skills `fable-mode`, `convergence-check`, `decision-page`) and obra/superpowers at
 `22f0b46` (v7.0.2, from `2ce8aa1`; skill `brainstorming`). The ideas were rewritten, not copied. The co-scientist
 "Checking route", which would change `AGT-VER-005` (negative controls), is not adapted and awaits a maintainer
-decision. Drafted by Claude (Opus 5.5) in a scheduled Claude Code cloud session (`AGT-INSTR-008`); the wording has
+decision. Drafted by Claude in a scheduled Claude Code cloud session (`AGT-INSTR-008`); the wording has
 not been tested against behaviour (`AGT-INSTR-004`).
 
 ### MANUSCRIPT_GUIDELINES.md [1.3.0]
@@ -60,7 +60,7 @@ not been tested against behaviour (`AGT-INSTR-004`).
 #### Note
 
 Upstream: shocklab/co-scientist-toolkit at `df6784a` (from `d1d35f5`; `guidance/paper-CLAUDE.md`, skills
-`paper-provenance` and `claim-fact-checker`). Drafted by Claude (Opus 5.5) in a scheduled Claude Code cloud session.
+`paper-provenance` and `claim-fact-checker`). Drafted by Claude in a scheduled Claude Code cloud session.
 
 ## 2026-11-22 (AGENTIC 1.3.0)
 
