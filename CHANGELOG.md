@@ -7,6 +7,53 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-03 (MICROBIAL_PROFILING 1.2.0, recipes 0.11.0)
+
+### MICROBIAL_PROFILING_GUIDELINES.md [1.2.0]
+
+#### Added
+
+- §6, *Calibration on synthetic references* (`MPROF-CAL-001` to `MPROF-CAL-008`): a synthetic panel with
+  in-database taxa, out-of-database taxa and host and technical decoys; libraries simulated per read length with a
+  dilution series and host-only libraries, the host background simulated from an assembly other than the host-removal
+  reference; objective and false-positive ceiling fixed in advance (constraint on false-positive taxa per million host
+  reads); grid over the tiers with ties resolved to the strictest setting; whole genera held out; end-to-end scoring
+  of detection limit and consensus; a transfer check on real data without the condition; settings frozen in the
+  database manifest and the analysis plan.
+- `MPROF-PROT-007`: cohorts with several read lengths or platforms (Bracken and calibration per read length,
+  platform modelled, trimming to the shortest length as a sensitivity analysis).
+- `MPROF-PROT-008`: index design and lane recorded; index swapping on patterned flow cells [Costello 2018].
+- `MPROF-HOST-007`: mitochondrial genome and rDNA in the host reference; host mitochondrial and rRNA reads in the QC
+  table.
+- `MPROF-HOST-008`: viral assignments checked against the host genome (endogenous retroviruses); vector reads in cell
+  lines reported as vector.
+
+#### Changed
+
+- §0: the objective and false-positive ceiling of the calibration are questions for the user.
+- `MPROF-CTRL-003`, `MPROF-PROF-004`: point to the calibration procedure.
+- §15: calibration per read length in the worked example; §16: calibration recipe and read simulators.
+
+### OMICS_REFERENCES.md
+
+- Added [Costello 2018] (index swapping and unique dual indexes).
+
+### recipes/ [0.11.0]
+
+#### Added
+
+- `microbial/calibration.py`: `split_panel` (whole genera to calibration or held-out sets), `dilution_design`
+  (multinomial reads per taxon over a host background at a series of microbial fractions, with replicates and a
+  seed), `ancestor_at_rank`, `truth_at_rank` (out-of-database taxa expected only when their genus is represented),
+  `score_run` (precision, recall, F1, false-positive taxa per million host reads, false-read fraction, L1) and
+  `select_setting` (best objective under a false-positive ceiling, ties to the strictest setting, no relaxation of the
+  ceiling).
+- 5 tests in `tests/test_microbial_recipes.py`.
+
+### Tools
+
+- `rule_ids.py`: subsection *Calibration on synthetic references* of the microbial guide has topic `CAL`.
+
 ## 2026-12-02 (MICROBIAL_PROFILING 1.1.0, recipes 0.10.0)
 
 ### MICROBIAL_PROFILING_GUIDELINES.md [1.1.0]

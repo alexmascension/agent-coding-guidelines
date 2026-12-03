@@ -536,6 +536,14 @@ META-SENS-003	active	META_ANALYSIS_GUIDELINES.md	Alternative $\tau^2$ estimators
 META-STRAT-001	active	META_ANALYSIS_GUIDELINES.md	Effect-size combination is the default. Reproducibility improves more with more 
 META-STRAT-002	active	META_ANALYSIS_GUIDELINES.md	p-value combination MUST be done separately for each direction (one-sided p-valu
 META-STRAT-003	active	META_ANALYSIS_GUIDELINES.md	Rank products are an option for microarray and mixed-platform data [Hong 2006].
+MPROF-CAL-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Build a synthetic reference panel from the frozen reference set (MPROF-DB-001) w
+MPROF-CAL-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Simulate libraries that look like the study's leftovers (MPROF-CTRL-003): the st
+MPROF-CAL-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Fix the objective and the false-positive ceiling before calibrating. The setting
+MPROF-CAL-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Search a grid spanning the tiers and prefer the strictest setting within a toler
+MPROF-CAL-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Hold out whole genera: settings are chosen on the calibration genera; performanc
+MPROF-CAL-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Calibrate the pipeline end to end and score at the rank of the claim. The detect
+MPROF-CAL-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Check the transfer to real data without the condition: on real libraries, compar
+MPROF-CAL-008	active	MICROBIAL_PROFILING_GUIDELINES.md	Calibration never uses the condition, and its result is frozen. Only synthetic l
 MPROF-CLAIM-001	active	MICROBIAL_PROFILING_GUIDELINES.md	State the claim type before profiling. (a) Technical QC: contaminants, mycoplasm
 MPROF-CLAIM-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Reads assigned to a taxon MUST NOT be reported as evidence of living or resident
 MPROF-CLAIM-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Treat blood and brain as tissues with a sceptical prior. In 9,770 healthy indivi
@@ -570,13 +578,15 @@ MPROF-HOST-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Remove PhiX and vector s
 MPROF-HOST-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Per-library QC table: raw reads; reads after trimming and after each host-remova
 MPROF-HOST-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Paired-end data: record whether each profiler uses both mates. In nf-core/taxpro
 MPROF-HOST-006	active	MICROBIAL_PROFILING_GUIDELINES.md	The QC table is built by one tested function and its invariants are checked on e
+MPROF-HOST-007	active	MICROBIAL_PROFILING_GUIDELINES.md	The host reference includes the mitochondrial genome and the rDNA, and host mito
+MPROF-HOST-008	active	MICROBIAL_PROFILING_GUIDELINES.md	Viral assignments need a host check: reads assigned to retroviruses, and to othe
 MPROF-HPC-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Database builds and profiling run as scheduler jobs, including the Nextflow cont
 MPROF-HPC-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Profile in batches with stage markers, sized to scratch space; stage the databas
 MPROF-HPC-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Run a pilot on a few libraries before the cohort run and record time and peak me
 MPROF-PROF-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Use profilers from different classification strategies: nucleotide k-mer (Kraken
 MPROF-PROF-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Run the profilers with nf-core/taxprofiler at a pinned release (CODE-PIPE-001 to
 MPROF-PROF-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Choose one parameter tier per study, before the outcome is seen; MUST NOT run de
-MPROF-PROF-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Calibrate the tier on the in silico controls (MPROF-CTRL-003, MPROF-CTRL-004): r
+MPROF-PROF-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Calibrate the tier on the in silico controls (MPROF-CTRL-003, MPROF-CTRL-004) wi
 MPROF-PROF-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Report at genus level by default; species only with species-level evidence (uniq
 MPROF-PROF-006	active	MICROBIAL_PROFILING_GUIDELINES.md	KrakenUniq: filter on unique k-mers per taxon. --hll-precision sets the precisio
 MPROF-PROF-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Marker-gene profilers (MetaPhlAn [Blanco-Míguez 2023]) MAY be added as a further
@@ -586,6 +596,8 @@ MPROF-PROT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Small RNA and exRNA libr
 MPROF-PROT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Low-input total RNA of biofluids and EVs is the lowest-biomass case. New studies
 MPROF-PROT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Cell lines: screen non-host reads for mycoplasma and other culture contaminants 
 MPROF-PROT-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Cross-sample contamination of host libraries also exists: highly expressed, tiss
+MPROF-PROT-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Cohorts with several read lengths or platforms: record both per library, build B
+MPROF-PROT-008	active	MICROBIAL_PROFILING_GUIDELINES.md	Record the index design and the lane; on patterned flow cells, expect index swap
 MPROF-QC-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Report, per profiler, how assigned reads (total, host, non-host) relate to libra
 MPROF-QC-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Screen technical variables against condition before any comparison: tabulate con
 MPROF-QC-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Layer 0, detection limit: remove the low tail of each profiler's table with a th
