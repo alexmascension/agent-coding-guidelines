@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.3.1 (2026-12-02)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.4.0 (2026-12-03)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -10,21 +10,30 @@
 
 ## 0. How to use this document
 
-* `STAT-USE-001` Audience: coding agents and people with introductory statistics (one or two university
-  courses). Each rule is followed by its rationale so the reasoning can be checked, not only
-  followed: *Why* (mechanism), *Trade-off* (cost) and *Deviate when* (justified exceptions).
-* `STAT-USE-002` When the project involves statistical analysis, copy this file and its reference files verbatim
+*Read when:* you start a project that involves statistical analysis, copy the guidelines into it, decide whether a task
+belongs to this guide or to an omics or figure guide, or resolve a conflict between rules.
+
+* `STAT-USE-001` **Written for coding agents and readers with introductory statistics; check the rationale of each rule,
+  not only the rule.** Audience: coding agents and people with introductory statistics (one or two university courses).
+  Each rule is followed by its rationale so the reasoning can be checked, not only followed: *Why* (mechanism),
+  *Trade-off* (cost) and *Deviate when* (justified exceptions).
+* `STAT-USE-002` **When the project involves statistical analysis, copy this file and its reference files verbatim**
   where `CODING_GUIDELINES.md` `CODE-USE-001` puts them: this file into `guidelines/`, `STATISTICS_REFERENCES.md` and
   `STATISTICS_REFERENCES.bib` into `guidelines/references/`. Project-specific deviations go in the *Overrides* section
   of `PROJECT_CONTEXT.md`, as described in `CODING_GUIDELINES.md` §0 (how to use the guidelines).
-* `STAT-USE-003` This file covers principles that apply to any data type. Tool-specific procedures for
-  sequencing data (normalization, differential expression (DE) packages, single-cell workflows) belong in
-  `RNASEQ_BULK_GUIDELINES.md`, `SCRNASEQ_GUIDELINES.md` and `SPATIAL_GUIDELINES.md`; figure design belongs in
-  `FIGURE_GUIDELINES.md` (planned; not yet available).
-* `STAT-USE-004` Priority when rules conflict: **validity of the inference > transparency of what was done >
+* `STAT-USE-003` **Follow tool-specific guides for sequencing procedures and the figure guide for figure design.** This
+  file covers principles that apply to any data type. Tool-specific procedures for sequencing data (normalization,
+  differential expression (DE) packages, single-cell workflows) belong in `RNASEQ_BULK_GUIDELINES.md`,
+  `SCRNASEQ_GUIDELINES.md` and `SPATIAL_GUIDELINES.md`; figure design belongs in `FIGURE_GUIDELINES.md` (planned; not
+  yet available).
+* `STAT-USE-004` **Priority when rules conflict: validity of the inference > transparency of what was done >
   statistical power > convenience**.
 
 ## 1. Design before analysis
+
+*Read when:* you plan a study or experiment, state its question, count experimental units or replicates, justify a
+sample size, plan controls or batches, write or depart from an analysis plan, use pilot data, choose analysis settings
+after seeing outcomes, or interpret significant results of small studies.
 
 * `STAT-DES-001` **Write down the question as a comparison before touching the data**: what is compared with
   what, in which units, and which result would count as an effect. Record it in
@@ -64,10 +73,10 @@
   no information [Hoenig 2001].
 * `STAT-DES-007` **Plan positive and negative controls** (a gene or condition with a known effect, and one with
   none) to check that the pipeline detects what it should and nothing else.
-* `STAT-DES-008` Low power has two consequences beyond missed effects: for a given significance level and proportion of true
-  effects among the hypotheses tested, significant results are more likely to be false, and their effect sizes are
-  exaggerated (type M error) or even have the wrong sign
-  (type S error) [Button 2013; Gelman & Carlin 2014].
+* `STAT-DES-008` **Treat significant results of low-power studies as more likely false, with exaggerated or wrongly
+  signed effects.** Low power has two consequences beyond missed effects: for a given significance level and proportion
+  of true effects among the hypotheses tested, significant results are more likely to be false, and their effect sizes
+  are exaggerated (type M error) or even have the wrong sign (type S error) [Button 2013; Gelman & Carlin 2014].
 * `STAT-DES-009` **Fix the analysis plan before running the analyses that produce the outcome**, for every claim
   presented as confirmatory: the hypotheses with the predicted direction and rough size, the primary outcome, the
   model or test with its covariates, the inclusion, exclusion and QC rules, the multiple-testing family, and the
@@ -108,6 +117,10 @@
 
 ## 2. Exploration and quality control
 
+*Read when:* you first look at a dataset, plot distributions or a sample PCA, encode missing values or absent counts,
+decide whether to remove outliers or samples, choose a data transformation, or check what a package function actually
+computes.
+
 * `STAT-EXPL-001` **Plot the raw data before modelling**: distributions per sample, scatter plots of key
   variables, PCA (principal component analysis) of samples coloured by condition and by every batch variable.
   *Why:* outlier samples, label swaps and batch structure are usually visible before any test.
@@ -134,6 +147,10 @@
   differ.
 
 ## 3. Choosing the model
+
+*Read when:* you choose a test or model for a response (continuous, counts, binary, proportions, ordinal, survival,
+compositions), check assumptions or residuals, compare groups with t-tests or rank tests, split a continuous variable,
+add baseline, interaction or categorical terms, or see Wald, likelihood-ratio and score tests differ.
 
 ### 3.1 Principle: tests are models
 
@@ -231,23 +248,31 @@
 
 ## 4. Hierarchical data and pseudoreplication
 
+*Read when:* your data have several measurements per experimental unit (cells per donor or mouse, repeated time points,
+technical replicates), or you choose between aggregation, a mixed model and GEE, or set the random effects of a mixed
+model.
+
 * `STAT-HIER-001` **Pseudoreplication** is treating measurements that are not independent as if they were (cells
   from the same mouse, repeated time points of one patient, technical replicates). It MUST be
   avoided [Lazic 2010].
   *Why:* the test believes it has far more information than it has; standard errors shrink and
   false positives multiply. Single-cell DE methods that treat cells as replicates report hundreds
   of false DE genes [Squair 2021].
-* `STAT-HIER-002` Use one of three valid approaches, in order of simplicity:
+* `STAT-HIER-002` **Analyse measurements nested in units by aggregation, a mixed model or GEE.** Use one of three valid
+  approaches, in order of simplicity:
   1. **Aggregate to the experimental unit** (mean per animal, pseudobulk counts per sample and
      cell type) and analyse the aggregates.
   2. **Mixed model** with a random effect for the unit (`(1 | mouse)`) [Aarts 2014; Zimmerman
      2021a].
   3. **GEE** with the unit as cluster, when population-averaged effects are the target.
-* `STAT-HIER-003` For confirmatory tests with mixed models, include the random effects implied by the design
+* `STAT-HIER-003` **For confirmatory tests with mixed models, include the random effects implied by the design**
   (random slopes when the condition varies within units); too simple a structure inflates type I
   error [Barr 2013].
 
 ## 5. Batch effects and technical covariates
+
+*Read when:* your samples were processed in batches (days, plates, lanes, runs, operators), you add batch to a model,
+use or produce a batch-corrected matrix, or must decide from the metadata whether a variable is a batch.
 
 * `STAT-BATCH-001` **Batch goes into the model as a covariate** (`~ batch + condition`), not into a pre-corrected
   data matrix that is then tested.
@@ -260,10 +285,14 @@
 * `STAT-BATCH-003` **Verify from metadata what a "batch" is.** A replicate number is a batch only if it reflects a
   shared technical event (same day, plate, run) across conditions; independent biological
   replicates labelled 1, 2, 3 are not a batch (Practitioner sources, Tang).
-* `STAT-BATCH-004` If batch and condition are completely confounded (§1, design), no correction is possible:
-  report it as a limitation instead of correcting.
+* `STAT-BATCH-004` **If batch and condition are completely confounded (§1, design), no correction is possible:
+  report it as a limitation instead of correcting.**
 
 ## 6. Circular analysis and data leakage
+
+*Read when:* you test features that were selected, clustered or defined on the same data (e.g. cluster markers), train
+or evaluate a machine-learning model with cross-validation or a test set, or read distances or cluster sizes from a
+t-SNE or UMAP plot.
 
 * `STAT-CIRC-001` **MUST NOT use the same data to select and to test** without a method that accounts for the
   selection [Kriegeskorte 2009]. Common forms:
@@ -283,6 +312,10 @@
   cluster sizes in the plot are not interpretable [Chari 2023]. Use them for display only.
 
 ## 7. Multiple testing
+
+*Read when:* you run more than one test (genes, contrasts, regions, gene sets), choose or name a p-value adjustment (BH,
+BY, Holm, Bonferroni, Tukey, Dunnett, q-values), filter or weight hypotheses, combine FDR and fold-change cut-offs, or
+inspect a p-value histogram.
 
 * `STAT-MT-001` **Define the family of tests** before correcting: all genes in one contrast, all contrasts of
   one model, all regions… State the family size $m$ with the results.
@@ -323,6 +356,9 @@
 
 ## 8. Effect sizes and uncertainty
 
+*Read when:* you report or interpret an estimate, confidence interval or p-value, conclude that there is or is not an
+effect, analyse very large samples, shrink noisy estimates such as log fold changes, or draw error bars.
+
 * `STAT-EFF-001` **Every result reports an estimate with its uncertainty**: the effect size (difference in
   means, log fold change, odds ratio, correlation) and a confidence interval, plus the exact
   p-value when a test was done [Nakagawa 2007; Ho 2019].
@@ -354,6 +390,10 @@
 
 ## 9. Gene-set and functional enrichment
 
+*Read when:* you run or report a gene-set, pathway or GO enrichment (over-representation or competitive and
+self-contained tests), choose its background universe, correct across gene sets, or take an enrichment result as support
+for a gene list.
+
 * `STAT-ENR-001` **The background (universe) MUST be the set of features that could have been selected**
   (e.g. genes expressed and tested in the experiment), not the whole genome [Wijesooriya 2022].
   *Why:* genes never measured can never be "significant"; including them makes any measured set
@@ -366,13 +406,16 @@
 * `STAT-ENR-004` **State the null hypothesis of the test** [Goeman 2007]:
   * *Competitive*: the genes in the set are more associated with the condition than other genes.
   * *Self-contained*: at least one gene in the set is associated with the condition.
-* `STAT-ENR-005` Report the tool, its version, the gene-set database and its release, and the background list.
+* `STAT-ENR-005` **Report the tool, its version, the gene-set database and its release, and the background list.**
 * `STAT-ENR-006` **A coherent enrichment result does not validate the gene list it was computed from.** In comparisons
   without any biological difference, DE lists from methods that ignored variation between replicates were enriched
   for hundreds of GO terms [Squair 2021]. Establish the validity of the list first (§4, hierarchical data; global-null
   diagnostic, `RNASEQ_BULK_GUIDELINES.md` `BULK-DE-005`).
 
 ## 10. Resampling and simulation
+
+*Read when:* you write or run a permutation test, bootstrap, simulation study, or subsampling-based power or replication
+estimate, compute a permutation p-value or choose the number of permutations, or set random seeds.
 
 * `STAT-RES-001` **Permutation tests MUST permute what is exchangeable under the null**: the condition labels
   of experimental units, within strata (batch, pair) when the design has them. Permuting cells
@@ -423,39 +466,50 @@
     completeness of the reference against the range of designs tested, and should be reported [Crampton 2026].
   * Recipe: `recipes/stats/heldout.py` (disjoint, stratified, reproducible splits); its use for single-cell DE is
     `recipes/scrnaseq/empirical_power.py`.
-* `STAT-RES-007` Seeds and determinism follow `CODING_GUIDELINES.md` §15 (reproducibility).
+* `STAT-RES-007` **Seeds and determinism follow `CODING_GUIDELINES.md` §15 (reproducibility).**
 
 ## 11. Bayesian analysis (optional)
 
-* `STAT-BAYES-001` Bayesian models MAY be used when they fit the problem better (hierarchical shrinkage, prior
+*Read when:* you consider or fit a Bayesian model (priors, hierarchical shrinkage, MCMC), check its convergence or
+posterior predictive fit, or report credible intervals or posterior probabilities next to frequentist results.
+
+* `STAT-BAYES-001` **Bayesian models MAY be used when they fit the problem better** (hierarchical shrinkage, prior
   information, small samples with strong structure).
-* `STAT-BAYES-002` When used, state the priors and their justification, check convergence (R-hat, effective sample
-  size), run posterior predictive checks, and report posterior intervals with their probability
+* `STAT-BAYES-002` **When used, state the priors and their justification, check convergence (R-hat, effective sample
+  size), run posterior predictive checks, and report posterior intervals** with their probability
   level [van de Schoot 2021].
-* `STAT-BAYES-003` MUST NOT mix frequentist and Bayesian vocabulary: a credible interval is not a confidence
+* `STAT-BAYES-003` **MUST NOT mix frequentist and Bayesian vocabulary**: a credible interval is not a confidence
   interval, and a posterior probability is not a p-value.
 
 ## 12. What to report
 
+*Read when:* you write up, tabulate or plot a statistical result for a notebook, report, figure or methods section, or
+check that a reported result can be reproduced from what was written.
+
 Every statistical result reported in a notebook, table, figure or text MUST make the following
 recoverable, in the result itself or in a linked methods note [Lang 2015; Percie du Sert 2020]:
 
-1. `STAT-REP-001` The question as a comparison and the experimental unit.
-2. `STAT-REP-002` $n$ per group (experimental units), and units excluded with the reason.
-3. `STAT-REP-003` The model or test, with its formula (`~ batch + condition`), the software and its version.
-4. `STAT-REP-004` One- or two-sided, and the multiple-testing method with the family size $m$.
-5. `STAT-REP-005` The estimate, its confidence interval and the exact p-value (or adjusted p); not only stars
-   or "p < 0.05".
-6. `STAT-REP-006` The universe of the result, as required by `CODING_GUIDELINES.md` §11 (numerical code): input
-   set, filters and parameters.
-7. `STAT-REP-007` For figures: what each point, bar and error bar represents (`FIGURE_GUIDELINES.md`, planned).
-8. `STAT-REP-008` Whether the analysis was planned (confirmatory) or exploratory, the date of the plan, and every
-   departure from it (`STAT-DES-009`, `STAT-DES-011`).
+1. `STAT-REP-001` **Question and unit:** The question as a comparison and the experimental unit.
+2. `STAT-REP-002` **Sample size:** $n$ per group (experimental units), and units excluded with the reason.
+3. `STAT-REP-003` **Model:** The model or test, with its formula (`~ batch + condition`), the software and its version.
+4. `STAT-REP-004` **Sidedness and multiple testing:** One- or two-sided, and the multiple-testing method with the family
+   size $m$.
+5. `STAT-REP-005` **Estimate:** The estimate, its confidence interval and the exact p-value (or adjusted p); not only
+   stars or "p < 0.05".
+6. `STAT-REP-006` **Universe:** The universe of the result, as required by `CODING_GUIDELINES.md` §11 (numerical code):
+   input set, filters and parameters.
+7. `STAT-REP-007` **For figures:** what each point, bar and error bar represents (`FIGURE_GUIDELINES.md`, planned).
+8. `STAT-REP-008` **Confirmatory or exploratory:** Whether the analysis was planned (confirmatory) or exploratory, the
+   date of the plan, and every departure from it (`STAT-DES-009`, `STAT-DES-011`).
 
 ## 13. Implementation in Python
 
-* `STAT-IMPL-001` Use established implementations; MUST NOT reimplement tests, models or corrections by hand
-  except for teaching or validation.
+*Read when:* you implement a statistical test, model, correction, resampling or power calculation in code, choose a
+Python package or function for it, need an R-only method, or set analysis parameters such as thresholds, alpha,
+permutation counts or seeds.
+
+* `STAT-IMPL-001` **Use established implementations; MUST NOT reimplement tests, models or corrections by hand
+  except for teaching or validation.**
 
 | Task | Python | Notes |
 |---|---|---|
@@ -473,13 +527,17 @@ recoverable, in the result itself or in a linked methods note [Lang 2015; Percie
 | Power and sample size | `statsmodels.stats.power` | |
 | Bulk RNA-seq DE | `pydeseq2` | See `RNASEQ_BULK_GUIDELINES.md`; validate against DESeq2 (`CODING_GUIDELINES.md` §3, languages). |
 
-* `STAT-IMPL-002` When no adequate Python implementation exists (IHW: independent hypothesis weighting; `qvalue`; `limma`; `emmeans`; GLMMs: generalized linear mixed models), call
-  the R reference implementation through a standalone script, as `CODING_GUIDELINES.md` §3
-  (languages) prescribes.
-* `STAT-IMPL-003` Analysis parameters (thresholds, $\alpha$, number of permutations, seeds) are named constants in
-  the configuration module (`CODING_GUIDELINES.md` §11, numerical code).
+* `STAT-IMPL-002` **Call the R reference implementation through a standalone script when no adequate Python
+  implementation exists.** When no adequate Python implementation exists (IHW: independent hypothesis weighting;
+  `qvalue`; `limma`; `emmeans`; GLMMs: generalized linear mixed models), call the R reference implementation through a
+  standalone script, as `CODING_GUIDELINES.md` §3 (languages) prescribes.
+* `STAT-IMPL-003` **Analysis parameters (thresholds, $\alpha$, number of permutations, seeds) are named constants in
+  the configuration module** (`CODING_GUIDELINES.md` §11, numerical code).
 
 ## 14. Glossary
+
+*Read when:* you meet a statistical term in these guidelines whose exact meaning you are unsure of, or need a precise
+definition of it for a report or a methods section.
 
 * **Experimental unit**: the entity independently assigned to a condition or, in observational studies, sampled
   independently (e.g. a donor); defines $n$.
