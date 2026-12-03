@@ -1,6 +1,6 @@
 # Sex inference guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.2.0 (2026-11-05)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.3.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Olney 2020]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by its
@@ -10,6 +10,9 @@
 > `SEX-WHY-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
 ## 0. Scope and purpose
+
+*Read when:* you plan a sex check of transcriptomic samples (bulk, single-cell or single-nucleus; human or mouse),
+decide whether this guide applies, or name and label inferred sex in tables and text.
 
 * Infer the sex-chromosome complement of each sample from transcriptomic data, compare it with the reported sex, and
   use it to (a) detect sample swaps and annotation errors, (b) choose sex-matched references, (c) flag anomalies
@@ -24,6 +27,9 @@
 
 ## 1. Why run it on every dataset
 
+*Read when:* you decide whether to run a sex check on a dataset with sex metadata, public or your own, or consider
+skipping it.
+
 * `SEX-WHY-001` **Every dataset with sex metadata MUST be checked**, including public datasets and the user's own.
   * *Why:* when reported sex was compared with sex-specific gene expression, 46% of public human transcriptomics
     datasets contained at least one apparently mislabelled sample, and in a single cohort two of four datasets had
@@ -33,6 +39,9 @@
   * *Scope:* no exceptions for analyses that use sex as a variable or that combine samples across donors.
 
 ## 2. Marker genes
+
+*Read when:* you choose female or male marker genes or X/Y homolog pairs for a sex check, add or drop a marker for a
+tissue, or compute the homolog ratio $Y/(X+Y)$.
 
 * `SEX-MARK-001` **Female-specific signal: *XIST*** (mouse *Xist*).
   * *TSIX* is not used: it is transcribed mainly during early development and is barely detected in adult tissue,
@@ -68,6 +77,9 @@
 
 ## 3. Counting and normalization
 
+*Read when:* you count or normalize sex marker reads: choose gene-body or exonic counting and strandedness, set the
+screening depth or stream reads from an archive, or a sample has few informative reads.
+
 * `SEX-COUNT-001` **Count marker genes over the whole gene body (exons and introns)** with uniquely mapped reads, when the library
   captures intronic reads: total RNA and nuclei, including 3' single-nucleus libraries.
   * *Why:* in total RNA and in nuclei a substantial share of the reads is intronic (how much depends on protocol and
@@ -97,6 +109,9 @@
 
 ## 4. Reference genome
 
+*Read when:* you choose the reference genome for sex screening or for the main alignment by sex-chromosome complement,
+route samples to references, mask Y or the PAR, or edit the annotation of a masked reference.
+
 * `SEX-REF-001` **Routing rule (shared with `RNASEQ_BULK_GUIDELINES.md` §2):** sex-chromosome-complement-informed references SHOULD
   be used for the main alignment whenever sex-chromosome or PAR genes are analysed or sex is a variable of the study,
   and MAY be used otherwise. Y is fully masked for samples called `XX`; the Y PAR is masked for all other samples (the
@@ -105,11 +120,15 @@
   * *Why:* with the default reference, reads from X/Y homologous and PAR sequence are split or misassigned, which
     lowers PAR expression estimates and produces spurious Y expression in XX samples [Olney 2020; Webster 2019].
   * *Trade-off:* two references and a routing step based on the screening call (§6).
-* `SEX-REF-002` The screening itself MUST use a reference that contains Y (XY reference); otherwise Y signal cannot be observed.
-* `SEX-REF-003` The annotation MUST NOT contain features on masked sequence (e.g. genes annotated in the Y PAR for the XY reference);
-  remove them, or the corresponding transcripts are all `N`.
+* `SEX-REF-002` **The screening itself MUST use a reference that contains Y (XY reference)**; otherwise Y signal cannot
+  be observed.
+* `SEX-REF-003` **The annotation MUST NOT contain features on masked sequence** (e.g. genes annotated in the Y PAR for
+  the XY reference); remove them, or the corresponding transcripts are all `N`.
 
 ## 5. Thresholds and categories
+
+*Read when:* you set or calibrate thresholds on XIST, Y signal or the homolog ratio, assign a call category to a sample,
+flag a possible mixture, or report how close calls are to thresholds.
 
 * `SEX-THR-001` **Thresholds are data-driven by default**: on the log scale, a two-group split (Otsu, or a two-component Gaussian
   mixture), with the cut placed between the medians of the two groups. Unsupervised clustering of Y-gene expression is
@@ -146,6 +165,9 @@
 
 ## 6. Combining evidence and deciding
 
+*Read when:* you combine expression calls with genotype, DNA karyotype or reported sex; decide the karyotype used for
+analysis or routing; record sex columns; or calls and metadata disagree, within a sample or a donor.
+
 * `SEX-DEC-001` **Order of evidence** for the karyotype used in analysis and for reference routing:
   1. WGS (whole-genome sequencing) or genotyping-array karyotype of the donor, when available.
   2. Expression call (this guide).
@@ -171,6 +193,9 @@
 
 ## 7. Loss of Y and other anomalies
 
+*Read when:* a sample is `XY_lowY`, `XIST+Y+` or `XIST-Y-`, or you interpret reduced Y expression, loss of Y, aneuploidy
+or mixtures, in aged tissue or across a donor's samples.
+
 * `SEX-LOY-001` **Mosaic loss of chromosome Y (LOY) is common and biological.** About 20% of men in UK Biobank have detectable LOY in
   blood [Thompson 2019], and it is associated with mortality [Forsberg 2014] and disease [Sano 2022]. In brain, LOY is
   enriched in microglia and more frequent in Alzheimer's disease [Vermeulen 2022]. It can be scored from bulk and
@@ -182,12 +207,17 @@
     them (modulated by composition); one low sample among normal ones from the same donor points to sample quality
     or composition. `XY_lowY` calls are often the lower tail of a continuous distribution; read them with their
     distance to the threshold (`SEX-THR-005`).
-* `SEX-LOY-002` For `XIST+Y+`, genotype evidence suggests the explanation: XXY shows X heterozygosity and a single genotype; a mixture
-  shows excess heterozygosity, allele fractions inconsistent with one individual, and high relatedness to another
-  sample. A karyotype (XXY, X0) is confirmed only with DNA (WGS, genotyping array, karyotype; `SEX-DEC-003`).
-* `SEX-LOY-003` `XIST-Y-` with good library quality and no X heterozygosity suggests X0; with poor quality, a failed library.
+* `SEX-LOY-002` **Explain `XIST+Y+` with genotype evidence; confirm a karyotype only with DNA.** For `XIST+Y+`, genotype
+  evidence suggests the explanation: XXY shows X heterozygosity and a single genotype; a mixture shows excess
+  heterozygosity, allele fractions inconsistent with one individual, and high relatedness to another sample. A karyotype
+  (XXY, X0) is confirmed only with DNA (WGS, genotyping array, karyotype; `SEX-DEC-003`).
+* `SEX-LOY-003` **Interpret `XIST-Y-` with library quality and X heterozygosity.** `XIST-Y-` with good library quality
+  and no X heterozygosity suggests X0; with poor quality, a failed library.
 
 ## 8. Single-cell and single-nucleus data
+
+*Read when:* you infer sex from single-cell or single-nucleus data: per sample or per cell, in pools of donors, with
+ambient RNA, or from nuclei.
 
 * `SEX-SC-001` **Call sex per sample (per donor), from pseudobulk counts**, using §2–5.
   * *Why:* per-cell detection is sparse (many cells have zero counts of every marker), so per-cell calls are noisy;
@@ -197,24 +227,32 @@
 * `SEX-SC-003` **Ambient RNA carries marker transcripts**: in pools of XX and XY donors, ambient *XIST* and Y transcripts appear in
   every droplet. Use ambient-corrected counts and, for pools, genotype demultiplexing rather than sex markers
   (`SAMPLE_IDENTITY_GUIDELINES.md` §6).
-* `SEX-SC-004` In nuclei, *XIST* is strong (nuclear RNA) and Y genes are often detected from intronic reads; count with introns.
+* `SEX-SC-004` **In nuclei, count with introns.** In nuclei, *XIST* is strong (nuclear RNA) and Y genes are often
+  detected from intronic reads; count with introns.
 
 ## 9. Mouse
 
-* `SEX-MOUSE-001` Use *Xist* and the mouse MSY genes and homolog pairs of §2. Mouse Y carries few broadly expressed genes, so the Y sum
-  is smaller than in human.
-* `SEX-MOUSE-002` Inbred strains have little heterozygosity, so genotype-based sex from X heterozygosity does not work; rely on
-  expression (and on breeding records).
-* `SEX-MOUSE-003` Sex-chromosome complement affects autosomal gene expression independently of gonadal sex [Wijchers 2010]; models
-  such as XY females are not identified by these markers alone.
+*Read when:* you infer sex in mouse samples, in inbred strains, or in sex-chromosome models such as XY females.
+
+* `SEX-MOUSE-001` **Use *Xist* and the mouse MSY genes and homolog pairs of §2.** Mouse Y carries few broadly expressed
+  genes, so the Y sum is smaller than in human.
+* `SEX-MOUSE-002` **In inbred strains, rely on expression and breeding records, not on genotype-based sex.** Inbred
+  strains have little heterozygosity, so genotype-based sex from X heterozygosity does not work; rely on expression (and
+  on breeding records).
+* `SEX-MOUSE-003` **Do not rely on these markers alone to identify sex-chromosome models such as XY
+  females.** Sex-chromosome complement affects autosomal gene expression independently of gonadal sex [Wijchers 2010];
+  models such as XY females are not identified by these markers alone.
 
 ## 10. Outputs and report
 
-* `SEX-REP-001` One table per dataset with, per sample: reported sex, call, distance to each threshold, informative reads,
-  normalized XIST and Y, median homolog ratio, `possible_mix`, chosen reference, concordance (`concordant`,
+*Read when:* you write the sex-check table, plots or report of a dataset, or review one for completeness.
+
+* `SEX-REP-001` **One table per dataset** with, per sample: reported sex, call, distance to each threshold, informative
+  reads, normalized XIST and Y, median homolog ratio, `possible_mix`, chosen reference, concordance (`concordant`,
   `DISCORDANT`, `no_reported_sex`, `uncertain_call`), and review flag. The table states that the call is an
   expression-based screening result, not a karyotype (`SEX-DEC-003`); the labels stay `XX`, `XY`, etc.
-* `SEX-REP-002` A scatter plot of $\log_{10}(1+\text{XIST})$ against $\log_{10}(1+\text{Y})$ coloured by reported sex, with the
-  thresholds, discordant samples circled, and a histogram of the homolog ratio.
-* `SEX-REP-003` The thresholds used (and whether data-driven or calibrated), the marker lists and the reference versions.
-* `SEX-REP-004` Counts of discordances and anomalies, and the actions taken for each.
+* `SEX-REP-002` **A scatter plot** of $\log_{10}(1+\text{XIST})$ against $\log_{10}(1+\text{Y})$ coloured by reported
+  sex, with the thresholds, discordant samples circled, and a histogram of the homolog ratio.
+* `SEX-REP-003` **The thresholds used (and whether data-driven or calibrated), the marker lists and the reference
+  versions.**
+* `SEX-REP-004` **Counts of discordances and anomalies, and the actions taken for each.**

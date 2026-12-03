@@ -1,6 +1,6 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.5.0 (2026-11-05)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.6.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
@@ -8,6 +8,9 @@
 > `HPC-STOR-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
 ## 0. How to use this document
+
+*Read when:* you start work on a shared cluster with a batch scheduler (Slurm), copy this guide or a site profile into a
+project, or need the facts of one cluster: mount points, quotas, partitions, QoS or modules.
 
 * Audience: coding agents and people who run analyses on shared clusters with a batch scheduler (Slurm).
 * Copy with `CODING_GUIDELINES.md`. This file is site-independent: it defines **roles** of storage and
@@ -19,6 +22,9 @@
   cluster administration.
 
 ## 1. Storage roles and layout
+
+*Read when:* you create a project's directories on a cluster, decide where code, data, results, logs, environments or
+caches go, write paths in code or site files, or run the storage setup script.
 
 * `HPC-STOR-001` **Every project has the same relative path on every storage area**: `<root>/$USER/<repo>`, where `<repo>` is the
   repository name and `<root>` is the mount point of each role. Roles:
@@ -56,6 +62,9 @@
     files.
 
 ## 2. Data flow, staging and backups
+
+*Read when:* you stage, transfer, download, promote, archive or delete data on a cluster; convert BAM to CRAM; plan
+backups; or process a dataset larger than the work area in batches.
 
 * `HPC-FLOW-001` **Raw inputs live once in `ARCHIVE/data/raw` and are read-only** (`CODE-PROV-001`). Jobs SHOULD read staged copies
   in `WORK/data/` when `ARCHIVE` is not designed for job I/O (e.g. an NFS filesystem, or read-only from compute
@@ -142,10 +151,13 @@
 * `HPC-BATCH-005` **Extract everything that needs an intermediate before deleting it** (e.g. genotype fingerprints and region BAMs
   before a BAM is deleted or converted, `HPC-FLOW-006`; `SAMPLE_IDENTITY_GUIDELINES.md` §4, genotype fingerprints).
   With archived CRAMs they can also be re-extracted later.
-* `HPC-BATCH-006` Concurrent batches MAY be capped without a controller process with `--dependency=singleton`: one job name per
-  slot, so at most one batch per name runs at a time.
+* `HPC-BATCH-006` **Concurrent batches MAY be capped without a controller process with `--dependency=singleton`**: one
+  job name per slot, so at most one batch per name runs at a time.
 
 ## 3. Software environments
+
+*Read when:* you build, pull or choose a container image, conda environment or module for cluster jobs; set cache
+locations; record an environment with results; or run GPU jobs.
 
 * `HPC-ENV-001` **Default: one Apptainer (Singularity) image per environment, built from tracked definition files**
   (`envs/<name>.def` and its `environment.yml` or lock file, tracked in the repository), with the built `.sif` in
@@ -162,10 +174,13 @@
 * `HPC-ENV-003` **Redirect every cache to `WORK/cache/`** before building or pulling: `APPTAINER_CACHEDIR`, conda `pkgs_dirs`,
   `PIP_CACHE_DIR`, Nextflow `NXF_HOME` and `NXF_APPTAINER_CACHEDIR` (or `apptainer.cacheDir`). Caches written by
   jobs MUST be writable from compute nodes.
-* `HPC-ENV-004` GPU jobs run images with `--nv`; the CUDA version of the image MUST be supported by the node driver (check on a
-  test job).
+* `HPC-ENV-004` **GPU jobs run images with `--nv`; the CUDA version of the image MUST be supported by the node
+  driver** (check on a test job).
 
 ## 4. Jobs
+
+*Read when:* you write, submit, size or restart a Slurm batch script or job array, choose a partition (including
+preemptible ones), read `seff` or `sacct`, or work interactively on a cluster.
 
 * `HPC-JOB-001` **Batch scripts are tracked in the repository** (`slurm/` or the workflow manager configuration), take paths and
   parameters as arguments, and start from the template `recipes/hpc/job.slurm`:
@@ -202,6 +217,9 @@
 
 ## 5. Workflow managers
 
+*Read when:* you run Nextflow, Snakemake or an nf-core pipeline on a cluster: launch its controller, set its work
+directory, pin versions, write parameter or site configuration files, use Apptainer images, or clean finished runs.
+
 * `HPC-WF-001` **Nextflow, Snakemake or similar submit each step as a job**; the controller process is light but long-lived:
   run it as its own long, low-resource job, or in `tmux`/`screen` on a login node if the site allows it.
 * `HPC-WF-002` **Work directory, caches and outputs in `WORK`** (`-w $PROJECT_WORK/work/<pipeline>`); outputs then promoted as in
@@ -221,9 +239,12 @@
   the fly, which can fail on parallel filesystems; `-profile singularity` (Apptainer provides the `singularity`
   command) selects the prebuilt `.sif` images. Pin individual processes to an image in the site configuration when
   needed.
-* `HPC-WF-004` Clean the work directory of completed runs (`nextflow clean`) once results are promoted.
+* `HPC-WF-004` **Clean the work directory of completed runs (`nextflow clean`) once results are promoted.**
 
 ## 6. I/O and small files
+
+*Read when:* jobs create many small files, write zarr stores or per-sample outputs, use node-local disk, or many jobs
+read the same large input.
 
 * `HPC-IO-001` **Avoid many small files on parallel filesystems**: keep fewer than a few thousand files per directory; pack
   per-sample outputs into archives or single-file formats (HDF5, parquet); use `NODE` for workloads that create
@@ -235,10 +256,12 @@
     and sites cap the number of files per user (site profile).
 * `HPC-IO-002` **`NODE` directories are created and removed by the job** (`mkdir -p "$PROJECT_NODE"` at the start, cleanup in a
   `trap ... EXIT`), with the job ID in the name; a killed job may leave them behind, so the name must identify them.
-* `HPC-IO-003` Read large inputs sequentially and once per job; avoid many jobs reading the same file from a non-parallel
-  filesystem at the same time (stage it first; §2, data flow).
+* `HPC-IO-003` **Read large inputs sequentially and once per job; avoid many jobs reading the same file from a
+  non-parallel filesystem at the same time** (stage it first; §2, data flow).
 
 ## 7. Provenance on the cluster
+
+*Read when:* you write a run's manifest, name a run directory, or need to reconstruct how a cluster result was produced.
 
 * `HPC-PROV-001` **Every run directory has a manifest** written by the job or the workflow manager: commit of the repository (and
   whether the tree was clean), parameters, image digest or module versions, Slurm job IDs (and array indices),
@@ -246,10 +269,13 @@
   §2 (data flow) copies it with the results.
   * *Why:* a result on a shared cluster depends on the code, the environment and the node it ran on; without the
     manifest none of them can be reconstructed after the scratch area is cleaned.
-* `HPC-PROV-002` Runs are named `<YYYYMMDD>_<short description>_<short commit>`; the same name is used in `WORK/results/` and in
-  `ARCHIVE/results/`.
+* `HPC-PROV-002` **Runs are named `<YYYYMMDD>_<short description>_<short commit>`**; the same name is used in
+  `WORK/results/` and in `ARCHIVE/results/`.
 
 ## 8. Agents on shared clusters
+
+*Read when:* you, as an agent, run commands on a login node, submit or cancel jobs, use a partition or QoS, delete or
+overwrite cluster data, check quotas, or report submitted jobs.
 
 * `HPC-AGENT-001` **MUST NOT run computations on login nodes.** Inspect files, edit, submit, and run light commands only; anything
   that uses noticeable CPU, memory or I/O for more than a few seconds goes into a job. Centres terminate such
@@ -258,20 +284,27 @@
   threshold, before using a partition or QoS not listed in `PROJECT_CONTEXT.md`, and before deleting or
   overwriting anything in `WORK` or `ARCHIVE` (`CODE-AGENT-004`).
 * `HPC-AGENT-003` **Cancel only own jobs, by job ID**; never `scancel -u $USER` without confirmation.
-* `HPC-AGENT-004` Check quotas (size and file count) before jobs that create large outputs, and report usage when it exceeds about
-  80% of a quota.
-* `HPC-AGENT-005` Report job IDs, the expected run time and how to monitor them (`squeue`, `sacct`) after submitting.
+* `HPC-AGENT-004` **Check quotas (size and file count) before jobs that create large outputs, and report usage when it
+  exceeds about 80% of a quota.**
+* `HPC-AGENT-005` **Report job IDs, the expected run time and how to monitor them (`squeue`, `sacct`) after
+  submitting.**
 
 ## 9. What to record in `PROJECT_CONTEXT.md`
 
-1. `HPC-REP-001` Site profile used and its date; the values of the role roots; partitions and QoS the project may use, including
-   any granted to the group.
-2. `HPC-REP-002` Image names, definition files and digests; modules used.
-3. `HPC-REP-003` Staging and promotion rules of the project (which inputs are staged, which outputs are promoted).
-4. `HPC-REP-004` Off-cluster copies of raw data and promoted results.
-5. `HPC-REP-005` Thresholds for agents (maximum jobs or array size without confirmation).
+*Read when:* you write or update the cluster entries of `PROJECT_CONTEXT.md`: site profile, partitions, images, staging
+and promotion rules, off-cluster copies, or thresholds for agents.
+
+1. `HPC-REP-001` **Site profile used and its date; the values of the role roots; partitions and QoS the project may
+   use**, including any granted to the group.
+2. `HPC-REP-002` **Image names, definition files and digests; modules used.**
+3. `HPC-REP-003` **Staging and promotion rules of the project** (which inputs are staged, which outputs are promoted).
+4. `HPC-REP-004` **Off-cluster copies of raw data and promoted results.**
+5. `HPC-REP-005` **Thresholds for agents** (maximum jobs or array size without confirmation).
 
 ## 10. Implementation
+
+*Read when:* you look for the scripts, templates or site files that implement this guide (site roots, storage setup,
+staging, promotion, job template), or test them.
 
 | Task | File |
 |---|---|

@@ -7,6 +7,96 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-03 (DECONVOLUTION 2.1.0, HPC 1.6.0, SEX_INFERENCE 2.3.0, SAMPLE_IDENTITY 3.2.0, MANUSCRIPT 1.3.0, MICROBIAL_PROFILING 1.3.0)
+
+### DECONVOLUTION_GUIDELINES.md [2.1.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 10 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (13 rules gained or shortened one). No rule changes what
+  it requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `DECON-METH-003`,
+  `DECON-METH-004`, `DECON-METH-005`, `DECON-SPAT-001`, `DECON-SPAT-002`; elsewhere the existing opening words were
+  set in bold or the closing `**` moved.
+- Measured (characters / 4): full guide about 3,634 tokens; *Read when* lines about 492; rule headlines about 568.
+
+### HPC_GUIDELINES.md [1.6.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 11 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (12 rules gained or shortened one). No rule changes what
+  it requires.
+- Measured (characters / 4): full guide about 6,540 tokens; *Read when* lines about 498; rule headlines about 980.
+
+### SEX_INFERENCE_GUIDELINES.md [2.3.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 11 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (12 rules gained or shortened one). No rule changes what
+  it requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `SEX-LOY-002`,
+  `SEX-LOY-003`, `SEX-SC-004`, `SEX-MOUSE-002`, `SEX-MOUSE-003`; elsewhere the existing opening words were set in bold
+  or the closing `**` moved.
+- Measured (characters / 4): full guide about 5,091 tokens; *Read when* lines about 465; rule headlines about 712.
+
+### SAMPLE_IDENTITY_GUIDELINES.md [3.2.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 10 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (10 rules gained or shortened one). No rule changes what
+  it requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `ID-ORDER-007`,
+  `ID-MIX-003`, `ID-POOL-003`, `ID-POOL-009`, `ID-POOL-004`; elsewhere the existing opening words were set in bold or
+  the closing `**` moved.
+- Measured (characters / 4): full guide about 4,856 tokens; *Read when* lines about 423; rule headlines about 621.
+
+### MANUSCRIPT_GUIDELINES.md [1.3.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 9 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (4 rules gained or shortened one). No rule changes what it
+  requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `MS-REP-001`,
+  `MS-REP-002`, `MS-REP-003`, `MS-REP-004`; elsewhere the existing opening words were set in bold or the closing `**`
+  moved.
+- Measured (characters / 4): full guide about 4,869 tokens; *Read when* lines about 417; rule headlines about 702.
+
+### MICROBIAL_PROFILING_GUIDELINES.md [1.3.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 17 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (5 rules gained or shortened one). No rule changes what it
+  requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `MPROF-PROT-006`,
+  `MPROF-CONT-005`; elsewhere the existing opening words were set in bold or the closing `**` moved.
+- Existing headlines over 25 words shortened by moving the closing `**`: `MPROF-STD-003`, `MPROF-STAT-009`.
+- Drafted on 1.1.0 and carried onto 1.2.0 by a three-way merge without conflicts; the *Read when* lines of §2, §4 and
+  §6 also cover the rules added in 1.2.0 (read lengths and platforms, index swapping, host mitochondrial and rRNA
+  reads, viral assignments, calibration on synthetic references).
+- Measured (characters / 4): full guide about 14,179 tokens; *Read when* lines about 871; rule headlines about 2,046.
+
+### Repository
+
+#### Changed
+
+- `tools/check_guides.py`: `DECONVOLUTION_GUIDELINES.md`, `HPC_GUIDELINES.md`, `SEX_INFERENCE_GUIDELINES.md`,
+  `SAMPLE_IDENTITY_GUIDELINES.md`, `MANUSCRIPT_GUIDELINES.md`, `MICROBIAL_PROFILING_GUIDELINES.md` added to `ROUTED`.
+- `RULE_IDS.tsv` regenerated: 49 summaries now carry the new headlines; no identifier or status changed.
+- `TODO.md`: guides left to migrate.
+
+#### Note
+
+Headlines and *Read when* lines drafted by AI agents from the full text of each section, then checked: the checker of
+`ROUTED`, the same sequence of rule identifiers, no word of the original with fewer occurrences, header, code blocks
+and tables unchanged. Where a new bold pushed a line past 120 characters, the rule's continuation lines were rewrapped
+(whitespace only).
+
 ## 2026-12-03 (STATISTICS 2.4.0, RNASEQ_BULK 3.6.0, SPATIAL 3.2.0, META_ANALYSIS 2.4.0)
 
 ### STATISTICS_GUIDELINES.md [2.4.0]
