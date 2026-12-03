@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 5.5.0 (2026-11-17)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 5.6.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -8,8 +8,14 @@
 > apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `SC-DATA-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
+>
+> Each section opens with a *Read when* line that lists the situations that call for it, and each rule opens with a
+> bold headline that states what it requires. Use them to decide which sections to read; the full text of a section,
+> with its *Why*, *Trade-off* and *Deviate when*, governs.
 
 ## 0. How to use this document
+
+*Read when:* you adopt or update this guide, or decide which companion guides and references a single-cell project copies.
 
 * Audience: coding agents and people with introductory statistics.
 * Copy with `OMICS_REFERENCES.md`, `STATISTICS_GUIDELINES.md`, `STATISTICS_REFERENCES.md` and
@@ -29,9 +35,12 @@
 
 ## 1. Data conventions
 
+*Read when:* you create, load, concatenate or save an AnnData object; choose the layer a step reads or what `.X` holds; add
+cell or library metadata; map gene IDs to symbols; write or load a marker dictionary.
+
 ### 1.1 Layers, not `.raw`
 
-* `SC-DATA-001` Store each representation in a named layer: `layers["counts"]` (raw), `layers["counts_ambient_corrected"]`,
+* `SC-DATA-001` **Store each representation in a named layer**: `layers["counts"]` (raw), `layers["counts_ambient_corrected"]`,
   `layers["spliced"]`, `layers["unspliced"]`, `layers["ambiguous"]`, `layers["log1p_norm"]`. `.X` holds one of them,
   and `adata.uns["X_content"]` states which. `adata.uns["ambient_correction"]` records the method that produced
   `counts_ambient_corrected` (`cellbender`, `soupx`, `decontx`) and its version; doublet detection checks it
@@ -41,7 +50,7 @@
     values in most), and several scanpy functions read it by default, so the same code can silently operate on
     different data. Named layers make the content explicit.
   * *Deviate when:* a tool requires `.raw`; fill it immediately before the call with a named layer and record which.
-* `SC-DATA-003` Raw counts MUST NOT be overwritten.
+* `SC-DATA-003` **Raw counts MUST NOT be overwritten.**
 * `SC-DATA-004` **Which layer each step reads** (project default; deviations go to `PROJECT_CONTEXT.md`):
 
   | Step | Input layer |
@@ -71,7 +80,7 @@
 
 ### 1.2 Observation metadata
 
-* `SC-DATA-005` `adata.obs` MUST contain for every cell: `sample_id` (one capture), `donor_id` (the experimental unit), `condition`,
+* `SC-DATA-005` **Record sample, donor, condition and technical variables for every cell.** `adata.obs` MUST contain for every cell: `sample_id` (one capture), `donor_id` (the experimental unit), `condition`,
   and each technical variable (`batch`, `chemistry`, `capture_date`). Names are declared once
   (`CODING_GUIDELINES.md` §6, controlled vocabulary).
 * `SC-DATA-011` **Library-level metrics live in `adata.uns["library_qc"]`**: one row per `sample_id` with the metrics of
@@ -94,17 +103,20 @@
   * symbols with several IDs (e.g. copies in the pseudoautosomal region (PAR), annotation duplicates): resolved by a fixed rule, stated once in
     `PROJECT_CONTEXT.md` (keep all IDs, or keep the most expressed).
 * `SC-DATA-008` **Display symbols in plots and tables** through the same mapping; keep the ID in result tables next to the symbol.
-* `SC-DATA-009` Cross-species marker lists use one-to-one orthologs from a stated Ensembl release; human symbols are not "converted"
+* `SC-DATA-009` **Cross-species marker lists use one-to-one orthologs from a stated Ensembl release**; human symbols are not "converted"
   to mouse by changing case.
-* `SC-DATA-010` Recipe: `recipes/common/gene_ids.py` (annotation table from the GTF, stable IDs, marker dictionary resolution
+* `SC-DATA-010` **Recipe: `recipes/common/gene_ids.py`** (annotation table from the GTF, stable IDs, marker dictionary resolution
   with a report of unmatched, case-mismatched and multi-ID symbols).
 
 ## 2. Design
 
+*Read when:* you plan a single-cell study or judge what an existing one supports: donors per condition, captures and their
+confounding with condition, single-donor data, cells or nuclei, power for differential expression.
+
 * `SC-DES-001` **The experimental unit is the donor or animal, not the cell** [Squair 2021†; Zimmerman 2021a†].
   * *Why:* cells of one donor share genotype, environment and processing; treating them as independent replicates
     makes every donor-level difference look significant. Thousands of cells from three mice are $n = 3$.
-* `SC-DES-002` Plan **at least 3, preferably 5 or more, donors per condition**. These are planning minimums for a pseudobulk
+* `SC-DES-002` **Plan at least 3, preferably 5 or more, donors per condition.** These are planning minimums for a pseudobulk
   analysis to be possible, not a justification of power or precision; the sample size of a study is justified as in
   `STATISTICS_GUIDELINES.md` §1 (design) and `SC-DES-007`. Cohorts of this size are powered only for large effects
   [Crampton 2026†].
@@ -150,6 +162,9 @@
     full DE run.
 
 ## 3. Quantification
+
+*Read when:* you run or configure STARsolo, `nf-core/scrnaseq`, alevin-fry or kallisto; read library metrics (FastQC, MultiQC,
+`Summary.csv`); archive droplet alignments; or a gene of interest shows no counts.
 
 * `SC-QUANT-001` **Default: STARsolo** [Kaminow 2021] **through `nf-core/scrnaseq` (`--aligner star`)** [Ewels 2020],
   pinned to a release, gene-level counts with one gene feature plus `Velocyto` per run: `Gene` for cells;
@@ -206,7 +221,8 @@
   than alevin. Full-length isoforms are not quantified from 3' tag data; poly(A)-site usage (alternative
   polyadenylation, APA) can be studied from it with dedicated methods, e.g. scAPAtrap [Wu 2020], ten of which were
   benchmarked in [Bi 2026].
-* `SC-QUANT-003` Record STAR version, all `--solo*` parameters, chemistry and whitelist, reference genome and annotation release.
+* `SC-QUANT-003` **Record STAR version, all `--solo*` parameters, chemistry and whitelist, reference genome and annotation
+  release.**
 * `SC-QUANT-006` **Check every library before its cells enter QC.**
   1. FastQC on the barcode read and on the cDNA read, aggregated with MultiQC together with the STAR logs
      (`RNASEQ_BULK_GUIDELINES.md`, `BULK-RQC-001`).
@@ -222,10 +238,10 @@
   * *Why:* cell-level thresholds are relative to each capture (`SC-QC-003`), so a failed library still yields
     cells that pass them; only the library metrics show the failure.
   * *Deviate when:* public data without FASTQs or STARsolo output: record which metrics are unavailable.
-* `SC-QUANT-007` Recipe: `recipes/scrnaseq/library_qc.py` (reads `Summary.csv` and `Barcodes.stats` of each sample into one table,
+* `SC-QUANT-007` **Recipe: `recipes/scrnaseq/library_qc.py`** (reads `Summary.csv` and `Barcodes.stats` of each sample into one table,
   flags libraries that depart from the others, stores the table in `uns["library_qc"]`).
-* `SC-QUANT-004` Default references can miss reads from genes with incomplete 3' annotation; optimized references recover them
-  [Pool 2023]. Check the annotation of a gene of interest before concluding it is not expressed.
+* `SC-QUANT-004` **Check the annotation of a gene of interest before concluding it is not expressed.** Default references
+  can miss reads from genes with incomplete 3' annotation; optimized references recover them [Pool 2023].
 * `SC-QUANT-005` **Archived droplet alignments (`HPC_GUIDELINES.md` §2, `HPC-FLOW-006`) SHOULD keep the corrected barcodes and MAY drop
   the raw ones.** Keep `CB`, `UB`, `GX`, `GN`, `NH`, `HI`, `nM`, `AS` and `sM`. The raw barcode-read sequence and
   qualities (`sS`, `sQ`) and the uncorrected cell barcode and UMI (`CR`, `UR`) MAY be removed (`samtools view -x`) when
@@ -238,6 +254,9 @@
   * *Deviate when:* the FASTQs will not remain available: keep the raw tags.
 
 ## 4. Quality control
+
+*Read when:* you go from a count matrix to filtered cells: `nf-core/scdownstream`, cell calling, CellBender or other ambient
+correction, QC metrics and thresholds, mitochondrial, ribosomal or haemoglobin fractions, doublets, pooled captures.
 
 All QC is done **per capture**, before merging or integration. Record, per capture, the number of barcodes removed at
 each step.
@@ -331,8 +350,9 @@ cells that remain, and its layer from normalization (§5) onwards.
   * *Trade-off:* MAD (median absolute deviation) filters assume most cells are good; inspect distributions when a capture is mostly poor.
     They also assume one population per capture: when log total counts or log genes detected is bimodal within a
     capture, use `SC-QC-017`.
-* `SC-QC-017` **When log total counts or log genes detected is bimodal within a capture, the count and gene thresholds of
-  `SC-QC-003` MAY come from a per-capture Gaussian mixture instead of the median and MAD.** Bimodality arises when cell
+* `SC-QC-017` **In a bimodal capture, thresholds MAY come from a per-capture Gaussian mixture.** When log total counts or
+  log genes detected is bimodal within a capture, the count and gene thresholds of `SC-QC-003` MAY come from a
+  per-capture Gaussian mixture instead of the median and MAD. Bimodality arises when cell
   types with very different RNA content share a capture, e.g. neuronal and glial nuclei in brain snRNA-seq, in
   proportions that follow the tissue composition of each sample. The median then falls between the modes: the lower
   MAD limit lies below every cell and the upper one inside the mode of the larger cells, so the filter removes part of
@@ -381,8 +401,8 @@ cells that remain, and its layer from normalization (§5) onwards.
 * `SC-QC-005` **Mitochondrial thresholds depend on species, tissue and assay**: the common 5% cut-off is often unsuitable for
   human tissues [Osorio 2020]; model-based alternatives exist [Hippen 2021]. In nuclei, mitochondrial reads should be
   near zero.
-* `SC-QC-006` Ribosomal and haemoglobin genes, which have no dedicated chromosome, are defined by explicit lists of stable
-  Ensembl IDs. **Default lists ship with the recipes** (`recipes/common/data/gene_groups/`, human and mouse):
+* `SC-QC-006` **Define ribosomal and haemoglobin genes by explicit lists of stable Ensembl IDs**, since they have no
+  dedicated chromosome. **Default lists ship with the recipes** (`recipes/common/data/gene_groups/`, human and mouse):
   cytoplasmic ribosomal proteins of the RPL and RPS families, without mitochondrial ribosomal proteins (MRPL, MRPS) or
   the RPS6K kinases; haemoglobin subunits, without HBEGF or HBS1L; each list with its source and annotation release. A
   project MAY replace them under *Overrides*. A group with no gene in the matrix is reported as not evaluated, never as
@@ -392,9 +412,9 @@ cells that remain, and its layer from normalization (§5) onwards.
   removed on them only for a recorded reason.
   * *Why lists, not prefixes:* prefixes on symbols also match unrelated genes (RPS6KA1, HBEGF), and with Ensembl IDs
     as index (`SC-DATA-006`) a prefix on `var_names` matches nothing and gives 0 for every cell, with no warning.
-* `SC-QC-007` MUST NOT filter cells by the expression of markers of the hypothesis being tested.
+* `SC-QC-007` **MUST NOT filter cells by the expression of markers of the hypothesis being tested.**
 
-* `SC-QC-008` Recipe for §4.1–4.2: `recipes/scrnaseq/qc.py` (gene groups from the GTF chromosome, nuclear fraction, per-capture
+* `SC-QC-008` **Recipe for §4.1–4.2: `recipes/scrnaseq/qc.py`** (gene groups from the GTF chromosome, nuclear fraction, per-capture
   MAD flags with the thresholds used per capture, mitochondrial fraction on the logit scale with an optional floor,
   top-20-gene fraction, flagged fraction per cluster).
 
@@ -474,12 +494,14 @@ cells that remain, and its layer from normalization (§5) onwards.
     half do (for two methods: removing `doublet_consensus`); its recommended combinations use the first rule. Detectors
     were also biased against rare and proliferating cell types [Neavin 2024], the cost this default avoids.
 
-* `SC-QC-011` Recipe: `recipes/scrnaseq/doublets.py` (Scrublet, scDblFinder through `recipes/scrnaseq/scdblfinder.R` and
+* `SC-QC-011` **Recipe: `recipes/scrnaseq/doublets.py`** (Scrublet, scDblFinder through `recipes/scrnaseq/scdblfinder.R` and
   optionally DoubletDetection, per capture; Scrublet thresholds per capture, manual when given, automatic failures
   reported; consensus and union calls; per-cluster review table with an enrichment test and a lineage co-expression
   level; genotype doublets added to the removal mask; the input layer is checked against `uns["ambient_correction"]`).
 
 ## 5. Normalization and feature selection
+
+*Read when:* you compute size factors, normalize or log-transform counts, or select highly variable genes.
 
 * `SC-NORM-001` **Size factors from pooling (scran deconvolution) followed by `log1p`** [Lun 2016]; alternative:
   `scanpy.pp.normalize_total(target_sum=None)` (median total counts) followed by `log1p`.
@@ -505,9 +527,11 @@ cells that remain, and its layer from normalization (§5) onwards.
 
 ## 6. Principal components
 
-1. `SC-PC-001` Compute enough PCs on the selected genes (default 50). If the proposal of step 2 plus 5 exceeds the number
+*Read when:* you choose the number of principal components or latent dimensions, or make a UMAP or t-SNE.
+
+1. `SC-PC-001` **Compute enough PCs on the selected genes (default 50).** If the proposal of step 2 plus 5 exceeds the number
    computed, recompute with more components; never truncate the proposal to what was computed.
-2. `SC-PC-002` Propose a number $p$ with two criteria: the elbow of the explained variance (maximum distance to the chord between
+2. `SC-PC-002` **Propose a number $p$ with two criteria**: the elbow of the explained variance (maximum distance to the chord between
    the first and last point of the curve), and the Gavish–Donoho hard threshold on the singular values
    [Gavish 2014]. If they disagree, take the larger. Gavish–Donoho needs the full singular-value spectrum (with
    unknown noise, its threshold scales with the median singular value); when that spectrum cannot be computed, use
@@ -521,28 +545,30 @@ cells that remain, and its layer from normalization (§5) onwards.
    4. $p$ is robust if ARI ≥ 0.9 for every $n$ and every reference cluster of interest keeps Jaccard ≥ 0.75.
       Otherwise try another $p$ or a lower resolution and repeat; if no setting is robust, report that the data do
       not support a reproducible partition at that resolution.
-4. `SC-PC-004` The check runs on the embedding actually used for clustering: after integration (§7), on the integrated
+4. `SC-PC-004` **The check runs on the embedding actually used for clustering**: after integration (§7), on the integrated
    embedding (e.g. Harmony-corrected PCs), and $p$ refers to its dimensions. For an embedding whose dimensions are
    not ordered by variance (the scVI latent space), vary the number of latent dimensions by refitting the model for
    each value, not by truncating one fit.
 
-* `SC-PC-005` Recipe: `recipes/scrnaseq/pc_robustness.py`.
-* `SC-PC-006` *Why:* the elbow is subjective; random-matrix thresholds assume homogeneous noise; permutation methods such as
+* `SC-PC-005` **Recipe: `recipes/scrnaseq/pc_robustness.py`.**
+* `SC-PC-006` **When the clustering changes with $p$, find out what the added PCs carry.** *Why:* the elbow is subjective; random-matrix thresholds assume homogeneous noise; permutation methods such as
   JackStraw are statistically sound but slow [Chung 2014]. A clustering that changes when one or two PCs are added
   depends on what they carry: noise components, or a weak signal such as a rare population; check which (the genes
   with the largest loadings on the added PCs, the cells that change cluster). Too few PCs can merge rare populations;
   too many add noise dimensions that degrade neighbour graphs. Robustness to $p$ and to cell subsampling (§8) is not
   biological validity: check also that clusters are present across donors and captures rather than driven by one of
   them.
-* `SC-PC-007` *Trade-off:* 11 extra clusterings. The thresholds (ARI 0.9, Jaccard 0.75) are project defaults; the Jaccard value
-  follows the stability reading of §8 [Hennig 2007].
-* `SC-PC-008` Record $p$, the criteria evaluated (both, or the elbow alone: `SC-PC-002`) and the robustness table.
+* `SC-PC-007` **The robustness thresholds are project defaults**: ARI 0.9 and Jaccard 0.75; the Jaccard value follows the
+  stability reading of §8 [Hennig 2007]. *Trade-off:* 11 extra clusterings.
+* `SC-PC-008` **Record $p$, the criteria evaluated (both, or the elbow alone: `SC-PC-002`) and the robustness table.**
 * `SC-PC-009` **UMAP (uniform manifold approximation and projection) and t-SNE (t-distributed stochastic neighbour embedding) are for display only** [Chari 2023†].
   * *Why:* 2-D embeddings distort distances and densities; gaps, cluster sizes and relative positions in the plot are
     not quantitative evidence, and their appearance changes with parameters. For t-SNE, use PCA initialization and
     settings adapted to dataset size [Kobak 2019].
 
 ## 7. Integration
+
+*Read when:* samples or batches separate in PCA or UMAP, or you run or evaluate Harmony, scVI, scANVI or `scib-metrics`.
 
 * `SC-INT-001` **Integrate only when samples separate by technical factors** that would otherwise dominate clustering; check first
   with PCA and UMAP coloured by `sample_id` and `batch`.
@@ -557,9 +583,12 @@ cells that remain, and its layer from normalization (§5) onwards.
 * `SC-INT-004` **Evaluate** with `scib-metrics` (batch mixing and conservation of biology) [Luecken 2021].
 * `SC-INT-005` **Integrated embeddings and corrected values are for clustering and visualization only**; DE MUST use counts (not integrated values) with
   batch in the model [Nguyen 2023; Nygaard 2015†].
-* `SC-INT-006` If condition and batch are confounded, integration can remove the biological effect; report it as a limitation.
+* `SC-INT-006` **If condition and batch are confounded, report as a limitation that integration can remove the biological
+  effect.**
 
 ## 8. Clustering
+
+*Read when:* you build a neighbour graph, run Leiden, choose a resolution, or store or apply decisions keyed by cluster labels.
 
 * `SC-CLUST-001` **Leiden** on the neighbour graph [Traag 2019].
 * `SC-CLUST-002` **Choose the resolution by stability**:
@@ -579,8 +608,8 @@ cells that remain, and its layer from normalization (§5) onwards.
     clusters that differ only by noise [Kiselev 2019; Grabski 2023].
   * *Trade-off:* $N$ clusterings per resolution; the size-dependent $N$ keeps the cost bounded on large datasets.
   * Recipe: `recipes/scrnaseq/clustering_stability.py`.
-* `SC-CLUST-003` Record resolution, PCs, number of neighbours, random seed and stability values.
-* `SC-CLUST-004` A clustering that drives decisions on cells (QC removal by cluster, doublet clusters, subsetting,
+* `SC-CLUST-003` **Record resolution, PCs, number of neighbours, random seed and stability values.**
+* `SC-CLUST-004` **Clusterings that drive decisions MUST be identical across thread counts and CPUs.** A clustering that drives decisions on cells (QC removal by cluster, doublet clusters, subsetting,
   annotation by cluster) MUST give the same partition for any thread count and CPU (`CODE-REPRO-005`): exact k-NN
   with a tree algorithm on the embedding in float64 rounded to a stated precision (1e-6), single-threaded, passed to
   `scanpy.pp.neighbors` as precomputed `distances` in scanpy's convention (`n_neighbors - 1` neighbours, the cell
@@ -595,7 +624,7 @@ cells that remain, and its layer from normalization (§5) onwards.
   * *Trade-off:* the tree search takes seconds to tens of seconds per capture; for atlas-scale graphs use a fixed
     thread count and CPU, record them, and say that the partition is environment-specific.
   * Recipe: `recipes/scrnaseq/_clustering.py` (`tree_knn_distances`; `leiden_labels(..., knn="tree")`).
-* `SC-CLUST-005` Human decisions keyed by cluster label (keep or remove, annotation, merges) MUST be stored with a
+* `SC-CLUST-005` **Store decisions keyed by cluster label with a fingerprint of the clustering.** Human decisions keyed by cluster label (keep or remove, annotation, merges) MUST be stored with a
   fingerprint of the clustering they refer to (SHA-256 of the barcode-to-label pairs sorted by barcode), and code MUST
   refuse to apply them when the fingerprint of the current clustering differs.
   * *Why:* any upstream change (parameters, versions, input cells) renumbers or reshapes clusters, and the decisions
@@ -603,6 +632,8 @@ cells that remain, and its layer from normalization (§5) onwards.
   * Recipe: `recipes/scrnaseq/_clustering.py` (`labels_fingerprint`).
 
 ## 9. Annotation and marker genes
+
+*Read when:* you assign cell types: label transfer from an atlas, CellTypist, a marker dictionary, or ranking marker genes.
 
 * `SC-ANNOT-001` **Annotate in three steps**: automatic, manual review with known markers, verification [Clarke 2021].
 * `SC-ANNOT-002` **With a reference atlas**: label transfer (scANVI) or CellTypist with a pretrained or custom-trained model
@@ -618,7 +649,7 @@ cells that remain, and its layer from normalization (§5) onwards.
     the same dataset this is circular and does not validate the labels.
   * Recipe: `recipes/scrnaseq/marker_annotation.py` (decoupler ULM per cell, majority label and agreement per
     cluster).
-* `SC-ANNOT-004` Dictionaries are species-specific and versioned in the project; record unmatched markers (§1.3).
+* `SC-ANNOT-004` **Dictionaries are species-specific and versioned in the project; record unmatched markers** (§1.3).
 * `SC-ANNOT-005` **Marker genes**: Wilcoxon, t-test and logistic regression perform best [Pullin 2024]. **Their p-values are not
   evidence of differences between clusters**, because clusters were defined on the same data
   (`STATISTICS_GUIDELINES.md` §6, circular analysis); report effect sizes (log fold change, fraction of expressing
@@ -628,8 +659,12 @@ cells that remain, and its layer from normalization (§5) onwards.
 
 ## 10. Differential expression between conditions
 
-* `SC-DE-001` **MUST use pseudobulk, or mixed models with the donor (and the sample, when donors have several) as random
-  effects; MUST NOT use tests that treat cells as independent replicates** to compare conditions [Squair 2021†;
+*Read when:* you compare conditions within cell types: pseudobulk, DESeq2, edgeR, limma or mixed models; you count, rank or
+interpret DE genes, pick genes for validation, or test detection, variability or distribution shape.
+
+* `SC-DE-001` **Compare conditions with pseudobulk or mixed models, never with tests that treat cells as replicates.** MUST
+  use pseudobulk, or mixed models with the donor (and the sample, when donors have several) as random effects; MUST NOT
+  use tests that treat cells as independent replicates to compare conditions [Squair 2021†;
   Crowell 2020†; Junttila 2022†; Murphy 2023†]. This includes marker functions called with the condition as the grouping
   variable (`scanpy.tl.rank_genes_groups`, Seurat `FindMarkers`), which run such tests (`SC-ANNOT-005`). A mixed model
   fitted to cells is not one of them: its random effects carry the variance between donors (`SC-DE-004`).
@@ -664,7 +699,7 @@ cells that remain, and its layer from normalization (§5) onwards.
      * Recipe: `min_cells_diagnostic` in `recipes/scrnaseq/pseudobulk.py`, on an aggregation with `min_cells=1`.
   3. Filter genes and run DE per cell type as in `RNASEQ_BULK_GUIDELINES.md` §5–8, with batch and other covariates in
      the design (§2 for several samples per donor).
-* `SC-DE-003` Recipe: `recipes/scrnaseq/pseudobulk.py` (aggregation with cell counts per pseudobulk sample; DE per cell type
+* `SC-DE-003` **Recipe: `recipes/scrnaseq/pseudobulk.py`** (aggregation with cell counts per pseudobulk sample; DE per cell type
   through `recipes/bulk/deseq2.py`; per-cell-type and global adjusted p-values; interval of each log fold change, rank
   and quartile of significance; detectability of genes of interest, global-null diagnostic, minimum-cells diagnostic,
   and units, cells per unit and UMIs per cell per cell type).
@@ -678,7 +713,7 @@ cells that remain, and its layer from normalization (§5) onwards.
     groups look like replicates but carry only within-sample variance.
   * Recipe: `aggregate_counts(..., sample_keys=[...])` in `recipes/scrnaseq/pseudobulk.py` raises when the cells of one
     sample (of one donor, in pooled captures) fall in more than one aggregation unit.
-* `SC-DE-004` Mixed models with a random effect for donor are an alternative [Zimmerman 2021a†].
+* `SC-DE-004` **Mixed models with a random effect for donor are an alternative** [Zimmerman 2021a†].
   * *Trade-off:* against matched bulk data, a linear mixed model performed worse than pseudobulk, and Poisson or
     negative binomial GLMMs matched pseudobulk from about 500 cells on, at hours per cell type against minutes
     [Squair 2021†].
@@ -686,7 +721,8 @@ cells that remain, and its layer from normalization (§5) onwards.
   * Precision-weighted pseudobulk (dreamlet) models the number of cells and reads per sample with precision weights
     and the donor with a random effect, and controlled the false positive rate in large cohorts [Hoffman 2026†]. Use it
     when the number of cells per pseudobulk sample varies widely or the design has repeated measures (§2).
-* `SC-DE-005` State whether multiple-testing correction is per cell type or across all tests (`STATISTICS_GUIDELINES.md` §7).
+* `SC-DE-005` **State whether multiple-testing correction is per cell type or across all tests** (`STATISTICS_GUIDELINES.md`
+  §7).
 * `SC-DE-007` **Run a global-null diagnostic when the control group has enough donors** (e.g. 6 or more): split the
   control donors at random into two groups, or permute the condition labels of donors as in
   `RNASEQ_BULK_GUIDELINES.md` (`BULK-DE-005`), and re-run the whole pseudobulk pipeline per cell type. Report the
@@ -766,7 +802,7 @@ cells that remain, and its layer from normalization (§5) onwards.
   * *Note:* when the cellular detection rate is confounded with the condition, DD p-values are not uniform under the
     null [Gilis 2025†]; check the detection rate per unit during QC.
 * `SC-DE-013` **Test changes in variability or in the shape of the distribution with methods that separate them from
-  changes in mean and sequencing depth, with donors as replicates.**
+  changes in mean and sequencing depth**, with donors as replicates.
   * MUST NOT compare Gini indices (equivalently, areas under Lorenz curves), skewness, percentiles or fractions
     detected computed per donor on counts or normalized counts as measures of heterogeneity: with sparse counts they
     follow mean expression and depth [Eling 2018†]. GiniClust uses the Gini index only after normalizing it against
@@ -790,6 +826,8 @@ cells that remain, and its layer from normalization (§5) onwards.
 
 ## 11. Differential abundance
 
+*Read when:* you compare cell counts or cell-type proportions between conditions or samples.
+
 * `SC-DA-001` **Count cells per sample and cell type, with explicit zeros**, and use donors as replicates.
   * Recipe: `recipes/scrnaseq/abundance.py`.
 * `SC-DA-002` **Account for compositionality**: proportions sum to 1, so a real increase of one type lowers the proportions of all
@@ -803,19 +841,24 @@ cells that remain, and its layer from normalization (§5) onwards.
     DA-seq [Zhao 2021b].
   * In a benchmark, Meld was most accurate without batch effects and Milo with them; including batch in the model
     improved all methods, and all methods performed poorly with strong imbalance between cell types [Yi 2024].
-* `SC-DA-004` MUST NOT test proportions with a chi-square test on pooled cell counts: it treats cells as replicates.
+* `SC-DA-004` **MUST NOT test proportions with a chi-square test on pooled cell counts**: it treats cells as replicates.
 
 ## 12. Cell-cell communication
 
-* `SC-CCC-001` Inference combines ligand–receptor databases with coordinated expression of ligands and receptors [Armingol 2020].
-* `SC-CCC-002` Predictions depend strongly on the ligand–receptor resource and the method [Dimitrov 2022; Liu 2022]. Use a
-  consensus across methods with LIANA+ [Dimitrov 2024], and state the resource and its version.
+*Read when:* you infer ligand–receptor communication between cell types or compare it between conditions.
+
+* `SC-CCC-001` **Inference combines ligand–receptor databases with coordinated expression of ligands and receptors**
+  [Armingol 2020].
+* `SC-CCC-002` **Use a consensus across methods with LIANA+ [Dimitrov 2024], and state the resource and its version.**
+  Predictions depend strongly on the ligand–receptor resource and the method [Dimitrov 2022; Liu 2022].
 * `SC-CCC-003` **Comparisons between conditions** are done per sample, with samples as replicates (LIANA+ multi-sample workflows),
   not by comparing pooled scores.
-* `SC-CCC-004` Results are hypotheses; support them with spatial co-localization (`SPATIAL_GUIDELINES.md` §10), expression of
+* `SC-CCC-004` **Results are hypotheses**; support them with spatial co-localization (`SPATIAL_GUIDELINES.md` §10), expression of
   downstream targets, or experiments.
 
 ## 13. Trajectories, fate mapping and RNA velocity
+
+*Read when:* you run PAGA, pseudotime, CellRank or RNA velocity, or compare trajectories between conditions.
 
 * `SC-TRAJ-001` **Topology first**: PAGA summarizes connectivity between clusters and preserves global topology; use it to check that
   a trajectory is supported by the graph [Wolf 2019].
@@ -840,25 +883,31 @@ cells that remain, and its layer from normalization (§5) onwards.
 
 ## 14. Human and mouse
 
-* `SC-SPEC-001` Species-specific annotation, marker lists, mitochondrial chromosome name and ribosomal lists.
-* `SC-SPEC-002` Cross-species comparisons use one-to-one orthologs from a stated release.
+*Read when:* the data are from mouse, or the analysis compares or transfers labels between species.
+
+* `SC-SPEC-001` **Use species-specific annotation, marker lists, mitochondrial chromosome name and ribosomal lists.**
+* `SC-SPEC-002` **Cross-species comparisons use one-to-one orthologs from a stated release.**
 
 ## 15. What to report
 
+*Read when:* you write the methods, report or results summary of a single-cell analysis.
+
 Following minSCe [Füllgrabe 2020] and `STATISTICS_GUIDELINES.md` §12:
 
-1. `SC-REP-001` Tissue handling: dissociation or nuclei protocol, chemistry, multiplexing.
-2. `SC-REP-002` STAR version and `--solo*` parameters (or the alternative tool), reference and annotation release.
-3. `SC-REP-003` Per capture: barcodes, cells after each QC step (cell calling, ambient, nuclear fraction, filters, doublets), final
+1. `SC-REP-001` **Tissue handling:** dissociation or nuclei protocol, chemistry, multiplexing.
+2. `SC-REP-002` **Quantification:** STAR version and `--solo*` parameters (or the alternative tool), reference and annotation release.
+3. `SC-REP-003` **Per capture:** barcodes, cells after each QC step (cell calling, ambient, nuclear fraction, filters, doublets), final
    cells per cell type; the ambient-correction method and the layer read by doublet detection (`SC-QC-012`); the
    Scrublet threshold and whether it was set by hand (`SC-QC-013`).
-4. `SC-REP-004` Normalization, gene selection, PCs and criteria, integration method and metrics, clustering resolution and stability.
-5. `SC-REP-005` Annotation method, references or dictionaries, unmatched markers.
-6. `SC-REP-006` DE, abundance, communication and trajectory methods with parameters, pseudobulk thresholds and designs, the
+4. `SC-REP-004` **Processing:** normalization, gene selection, PCs and criteria, integration method and metrics, clustering resolution and stability.
+5. `SC-REP-005` **Annotation:** method, references or dictionaries, unmatched markers.
+6. `SC-REP-006` **Downstream analyses:** DE, abundance, communication and trajectory methods with parameters, pseudobulk thresholds and designs, the
    aggregation function and the layer it was applied to, and per cell type the donors tested, cells per donor and UMIs
    per cell (`SC-DE-008`).
 
 ## 16. Implementation
+
+*Read when:* you are about to implement a step and need its tool or recipe, or you configure `nf-core/scdownstream`.
 
 | Task | Python | R reference (via script) |
 |---|---|---|

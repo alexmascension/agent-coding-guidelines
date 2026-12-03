@@ -270,11 +270,33 @@ def read_registry() -> dict[str, tuple[str, str, str]]:
     return rows
 
 
-def summary_of(line: str) -> str:
-    """Return the first words of a rule line, without markup, for the registry."""
+HEADLINE = re.compile(r"\*\*(.+?)\*\*", re.S)
+SUMMARY_CHARS = 160
+
+
+def summary_of(line: str, continuation: tuple[str, ...] = ()) -> str:
+    """Return the rule's bold headline, or else its first 80 characters, without markup.
+
+    ``continuation`` holds the indented lines that follow the rule line, so that a headline
+    wrapped over two lines is read whole. A headline longer than ``SUMMARY_CHARS`` is cut there.
+    """
     text = ITEM.sub("", line)
-    text = re.sub(r"[*`]", "", text).strip()
-    return text[:80]
+    joined = " ".join([text, *(part.strip() for part in continuation)])
+    headline = HEADLINE.match(joined)
+    if headline:
+        summary = re.sub(r"[*`]", "", " ".join(headline.group(1).split())).strip()
+        return summary if len(summary) <= SUMMARY_CHARS else summary[: SUMMARY_CHARS - 1] + "…"
+    return re.sub(r"[*`]", "", text).strip()[:80]
+
+
+def continuation_of(lines: list[str], i: int) -> tuple[str, ...]:
+    """Return the indented lines that continue the rule at line ``i``, up to its first sub-item."""
+    found = []
+    for line in lines[i + 1 :]:
+        if not line.startswith("  ") or line.lstrip().startswith("* "):
+            break
+        found.append(line)
+    return tuple(found)
 
 
 def assign() -> None:
@@ -293,7 +315,7 @@ def assign() -> None:
                 used.add(existing)
                 marker = ITEM.match(lines[i]).group(1)
                 lines[i] = f"{marker}`{existing}` {lines[i][len(marker) :]}"
-            rows[existing] = ("active", guide, summary_of(lines[i]))
+            rows[existing] = ("active", guide, summary_of(lines[i], continuation_of(lines, i)))
         path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     # identifiers in the old registry that are no longer in any guide become retired
     for rule_id, (_status, guide, summary) in registry.items():

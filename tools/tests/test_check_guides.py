@@ -1,6 +1,6 @@
 """Tests of the BibTeX checks of ``tools/check_guides.py``."""
 
-from tools.check_guides import bib_problems
+from tools.check_guides import bib_problems, routing_problems
 
 BIB = (
     "@article{Smith_2020, title={A}, author={Smith, Ann and Lee, Bo}, year={2020}, month=sep, "
@@ -53,3 +53,41 @@ def test_reports_empty_author_left_by_group_author():
 def test_reports_month_that_is_not_a_macro():
     bib = BIB.replace("month=sep", "month=Sept")
     assert bib_problems("X", bib, MD) == ["X.bib:1: month=Sept is not a BibTeX month macro"]
+
+
+ROUTED_GUIDE = """## 1. Data
+
+*Read when:* you load data.
+
+* `SC-DATA-001` **Store counts in a layer**: raw counts in
+  `layers["counts"]`.
+  * *Why:* named layers make the content explicit.
+* `SC-DATA-002` **Keep the raw counts
+  unchanged.**
+"""
+
+
+def test_routed_guide_without_problems():
+    assert routing_problems("X.md", ROUTED_GUIDE) == []
+
+
+def test_reports_section_without_read_when():
+    guide = ROUTED_GUIDE.replace("*Read when:* you load data.", "Text.")
+    assert routing_problems("X.md", guide) == ["X.md:1: section without a '*Read when:*' line"]
+
+
+def test_reports_rule_without_headline():
+    guide = ROUTED_GUIDE.replace("**Store counts in a layer**", "Store counts in a layer")
+    assert routing_problems("X.md", guide) == [
+        "X.md:5: SC-DATA-001 does not open with a bold headline"
+    ]
+
+
+def test_reports_long_headline():
+    guide = ROUTED_GUIDE.replace("Store counts in a layer", " ".join(["word"] * 26))
+    assert routing_problems("X.md", guide) == ["X.md:5: SC-DATA-001 headline longer than 25 words"]
+
+
+def test_ignores_code_blocks():
+    guide = ROUTED_GUIDE + "\n```\n## 2. Not a section\n* `SC-DATA-003` not a rule\n```\n"
+    assert routing_problems("X.md", guide) == []
