@@ -7,6 +7,74 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-03 (STATISTICS 2.4.0, RNASEQ_BULK 3.6.0, SPATIAL 3.2.0, META_ANALYSIS 2.4.0)
+
+### STATISTICS_GUIDELINES.md [2.4.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 15 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (24 rules gained or shortened one). No rule changes what
+  it requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `STAT-USE-001`,
+  `STAT-USE-003`, `STAT-DES-008`, `STAT-HIER-002`, `STAT-REP-001`, `STAT-REP-002`, `STAT-REP-003`, `STAT-REP-004`,
+  `STAT-REP-005`, `STAT-REP-006`, `STAT-REP-008`, `STAT-IMPL-002`; elsewhere the existing opening words were set in
+  bold or the closing `**` moved.
+- Measured (characters / 4): full guide about 11,492 tokens; *Read when* lines about 906; rule headlines about 1,825.
+
+### RNASEQ_BULK_GUIDELINES.md [3.6.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 14 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (17 rules gained or shortened one). No rule changes what
+  it requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `BULK-DE-006`,
+  `BULK-ENR-007`, `BULK-REP-001`, `BULK-REP-002`, `BULK-REP-003`, `BULK-REP-004`, `BULK-REP-005`; elsewhere the
+  existing opening words were set in bold or the closing `**` moved.
+- Existing headlines over 25 words shortened by moving the closing `**`: `BULK-QUANT-005`.
+- Measured (characters / 4): full guide about 6,963 tokens; *Read when* lines about 788; rule headlines about 1,045.
+
+### SPATIAL_GUIDELINES.md [3.2.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 14 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (30 rules gained or shortened one). No rule changes what
+  it requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `SP-DES-003`,
+  `SP-QC-006`, `SP-SVG-001`, `SP-NBH-001`, `SP-NBH-004`, `SP-SECT-002`, `SP-REP-001`, `SP-REP-002`, `SP-REP-003`,
+  `SP-REP-004`, `SP-REP-005`, `SP-REP-006`; elsewhere the existing opening words were set in bold or the closing `**`
+  moved.
+- Measured (characters / 4): full guide about 5,329 tokens; *Read when* lines about 638; rule headlines about 1,181.
+
+### META_ANALYSIS_GUIDELINES.md [2.4.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 14 numbered sections, and
+  every rule opens with a bold headline of at most 25 words (30 rules gained or shortened one). No rule changes what
+  it requires.
+- Short headline before the unchanged text, where the opening did not state the requirement: `META-HET-002`,
+  `META-SC-003`, `META-OREP-004`; elsewhere the existing opening words were set in bold or the closing `**` moved.
+- Measured (characters / 4): full guide about 5,056 tokens; *Read when* lines about 673; rule headlines about 1,153.
+
+### Repository
+
+#### Changed
+
+- `tools/check_guides.py`: `STATISTICS_GUIDELINES.md`, `RNASEQ_BULK_GUIDELINES.md`, `SPATIAL_GUIDELINES.md`,
+  `META_ANALYSIS_GUIDELINES.md` added to `ROUTED`.
+- `RULE_IDS.tsv` regenerated: 190 summaries now carry the new headlines; no identifier or status changed.
+- `TODO.md`: guides left to migrate.
+
+#### Note
+
+Headlines and *Read when* lines drafted by AI agents from the full text of each section, then checked: the checker of
+`ROUTED`, the same sequence of rule identifiers, no word of the original with fewer occurrences, header, code blocks
+and tables unchanged. Where a new bold pushed a line past 120 characters, the rule's continuation lines were rewrapped
+(whitespace only).
+
 ## 2026-12-03 (MICROBIAL_PROFILING 1.2.0, recipes 0.11.0)
 
 ### MICROBIAL_PROFILING_GUIDELINES.md [1.2.0]

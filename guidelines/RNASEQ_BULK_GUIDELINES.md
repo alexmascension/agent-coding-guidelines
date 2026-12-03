@@ -1,6 +1,6 @@
 # Bulk RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.5.0 (2026-12-02)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.6.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Conesa 2016]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Schurch 2016†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -10,6 +10,10 @@
 > `BULK-DES-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
 ## 0. How to use this document
+
+*Read when:* you start a bulk RNA-seq project, decide which guides and reference files to copy with this one, check
+whether a task (sex checks, sample identity, deconvolution, microbial reads) belongs to another guide, or choose between
+Python and R tools.
 
 * Audience: coding agents and people with introductory statistics.
 * Copy with `OMICS_REFERENCES.md`, `STATISTICS_GUIDELINES.md` and `STATISTICS_REFERENCES.md`. Related guides:
@@ -21,6 +25,10 @@
 * Language: Python first (`pydeseq2`, `gseapy`, `decoupler`); R packages through scripts (`CODING_GUIDELINES.md` §3).
 
 ## 1. Design
+
+*Read when:* you plan a bulk RNA-seq study: the number of replicates or sequencing depth, samples that share a donor
+(tissues, time points, aliquots, pools), technical factors to balance and record (batches, RIN, kit), or biological
+covariates such as sex and age.
 
 * `BULK-DES-001` **The experimental unit is the biological sample**; technical replicates (re-sequencing of a library) are summed.
   * **Samples that share a donor are dependent**: several tissues, time points or aliquots of one donor, or pools that
@@ -43,6 +51,9 @@
 
 ## 2. Reference genome and annotation
 
+*Read when:* you choose or build the genome build, annotation release or quantification index, decide whether to use
+sex-matched references, filter the transcript annotation, or map gene IDs to symbols.
+
 * `BULK-REF-001` **One genome build and one annotation release for all samples**, recorded in `PROJECT_CONTEXT.md` §6.
   * *Why:* the gene model changes counts substantially: comparing RefSeq and Ensembl annotations, only 16% of genes had
     identical counts and 9% differed by 50% or more [Zhao 2015]. Changing the annotation mid-project requires
@@ -60,9 +71,12 @@
 
 ## 3. Read-level quality control
 
-* `BULK-RQC-001` FastQC per FASTQ, aggregated with MultiQC [Ewels 2016]; keep the report with the run outputs.
-* `BULK-RQC-002` Per sample: total reads, mapping rate, rRNA fraction, duplication, gene-body coverage (3' bias indicates RNA
-  degradation) and **inferred strandedness**, which MUST match the library kit.
+*Read when:* you run or review FastQC, MultiQC or per-sample alignment metrics, infer or check library strandedness, run
+sex or identity checks before combining samples, or keep or profile reads that did not align to the host.
+
+* `BULK-RQC-001` **FastQC per FASTQ, aggregated with MultiQC** [Ewels 2016]; keep the report with the run outputs.
+* `BULK-RQC-002` **Per sample: total reads, mapping rate, rRNA fraction, duplication, gene-body coverage (3' bias
+  indicates RNA degradation) and inferred strandedness, which MUST match the library kit.**
 * `BULK-RQC-004` **Strandedness MAY be inferred per sample before the main run**, from a screening alignment (e.g. the one of
   `SEX_INFERENCE_GUIDELINES.md` §3): with STAR `--quantMode GeneCounts`, column 3 of `ReadsPerGene.out.tab` counts
   reads whose first mate is on the gene's strand and column 4 those whose second mate is; the reverse fraction is
@@ -75,8 +89,8 @@
     postmortem CNS cohort, unpublished: median about 0.84 in cerebellum and 0.87–0.89 in other regions, against
     0.93 from Salmon on a test sample). Cut-offs designed for Salmon (e.g. 0.8 in nf-core/rnaseq) are not
     transferable; set them from the cohort's distribution.
-* `BULK-RQC-003` Sex and identity checks follow `SEX_INFERENCE_GUIDELINES.md` and `SAMPLE_IDENTITY_GUIDELINES.md`; run them before
-  any analysis that combines samples.
+* `BULK-RQC-003` **Sex and identity checks follow `SEX_INFERENCE_GUIDELINES.md` and `SAMPLE_IDENTITY_GUIDELINES.md`; run
+  them before any analysis that combines samples.**
 * `BULK-RQC-005` **Reads that do not align to the host MAY be profiled for microbial content; if they are, the profiling follows
   `MICROBIAL_PROFILING_GUIDELINES.md`.** Keep the unaligned reads of the host alignment (e.g. `--save_unaligned` in
   nf-core/rnaseq) when such a profiling is planned, and record the library protocol (`MICROBIAL_PROFILING_GUIDELINES.md`
@@ -85,6 +99,10 @@
     with the habits of host expression analysis produces false findings [Salter 2014; Gihawi 2023].
 
 ## 4. Quantification
+
+*Read when:* you run nf-core/rnaseq, STAR, Salmon or kallisto, set Salmon bias options or inferential replicates,
+aggregate transcripts to genes with tximport, choose which values a DE tool receives (counts, TPM, FPKM), or archive
+alignment BAM or CRAM files.
 
 * `BULK-QUANT-001` **Default: `nf-core/rnaseq` with `--aligner star_salmon`** [Ewels 2020], pinned to a release.
   * *What it does:* STAR aligns to the genome [Dobin 2012] and writes a second BAM projected onto the transcriptome;
@@ -117,12 +135,12 @@
 * `BULK-QUANT-004` **DE tools take counts, never TPM (transcripts per million), FPKM (fragments per kilobase per million mapped fragments) or normalized values**; TPM and RPKM (reads per kilobase per million mapped reads) are within-sample measures and MUST NOT
   be used to compare samples or protocols [Zhao 2020].
 
-* `BULK-QUANT-005` **Archived genome alignments (`HPC_GUIDELINES.md` §2, `HPC-FLOW-006`) SHOULD keep the tags that downstream steps read
-  and MAY drop raw read-level tags whose content stays retrievable from the FASTQs.** Keep `NH`, `HI`, `AS`, `nM`, `XS`
-  when written (strand of spliced reads in unstranded libraries) and the read group (`RG`, used by fingerprinting
-  tools). With UMIs, keep the UMI used for deduplication (`RX`, and `MI` when molecules were grouped) and MAY drop the
-  raw UMI and its qualities (`OX`, `QX`). The transcriptome-projected BAM is not archived once `quant.sf` is
-  validated: only Salmon reads it, and it is reproducible from the FASTQs.
+* `BULK-QUANT-005` **Archived genome alignments (`HPC_GUIDELINES.md` §2, `HPC-FLOW-006`) SHOULD keep the tags that
+  downstream steps read** and MAY drop raw read-level tags whose content stays retrievable from the FASTQs. Keep `NH`,
+  `HI`, `AS`, `nM`, `XS` when written (strand of spliced reads in unstranded libraries) and the read group (`RG`, used
+  by fingerprinting tools). With UMIs, keep the UMI used for deduplication (`RX`, and `MI` when molecules were grouped)
+  and MAY drop the raw UMI and its qualities (`OX`, `QX`). The transcriptome-projected BAM is not archived once
+  `quant.sf` is validated: only Salmon reads it, and it is reproducible from the FASTQs.
   * *Why:* same reasoning as `SCRNASEQ_GUIDELINES.md` §3 (`SC-QUANT-005`): junctions, variants, sex and identity
     checks and regions of interest need the genome alignment, and re-mapping costs a download and an alignment.
   * *Trade-off:* UMI correction or deduplication cannot be redone with another method from the CRAM; that needs the
@@ -130,6 +148,10 @@
   * *Deviate when:* the FASTQs will not remain available: keep the raw UMI tags.
 
 ## 5. Filtering and normalization
+
+*Read when:* you filter low-count genes, choose or apply a between-sample normalization (median-of-ratios, TMM,
+spike-ins, control genes), expect a global shift in expression, or suspect gene-length bias in fold changes or
+enrichment.
 
 * `BULK-NORM-001` **Filter low-count genes** with a design-based rule, e.g. a minimum count (around 10) in at least as many samples as
   the smallest group.
@@ -149,6 +171,9 @@
 
 ## 6. Exploration
 
+*Read when:* you transform counts for PCA, heatmaps or clustering (VST, rlog, log-CPM), plot a sample PCA or correlation
+heatmap, or see samples separate by a technical variable and consider excluding them.
+
 * `BULK-EXPL-001` **Transformation for PCA (principal component analysis), heatmaps and clustering: VST (variance-stabilizing transformation)** (`pydeseq2`: `dds.vst(use_design=False)`).
   * *Why VST:* it stabilizes the variance across the expression range (raw or simply log-transformed counts are
     dominated by noise at low counts); for high counts it approaches $\log_2$ of normalized counts, so it remains
@@ -159,10 +184,13 @@
     (edgeR/limma) when working in the limma framework.
 * `BULK-EXPL-002` **PCA** on the top ~500 variable genes, coloured by condition and by **every** technical variable; sample correlation
   heatmap.
-* `BULK-EXPL-003` Samples that separate by a technical variable are a modelling problem (§7), not outliers to drop. Exclude samples only
-  by criteria fixed in advance (`STATISTICS_GUIDELINES.md` §2).
+* `BULK-EXPL-003` **Samples that separate by a technical variable are a modelling problem (§7), not outliers to drop.**
+  Exclude samples only by criteria fixed in advance (`STATISTICS_GUIDELINES.md` §2).
 
 ## 7. Known and hidden factors
+
+*Read when:* you add batch, platform, sex, age, RIN or postmortem interval to the design, estimate hidden factors (qSVA,
+RUV, SVA, PCA) or choose how many, or consider batch-corrected counts such as ComBat-seq for testing.
 
 * `BULK-HF-001` **Known covariates first**: batch, platform, sex, age, and RNA quality (RIN), plus postmortem interval for postmortem
   tissue.
@@ -209,6 +237,9 @@
 
 ## 8. Differential expression
 
+*Read when:* you run differential expression (pydeseq2, DESeq2, edgeR, limma-voom), choose its test, shrink, threshold
+or compare log fold changes, run a permuted-label check on a large cohort, or write a DE results table.
+
 * `BULK-DE-001` **Default in Python: `pydeseq2`** [Muzellec 2023]; R options: DESeq2 [Love 2014†; Love 2016a], edgeR quasi-likelihood
   [Chen 2016], limma-voom [Law 2014†]. When `pydeseq2` results are reported, verify on one contrast that they agree with
   DESeq2.
@@ -231,14 +262,18 @@
   * Passing the diagnostic shows that the pipeline does not create discoveries from nothing; it does not establish
     FDR control when some genes are truly DE.
   * Recipe: `recipes/bulk/fdr_calibration.py`.
-* `BULK-DE-006` Results table: `gene_id`, `gene_symbol`, `base_mean`, `log2_fold_change`, `lfc_se`, `log2_fold_change_shrunk`,
-  `stat`, `p_value`, `p_adjusted`, contrast name.
-* `BULK-DE-007` Recipe: `recipes/bulk/deseq2.py` (pydeseq2 with this results table, minimum-effect test, shrinkage and VST).
+* `BULK-DE-006` **Write the DE results table with these columns.** Results table: `gene_id`, `gene_symbol`, `base_mean`,
+  `log2_fold_change`, `lfc_se`, `log2_fold_change_shrunk`, `stat`, `p_value`, `p_adjusted`, contrast name.
+* `BULK-DE-007` **Recipe: `recipes/bulk/deseq2.py`** (pydeseq2 with this results table, minimum-effect test, shrinkage
+  and VST).
 
 ## 9. Transcript-level analyses
 
-* `BULK-TX-001` Distinguish DGE (differential gene expression), DTE (differential transcript expression) and DTU (differential
-  transcript usage: a change in isoform proportions).
+*Read when:* you analyse transcripts or isoforms rather than genes: differential transcript expression or usage, isoform
+switches, or tools such as swish, edgeR with divided counts, DRIMSeq or DEXSeq.
+
+* `BULK-TX-001` **Distinguish DGE (differential gene expression), DTE (differential transcript expression) and DTU
+  (differential transcript usage: a change in isoform proportions).**
 * `BULK-TX-002` **DTE and DTU use inferential replicates** (§4): swish [Zhu 2019] or edgeR/limma with divided counts [Baldoni 2023;
   Baldoni 2025]. Without replicates, DRIMSeq or DEXSeq with stage-wise testing [Love 2018; Anders 2012] and isoform
   prefiltering [Soneson 2016b].
@@ -246,6 +281,10 @@
     [Zhu 2019].
 
 ## 10. Enrichment and activity inference
+
+*Read when:* you run gene-set enrichment on bulk results (GSEA, over-representation, camera, goseq), choose its ranking
+statistic or background, infer pathway or transcription-factor activity with decoupler, PROGENy or CollecTRI, or use
+mouse gene sets.
 
 * `BULK-ENR-001` **Ranked tests (GSEA, gene set enrichment analysis)** on all tested genes ranked by a signed statistic [Subramanian 2005; Korotkevich 2016;
   Fang 2022].
@@ -266,27 +305,40 @@
     interactions perform best [Garcia-Alonso 2019];
   * the univariate linear model (ULM) as default method; the gene-set resource matters more than the method
     [Holland 2020].
-* `BULK-ENR-006` Record the gene-set database and release; for mouse, use mouse collections or one-to-one orthologs.
-* `BULK-ENR-007` A practical protocol for the full workflow is given in [Reimand 2019].
+* `BULK-ENR-006` **Record the gene-set database and release; for mouse, use mouse collections or one-to-one orthologs.**
+* `BULK-ENR-007` **Consult a practical protocol for the full enrichment workflow.** A practical protocol for the full
+  workflow is given in [Reimand 2019].
 
 ## 11. Human and mouse
 
-* `BULK-SPEC-001` Species-specific annotation; human and mouse IDs MUST NOT be mixed.
-* `BULK-SPEC-002` Cross-species comparisons use one-to-one orthologs from a stated release; genes without them are reported
-  separately.
+*Read when:* your data come from mouse or from both human and mouse, you choose a species-specific annotation, or you
+compare results across species through orthologs.
+
+* `BULK-SPEC-001` **Species-specific annotation; human and mouse IDs MUST NOT be mixed.**
+* `BULK-SPEC-002` **Cross-species comparisons use one-to-one orthologs from a stated release; genes without them are
+  reported separately.**
 
 ## 12. What to report
 
+*Read when:* you write the methods, results or supplementary tables of a bulk RNA-seq analysis, or check that its
+quantification, QC, model, DE and enrichment steps can be reproduced from the report.
+
 In addition to `STATISTICS_GUIDELINES.md` §12:
 
-1. `BULK-REP-001` Genome build, annotation release, pipeline and tool versions, Salmon options.
-2. `BULK-REP-002` Per-sample QC table, sex and identity check results.
-3. `BULK-REP-003` tximport mode, filtering rule, normalization, design formula, contrasts, known and hidden factors with the method
-   and number.
-4. `BULK-REP-004` DE tool, test, threshold test, shrinkage.
-5. `BULK-REP-005` Enrichment and activity methods, ranking statistic or background, resources and releases.
+1. `BULK-REP-001` **Reference and pipeline:** Genome build, annotation release, pipeline and tool versions, Salmon
+   options.
+2. `BULK-REP-002` **QC:** Per-sample QC table, sex and identity check results.
+3. `BULK-REP-003` **Counts and model:** tximport mode, filtering rule, normalization, design formula, contrasts, known
+   and hidden factors with the method and number.
+4. `BULK-REP-004` **Differential expression:** DE tool, test, threshold test, shrinkage.
+5. `BULK-REP-005` **Enrichment:** Enrichment and activity methods, ranking statistic or background, resources and
+   releases.
 
 ## 13. Implementation
+
+*Read when:* you pick the Python package or R script for a bulk RNA-seq step: quantification, QC aggregation,
+transcript-to-gene summarization, DE, hidden factors, length bias, transcript analyses, enrichment or activity
+inference.
 
 | Task | Python | R reference (via script) |
 |---|---|---|

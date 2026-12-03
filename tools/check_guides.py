@@ -48,7 +48,11 @@ HEADLINE_WORDS = 25
 ROUTED = {
     "AGENTIC_GUIDELINES.md",
     "CODING_GUIDELINES.md",
+    "META_ANALYSIS_GUIDELINES.md",
+    "RNASEQ_BULK_GUIDELINES.md",
     "SCRNASEQ_GUIDELINES.md",
+    "SPATIAL_GUIDELINES.md",
+    "STATISTICS_GUIDELINES.md",
 }
 MONTH_MACROS = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
 
