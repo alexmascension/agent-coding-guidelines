@@ -1,6 +1,6 @@
 # Microbial profiling of host RNA-seq leftovers: guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.1.0 (2026-12-02)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.2.0 (2026-12-03)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
@@ -42,7 +42,8 @@
 * Priority when rules conflict: **validity of a detection or association claim > transparency of what was done >
   sensitivity > convenience**.
 * Questions the agent MUST ask the user rather than decide (`CODE-AGENT-001`): the claim type (§1), the parameter tier
-  (§6), the consensus strategy (§9), and the filters run as sensitivity analyses (§9).
+  (§6), the objective and false-positive ceiling of the calibration (§6), the consensus strategy (§9), and the filters
+  run as sensitivity analyses (§9).
 
 ## 1. Claims and interpretation
 
@@ -101,6 +102,17 @@
 * `MPROF-PROT-006` Cross-sample contamination of host libraries also exists: highly expressed, tissue-enriched genes
   contaminate about 40% of GTEx samples at low level [Nieuwenhuis 2020]. The same routes can move microbial reads
   between samples of a run; record the sequencing run and lane.
+* `MPROF-PROT-007` **Cohorts with several read lengths or platforms: record both per library, build Bracken per read
+  length (`MPROF-DB-005`), calibrate per read length (§6) and model platform**; as a sensitivity analysis, trim all
+  reads to the shortest length and profile again.
+  * *Why:* a longer read carries more k-mers and residues, so the sensitivity and specificity of one parameter set
+    change with read length. In the ALS reprocessing (local experience), HiSeq libraries have 2 × 125 bp reads and
+    NovaSeq libraries 2 × 100 bp.
+* `MPROF-PROT-008` **Record the index design and the lane; on patterned flow cells, expect index swapping between the
+  libraries of a lane.** A taxon at low level in every library of a lane and abundant in one of them is a candidate
+  swap; unique dual indexes reduce swapping [Costello 2018].
+  * *Why:* swapped reads carry the composition of another library into the leftovers of this one, and a low-biomass
+    fraction is sensitive to small transfers.
 
 | Protocol | Microbial RNA that can appear | Main risk | Consequence |
 |---|---|---|---|
@@ -142,6 +154,7 @@
     simulated low-abundance datasets to compare classifiers [Colajanni 2026]; the user's earlier workflow used 60
     simulated species [Ascensión 2025].
   * *Deviate when:* community-level truth tables are needed for many taxa; CAMISIM generates them [Fritz 2019].
+  * The design of the panel, the scoring and the choice of settings are in §6, *Calibration on synthetic references*.
 * `MPROF-CTRL-004` **In silico negative control (MUST): host-only simulated reads** (transcripts of the primary
   assembly and of T2T-CHM13) through the whole pipeline. Every taxon it reports is a false positive caused by the
   host.
@@ -185,6 +198,16 @@
     catches this on the first run.
   * Recipe: `recipes/microbial/qc.py` (`host_removal_qc`: QC table with fractions; `QCInvariantError` lists every
     violated invariant).
+* `MPROF-HOST-007` **The host reference includes the mitochondrial genome and the rDNA**, and host mitochondrial and
+  rRNA reads are counted in the QC table. T2T-CHM13 contains the rDNA arrays that the primary assembly lacks.
+  * *Why:* mitochondria descend from alphaproteobacteria, and cytoplasmic rRNA is the most abundant host RNA; host
+    reads of either that escape host removal are assigned to bacteria with similar rRNA or proteins.
+* `MPROF-HOST-008` **Viral assignments need a host check**: reads assigned to retroviruses, and to other viruses with
+  host-like or integrated sequence, are re-aligned to the host genome (endogenous retroviruses included) before they
+  count; in cell lines, vector-derived reads are reported as vector, not virus.
+  * *Why:* the host genome carries endogenous retroviral sequence, and its transcripts can be assigned to exogenous
+    retroviruses when the database lacks or masks the host copy; lentiviral and retroviral vectors share sequence with
+    the viruses they derive from.
 
 ## 5. Reference databases
 
@@ -229,8 +252,9 @@
   (c); lenient only for screening, together with the contaminant layer (§10). The agent asks the user which tier.
   * *Why:* default parameters and databases perform poorly in benchmarks [Wright 2023]; with defaults, Kraken2 was
     sensitive but prone to false positives [Bradford 2024].
-* `MPROF-PROF-004` **Calibrate the tier on the in silico controls** (`MPROF-CTRL-003`, `MPROF-CTRL-004`): report
-  precision and recall per profiler and tier, at genus and species level.
+* `MPROF-PROF-004` **Calibrate the tier on the in silico controls** (`MPROF-CTRL-003`, `MPROF-CTRL-004`) with the
+  procedure of *Calibration on synthetic references* below: report precision and recall per profiler and tier, at
+  genus and species level.
   * *Why:* the ranges below are starting points from one workflow and the benchmark literature, not optima for a new
     protocol or read length. In metagenomes, a moderate Kraken2 confidence (0.2 or 0.4) with a comprehensive
     database improved accuracy [Liu 2024]; host leftovers have a much lower prior of being microbial, which moves the
@@ -268,6 +292,73 @@ of the repository `NanoNeuro/EV_taxprofiling` are authoritative): (i) Kaiju `-m`
 2) and 23/4 (mode 6); the scripts run 35/3 and 27/4. (ii) KMCP profile mode: the table gives mode 0 for the strict
 mode 2, which inverts strictness; the scripts run 5. (iii) KrakenUniq `--hll-precision` is listed as if it filtered;
 the filter is the unique k-mer threshold.
+
+### Calibration on synthetic references
+
+The tiers above are starting points. A study turns them into its own settings on synthetic libraries with a known
+truth, before any real profile is compared between conditions (`MPROF-PROF-004`).
+
+* `MPROF-CAL-001` **Build a synthetic reference panel from the frozen reference set (`MPROF-DB-001`) with three kinds
+  of taxa:**
+  1. *In-database taxa*: genomes or transcripts of taxa in the databases, spread across domains (bacteria, archaea,
+     fungi, protists, DNA and RNA viruses), GC content and genome size; they include the genera the study expects
+     (candidates, the contaminants of §10, the genera of its pilot) and genera that should not be there
+     (environmental or extremophile genera).
+  2. *Out-of-database taxa*: species absent from the build, either left out of it or released after the freeze; their
+     correct assignment is their genus, if the genus is in the database, or a higher rank.
+  3. *Host and technical decoys*: host transcripts, mitochondrial and rRNA transcripts and endogenous retroviruses
+     included (`MPROF-HOST-007`, `MPROF-HOST-008`); PhiX, vectors and low-complexity sequence.
+  * *Why:* real leftovers contain taxa absent from every database and host sequence that resembles microbes; a panel
+    of database taxa alone measures performance on an easier problem. Benchmarks that included genomes absent from
+    public databases found lower accuracy on them [Sczyrba 2017; Meyer 2022].
+  * *Trade-off:* species released after the freeze are the cheap source of out-of-database taxa; leaving species out
+    of a build costs a second build.
+* `MPROF-CAL-002` **Simulate libraries that look like the study's leftovers** (`MPROF-CTRL-003`): the study's error
+  model, read length, pairing and strandedness, one simulation per read length of the cohort (`MPROF-DB-005`);
+  microbial reads mixed into a host background at a dilution series of microbial fractions spanning the observed
+  non-host fraction on a log scale, plus host-only libraries (fraction 0, `MPROF-CTRL-004`); at least three replicate
+  libraries per fraction, each with its own seed. Simulate the host background from an assembly other than the
+  host-removal reference, so that polymorphic and missing host sequence escapes host removal as it does in real data.
+  * *Why:* in host leftovers the false positives come from the host background and grow with it; replicates give the
+    variance of each metric, which sets the tolerance of `MPROF-CAL-004`.
+  * Recipe: `recipes/microbial/calibration.py` (`dilution_design`; reads are simulated with external tools).
+* `MPROF-CAL-003` **Fix the objective and the false-positive ceiling before calibrating.** The setting chosen per
+  profiler and read length maximizes recall (or F1) at genus level on the calibration taxa, subject to a ceiling on
+  false-positive taxa per million host reads in the host-only libraries. The ceiling follows the claim type (§1),
+  tighter for claims (b) and (c); the agent asks the user for it.
+  * *Why:* with a low prior that a leftover read is microbial, a setting that trades many false taxa for some recall
+    is worse than its F1 shows; a constraint puts specificity first, as the priority order of §0 does.
+  * Recipe: `recipes/microbial/calibration.py` (`select_setting`; it refuses to relax the ceiling when no setting
+    meets it).
+* `MPROF-CAL-004` **Search a grid spanning the tiers and prefer the strictest setting within a tolerance of the best.**
+  The grid covers the parameters of the tier table and the post-hoc thresholds (unique k-mers, detection limit);
+  settings within the tolerance (e.g. one standard error across replicates) of the best feasible one are treated as
+  equal, and the strictest of them is chosen.
+  * *Why:* small differences on a simulation do not transfer to real data; the strict side of a tie costs little
+    recall and protects against the false positives that the simulation does not reproduce.
+* `MPROF-CAL-005` **Hold out whole genera**: settings are chosen on the calibration genera; performance is reported
+  on held-out genera and on out-of-database taxa.
+  * *Why:* a setting scored on the taxa it was tuned on overfits the panel; the held-out score is the estimate to
+    report.
+  * Recipe: `recipes/microbial/calibration.py` (`split_panel`).
+* `MPROF-CAL-006` **Calibrate the pipeline end to end and score at the rank of the claim.** The detection limit (§8)
+  and the consensus rule (§9) are calibrated on the same synthetic libraries as the profilers, because a reported
+  detection is the output of the whole chain. The truth is built at genus level (and species level when species are
+  reported, `MPROF-PROF-005`) with the frozen taxonomy. Report per profiler, setting and rank: precision, recall, F1,
+  false-positive taxa per million host reads, false-read fraction and the L1 distance between observed and true
+  relative abundances.
+  * Recipe: `recipes/microbial/calibration.py` (`truth_at_rank`, `score_run`).
+* `MPROF-CAL-007` **Check the transfer to real data without the condition**: on real libraries, compare the chosen
+  setting with its neighbours in assigned fraction, host fraction, genera per library, agreement between strategies
+  and share of genera on contaminant lists. A real profile far from the synthetic mixtures (e.g. many more genera per
+  library) is reported, and the panel is extended with what the real data show.
+  * *Why:* a simulation reproduces only the sources of error that were put into it.
+* `MPROF-CAL-008` **Calibration never uses the condition, and its result is frozen.** Only synthetic libraries and
+  condition-free summaries of real libraries are used (`MPROF-CONS-003`). The chosen settings, the panel (accessions
+  and weights), the seeds, the simulator and its version go into the database manifest (`MPROF-DB-006`) and the
+  analysis plan (`MPROF-STAT-002`) before real profiles are compared. A new database, pipeline release or read length
+  needs a new calibration.
+  * *Why:* settings tuned on the contrast become part of the result.
 
 ## 7. Standardization
 
@@ -506,6 +597,8 @@ applies this guide:
 * Recorded deviations (`CODE-PIPE-004`): Centrifuge report arguments; ganon cumulative counts for taxpasta; LCA
   collapse of the protein-to-taxon map.
 * Compute: controllers as Slurm jobs on a group node; a protein-profiler pilot on six libraries before the cohort.
+* Calibration (planned, §6): a synthetic panel per read length (100 and 125 bp), with the host background simulated
+  from an assembly other than the host-removal reference.
 
 ## 16. Implementation
 
@@ -519,6 +612,8 @@ applies this guide:
 | Three-state count table, host removal, reads per million non-host | `recipes/microbial/counts.py` |
 | Host-removal QC table and invariants | `recipes/microbial/qc.py` |
 | Knee-based detection limit, strategy-aware vote, compositional flag score | `recipes/microbial/detection.py` |
+| Synthetic panel split, dilution design, truth at a rank, scoring, choice of settings | `recipes/microbial/calibration.py` |
+| Read simulation | InSilicoSeq, ART, Polyester (external) |
 | Contaminant annotation, batch-structured screen | `recipes/microbial/contaminants.py` |
 | Contaminant removal with blanks | decontam, SCRuB, microDecon (external) |
 | Differential abundance | ANCOM-BC2, LinDA, ALDEx2, MaAsLin2 (external, R) |

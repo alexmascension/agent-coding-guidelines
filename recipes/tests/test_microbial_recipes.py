@@ -324,3 +324,99 @@ def test_batch_screen_flags_batch_tracking_taxa():
     assert not result.loc["random", "batch_structured"]
     assert np.isnan(result.loc["everywhere", "p_batch"])
     assert confounding == pytest.approx(0.0)
+
+
+# --- calibration on synthetic references (MPROF-CAL-*) -------------------------------------
+
+from recipes.microbial import calibration  # noqa: E402
+
+
+def _panel():
+    # species 11 and 12 (genus 10) in the database; species 21 (genus 20) held out of it
+    return pd.DataFrame(
+        {
+            "taxid": [11, 12, 21],
+            "genus": [10, 10, 20],
+            "weight": [2.0, 1.0, 1.0],
+            "in_database": [True, True, False],
+        }
+    )
+
+
+def test_split_panel_keeps_genera_whole():
+    panel = pd.DataFrame({"taxid": range(1, 21), "genus": [g for g in range(10) for _ in (0, 1)]})
+    a = calibration.split_panel(panel, 0.3, seed=1)
+    b = calibration.split_panel(panel, 0.3, seed=1)
+    assert a["set"].tolist() == b["set"].tolist()
+    assert (a.groupby("genus")["set"].nunique() == 1).all()
+    assert a.drop_duplicates("genus")["set"].eq("heldout").sum() == 3
+    with pytest.raises(ValueError):
+        calibration.split_panel(panel, 1.0)
+
+
+def test_dilution_design_totals_and_host_only():
+    d = calibration.dilution_design(
+        _panel(), [0, 0.01], replicates=2, reads_per_library=10_000, seed=3
+    )
+    totals = d.groupby("library")["reads"].sum()
+    assert (totals == 10_000).all() and set(totals.index) == {
+        "f0_r1",
+        "f0_r2",
+        "f0.01_r1",
+        "f0.01_r2",
+    }
+    assert d[(d.library == "f0_r1")].taxid.tolist() == [-1]
+    assert d[(d.library == "f0.01_r1") & (d.taxid != -1)].reads.sum() == 100
+    again = calibration.dilution_design(_panel(), [0, 0.01], 2, 10_000, seed=3)
+    pd.testing.assert_frame_equal(d, again)
+    with pytest.raises(ValueError):
+        calibration.dilution_design(_panel(), [1.5], 1, 10)
+
+
+def test_truth_at_rank_out_of_database(nodes):
+    design = pd.DataFrame(
+        {
+            "library": ["L"] * 4,
+            "fraction": 0.1,
+            "replicate": 1,
+            "taxid": [-1, 11, 12, 21],
+            "reads": [900, 50, 30, 20],
+        }
+    )
+    truth = calibration.truth_at_rank(design, _panel(), nodes, "genus")
+    # genus 10 gets 80 reads; species 21 is out of the database and genus 20 is not represented
+    assert truth.set_index("taxid")["reads"].to_dict() == {10: 80}
+    sp = calibration.truth_at_rank(design, _panel(), nodes, "species")
+    assert sp.set_index("taxid")["reads"].to_dict() == {11: 50, 12: 30}
+
+
+def test_score_run_and_host_only():
+    truth = pd.DataFrame({"library": ["L", "L"], "taxid": [10, 20], "reads": [60, 40]})
+    observed = pd.DataFrame(
+        {"library": ["L", "L", "L", "H"], "taxid": [10, 30, 20, 30], "reads": [50, 10, 0, 5]}
+    )
+    s = calibration.score_run(observed, truth, pd.Series({"L": 900, "H": 1_000_000}))
+    row = s.loc["L"]
+    assert (row.tp, row.fp, row.fn) == (1, 1, 1)
+    assert row.precision == 0.5 and row.recall == 0.5 and row.f1 == 0.5
+    assert np.isclose(row.false_read_fraction, 10 / 60)
+    assert np.isclose(row.l1, abs(50 / 60 - 0.6) + 0.4 + 10 / 60)
+    host = s.loc["H"]
+    assert host.fp == 1 and host.fp_per_million_host == 1.0 and np.isnan(host.recall)
+
+
+def test_select_setting_ceiling_and_ties_to_strict():
+    summary = pd.DataFrame(
+        {
+            "recall": [0.9, 0.82, 0.80, 0.5],
+            "fp_per_million_host": [5.0, 0.8, 0.2, 0.0],
+            "strictness": [1, 2, 3, 4],
+        },
+        index=["lenient", "balanced", "b2", "strict"],
+    )
+    chosen, table = calibration.select_setting(summary, max_fp=1.0, tolerance=0.0)
+    assert chosen == "balanced" and not table.loc["lenient", "feasible"]
+    chosen, _ = calibration.select_setting(summary, max_fp=1.0, tolerance=0.03)
+    assert chosen == "b2"
+    with pytest.raises(ValueError, match="no setting"):
+        calibration.select_setting(summary, max_fp=-1)

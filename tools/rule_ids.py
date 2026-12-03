@@ -221,6 +221,7 @@ TOPIC = {
 }
 # Subsections with their own topic (overrides the section topic from the subsection heading on).
 SUBTOPIC = {
+    ("MPROF", "Calibration on synthetic references"): "CAL",
     ("CODE", "Recipes (reference implementations)"): "RCP",
     ("CODE", "Downloads from public archives"): "DL",
     ("CODE", "Established pipelines"): "PIPE",
