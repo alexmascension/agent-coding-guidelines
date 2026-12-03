@@ -18,6 +18,9 @@ Checks
 * Every ``references/*_REFERENCES.bib`` has unique keys, no empty author names (Crossref exports a
   group author as an empty name) and months written as BibTeX macros (``sep``, not ``Sept``); it
   holds the same DOIs as its Markdown list, one entry per DOI on each side.
+* Guides in ``ROUTED`` (migrated to the routing format): every numbered section opens with a
+  ``*Read when:*`` line, and every rule opens with a bold headline of at most ``HEADLINE_WORDS``
+  words.
 """
 
 import re
@@ -37,6 +40,12 @@ BIB_DOI = re.compile(r"\bDOI=\{([^}]+)\}", re.I)
 MD_DOI = re.compile(r"^- \*\*\[[^\]]+\]\*\*.*?\[doi:([^\]]+)\]", re.M)
 EMPTY_AUTHOR = re.compile(r"\bauthor=\{\s*and\s|\sand\s+and\s|\sand\s*\}")
 BIB_MONTH = re.compile(r"\bmonth=([A-Za-z]+)\b")
+RULE = re.compile(r"^(?:\* |\d+\. )`([A-Z]+-[A-Z]+-\d{3})` ?(.*)$")
+NUMBERED = re.compile(r"^## \d+\. ")
+HEADLINE = re.compile(r"\*\*(.+?)\*\*", re.S)
+HEADLINE_WORDS = 25
+# Guides whose sections and rules follow the routing format; each joins as it migrates (TODO.md).
+ROUTED = {"SCRNASEQ_GUIDELINES.md"}
 MONTH_MACROS = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
 
 
@@ -53,6 +62,41 @@ def repeated(items: list[str]) -> list[str]:
             found.append(item)
         seen.add(item)
     return found
+
+
+def routing_problems(name: str, text: str) -> list[str]:
+    """Return sections without a *Read when* line and rules without a short bold headline."""
+    problems = []
+    lines = text.split("\n")
+    in_code = False
+    for number, line in enumerate(lines):
+        if line.startswith("```"):
+            in_code = not in_code
+        if in_code:
+            continue
+        if NUMBERED.match(line):
+            following = next((x for x in lines[number + 1 :] if x.strip()), "")
+            if not following.startswith("*Read when:* "):
+                problems.append(f"{name}:{number + 1}: section without a '*Read when:*' line")
+        rule = RULE.match(line)
+        if not rule:
+            continue
+        body = [rule.group(2)]
+        for nxt in lines[number + 1 :]:
+            if not nxt.startswith("  ") or nxt.lstrip().startswith("* "):
+                break
+            body.append(nxt.strip())
+        joined = " ".join(body)
+        headline = HEADLINE.match(joined)
+        if not headline:
+            problems.append(
+                f"{name}:{number + 1}: {rule.group(1)} does not open with a bold headline"
+            )
+        elif len(headline.group(1).split()) > HEADLINE_WORDS:
+            problems.append(
+                f"{name}:{number + 1}: {rule.group(1)} headline longer than {HEADLINE_WORDS} words"
+            )
+    return problems
 
 
 def bib_problems(name: str, bib: str, md: str) -> list[str]:
@@ -104,6 +148,8 @@ def main() -> int:
         for path in RECIPE.findall(text):
             if not (ROOT / path).exists():
                 problems.append(f"{guide.name}: recipe {path} does not exist")
+        if guide.name in ROUTED:
+            problems += routing_problems(guide.name, text)
     for bib_path in sorted((ROOT / "references").glob("*_REFERENCES.bib")):
         md_path = bib_path.with_suffix(".md")
         md = md_path.read_text(encoding="utf-8") if md_path.exists() else ""
