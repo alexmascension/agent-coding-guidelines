@@ -1,6 +1,6 @@
 # Spatial transcriptomics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.2.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.0.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Palla 2022b]` point to
 > `OMICS_REFERENCES.md`; keys marked with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`.
@@ -101,6 +101,7 @@ or bulk data.
 
 * `SP-QC-001` **Filter transcripts by the platform's quality score with the default threshold unless there is a reason
   to change it, and record the threshold.**
+  * *Note:* Practical QC and analysis recommendations for Xenium are benchmarked in [Marco Salas 2025].
 * `SP-QC-002` **Use negative controls** (negative-control probes, blank or unassigned codewords) to estimate the false-detection
   rate per section; platforms and runs differ widely in this rate [Ozirmak Lermi 2025].
   * *Why:* every imaging platform reports some signal that is not real; without an estimate of the false-detection
@@ -114,8 +115,6 @@ or bulk data.
   selection justified for the panel).
 * `SP-QC-005` **Compare pseudobulk expression of each section with matched scRNA-seq or bulk RNA-seq for the panel
   genes;** poor concordance indicates technical problems [Wang 2025; Ozirmak Lermi 2025].
-* `SP-QC-006` **Consult the benchmarked Xenium QC and analysis recommendations.** Practical QC and analysis
-  recommendations for Xenium are benchmarked in [Marco Salas 2025].
 
 ### 4.2 Visium
 
@@ -220,10 +219,6 @@ or choose their method and parameters.
 *Read when:* you compute neighbourhood enrichment, co-occurrence or co-localization, compare spatial statistics or
 expression between conditions, or run standard tests on neighbouring cells or spots.
 
-* `SP-NBH-001` **Interpret permutation-based neighbourhood statistics knowing that strong tissue structure makes many
-  pairs significant.** Neighbourhood enrichment and co-occurrence statistics (`squidpy`) use permutations of cell labels
-  within a section. The permutation null assumes that labels are exchangeable inside the tissue; strong tissue structure
-  makes many pairs "significant".
 * `SP-NBH-002` **Inference across conditions uses donors as units**: compute the statistic per section, aggregate the sections of
   each donor to one value (or model sections nested in donors), then compare donors between conditions
   (`STATISTICS_GUIDELINES.md` §4, hierarchical data). State the aggregation or the model.
@@ -231,11 +226,13 @@ expression between conditions, or run standard tests on neighbouring cells or sp
     cells, and sections of one donor are not independent (`SP-DES-001`). The per-section step avoids the first
     problem and the per-donor step the second; how much each donor weighs then depends on the aggregation or the
     model, which is why it is stated.
+  * *Note:* Neighbourhood enrichment and co-occurrence statistics (`squidpy`) use permutations of cell labels within a
+    section. The permutation null assumes that labels are exchangeable inside the tissue; strong tissue structure makes
+    many pairs "significant".
 * `SP-NBH-003` **Differential expression between conditions:** pseudobulk per donor and cell type (imaging) or per donor and domain
   (Visium), then DE (differential expression) as in `SCRNASEQ_GUIDELINES.md` §10 (condition DE). Cells or spots MUST NOT be used as replicates.
-* `SP-NBH-004` **Do not assume independence between neighbouring cells or spots in standard tests, even within one
-  section.** Neighbouring cells and spots are correlated (spatial autocorrelation), which violates the independence
-  assumption of standard tests even within one section.
+  * *Why:* Neighbouring cells and spots are correlated (spatial autocorrelation), which violates the independence
+    assumption of standard tests even within one section.
 
 ## 11. Several sections
 

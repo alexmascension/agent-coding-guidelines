@@ -33,13 +33,10 @@ would go; remove an item in the change that completes it.
 - Routing format, then: write it as a rule in `CODING_GUIDELINES.md` §0 (extend `CODE-USE-008`, or a new rule) and
   change the `AGENTS.md` template of §2 from reading whole guides to reading the generated core and the sections the
   router selects, with stage checklists and a fresh-context review as backstops (`AGENTIC_GUIDELINES.md` §15).
-- `SCRNASEQ_GUIDELINES.md`: headlines that name a topic rather than a requirement (`SC-DES-004` *Single-donor
-  studies*, `SC-DES-006` *Cells or nuclei*, `SC-DATA-004` *Which layer each step reads*, `SC-CLUST-001` *Leiden*,
-  `SC-DE-002` *Pseudobulk procedure*): rewrite as requirements. Decide whether `SC-PC-006` and `SC-PC-007`
-  (rationale of `SC-PC-003` registered as rules) merge into `SC-PC-003`, which retires their identifiers (MAJOR).
-
-## Tooling
-
+- Rules that state no requirement: the audit of 2026-12-03 covered the items flagged by the routing migration and the
+  items whose headline that migration added. Items whose bold headline predates it (e.g. `SC-QC-005`) were not audited
+  one by one; headlines that name a topic rather than a requirement (`SC-DES-004` *Single-donor studies*,
+  `SC-CLUST-001` *Leiden*, `SEX-THR-003` *Categories*) remain.
 - `tools/build_core.py`: generate, from the guides a project adopts and its *Overrides*, the always-loaded core
   (rules that apply to every task), the router (one row per section: guide, section, *Read when*) and the compact view
   of each section (identifier, headline, *Deviate when*); CI checks that the generated files are current.

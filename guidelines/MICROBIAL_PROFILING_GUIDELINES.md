@@ -1,6 +1,6 @@
 # Microbial profiling of host RNA-seq leftovers: guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.0 (2026-12-03)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
@@ -109,9 +109,6 @@ spread across the libraries of a lane, or profile biofluid, EV, cell-line or pos
     total RNA protocols for biofluids recover many RNA classes from small volumes [Everaert 2019].
 * `MPROF-PROT-005` **Cell lines: screen non-host reads for mycoplasma and other culture contaminants** as claim type
   (a) [Olarerin-George 2015].
-* `MPROF-PROT-006` **Record the sequencing run and lane of every library.** Cross-sample contamination of host libraries
-  also exists: highly expressed, tissue-enriched genes contaminate about 40% of GTEx samples at low level [Nieuwenhuis
-  2020]. The same routes can move microbial reads between samples of a run; record the sequencing run and lane.
 * `MPROF-PROT-007` **Cohorts with several read lengths or platforms: record both per library, build Bracken per read
   length (`MPROF-DB-005`), calibrate per read length (§6) and model platform**; as a sensitivity analysis, trim all
   reads to the shortest length and profile again.
@@ -123,6 +120,9 @@ spread across the libraries of a lane, or profile biofluid, EV, cell-line or pos
   swap; unique dual indexes reduce swapping [Costello 2018].
   * *Why:* swapped reads carry the composition of another library into the leftovers of this one, and a low-biomass
     fraction is sensitive to small transfers.
+  * *Why:* Cross-sample contamination of host libraries also exists: highly expressed, tissue-enriched genes contaminate
+    about 40% of GTEx samples at low level [Nieuwenhuis 2020]. The same routes can move microbial reads between samples
+    of a run; record the sequencing run and lane.
 
 | Protocol | Microbial RNA that can appear | Main risk | Consequence |
 |---|---|---|---|
@@ -494,6 +494,8 @@ use decontam or similar tools, apply prevalence or abundance filters, or are abo
     the comparison as confounded (`STAT-BATCH-004`).
   * Recipe: `recipes/microbial/contaminants.py` (`batch_screen`: chi-square of presence against batch with
     Benjamini-Hochberg, Cramér's V against batch and condition, and the batch-condition association).
+  * *Note:* Prevalence and abundance filters reduce technical noise and complement contaminant removal; they do not
+    replace it [Cao 2021].
 * `MPROF-CONT-002` **With blanks, add a control-based method**: decontam's prevalence mode (taxa more prevalent in
   blanks than in samples) and frequency mode (taxa whose frequency falls as input rises) [Davis 2018], or source
   modelling with SCRuB [Austin 2023], read subtraction with microDecon [McKnight 2019], or control-aware comparison
@@ -508,9 +510,6 @@ use decontam or similar tools, apply prevalence or abundance filters, or are abo
   it is reported in a claim of type (b) or (c).
   * Recipe: `recipes/microbial/contaminants.py` (`annotate_genera` with the shipped list of the genera of Table 1 of
     [Salter 2014] and *Cutibacterium*; a project MAY extend it with the genera of its blanks).
-* `MPROF-CONT-005` **Use prevalence and abundance filters in addition to contaminant removal, not instead of it.**
-  Prevalence and abundance filters reduce technical noise and complement contaminant removal; they do not replace it
-  [Cao 2021].
 
 ## 11. Validation of candidate taxa
 

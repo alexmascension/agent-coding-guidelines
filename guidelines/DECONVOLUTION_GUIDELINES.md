@@ -1,6 +1,6 @@
 # Cell-type deconvolution guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.1.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys point to `OMICS_REFERENCES.md`; keys with a
 > dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by ***Why***, ***Trade-off*** and
@@ -38,6 +38,9 @@ subtype can be estimated.
     absolute values as uncertain unless validated against cell counts (§5), and prefer comparisons between groups.
     A comparison between groups cancels only a bias common to the groups; a bias that differs between groups (e.g.
     RNA content per cell that changes with the condition) does not cancel.
+  * *Note:* Accuracy depends on how distinct the cell types are: methods work for cell types with specific
+    signatures and fail for "fuzzy" ones [Sturm 2019]. Closely related subtypes are estimated less reliably than major
+    classes.
 * `DECON-EST-002` **Method contract table**: for each method used, the project records the input scale of bulk and reference (as
   documented by the method), the genes used, whether cell size or RNA content is modelled, the estimand, the
   constraints (non-negative, sum to 1) and the validation result. Examples, to be checked against the documentation of
@@ -50,9 +53,6 @@ subtype can be estimated.
   | BayesPrism / InstaPrism | raw counts (bulk and reference) | not modelled | fraction of reads per cell type; cell-type expression |
   | hspe | log-scale expression | not modelled | mixing proportions |
   | NNLS baseline (§4) | linear, same normalization as the reference profiles | not modelled | RNA fractions |
-
-* `DECON-EST-003` **Accuracy depends on how distinct the cell types are**: methods work for cell types with specific signatures and
-  fail for "fuzzy" ones [Sturm 2019]. Closely related subtypes are estimated less reliably than major classes.
 
 ## 2. Reference
 
@@ -112,12 +112,11 @@ CIBERSORTx, deep learning); reference and bulk come from different platforms; or
   [Newman 2019] (successor of CIBERSORT [Newman 2015]), DWLS [Tsoucas 2019], SCDC [Dong 2020], SQUID [Avila Cobos 2023],
   deep learning (Scaden, TAPE; Python) [Menden 2020; Chen 2022]. Use them when a benchmark on comparable data supports
   them.
-* `DECON-METH-004` **Take cross-platform settings into account when choosing a method.** Cross-platform settings
-  (reference and bulk from different technologies) change rankings: SpatialDecon and cell2location were the most
-  consistent across platforms in one benchmark [Singh 2026].
 * `DECON-METH-005` **Justify the method choice by benchmarks on similar tissue or by local validation.** There is no
   single best method across tissues and conditions [Jin 2021; Sturm 2019]; the choice is justified by benchmarks on
   similar tissue or by local validation.
+  * *Note:* Cross-platform settings (reference and bulk from different technologies) change rankings: SpatialDecon and
+    cell2location were the most consistent across platforms in one benchmark [Singh 2026].
 
 ## 5. Validation
 

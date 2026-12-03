@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 5.6.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.0.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -545,21 +545,22 @@ cells that remain, and its layer from normalization (§5) onwards.
    4. $p$ is robust if ARI ≥ 0.9 for every $n$ and every reference cluster of interest keeps Jaccard ≥ 0.75.
       Otherwise try another $p$ or a lower resolution and repeat; if no setting is robust, report that the data do
       not support a reproducible partition at that resolution.
+   * *Why:* the elbow is subjective; random-matrix thresholds assume homogeneous noise; permutation methods such as
+     JackStraw are statistically sound but slow [Chung 2014]. A clustering that changes when one or two PCs are added
+     depends on what they carry: noise components, or a weak signal such as a rare population; check which (the genes
+     with the largest loadings on the added PCs, the cells that change cluster). Too few PCs can merge rare populations;
+     too many add noise dimensions that degrade neighbour graphs. Robustness to $p$ and to cell subsampling (§8) is not
+     biological validity: check also that clusters are present across donors and captures rather than driven by one of
+     them.
+   * *Trade-off:* 11 extra clusterings.
+   * *Note:* The robustness thresholds are project defaults: ARI 0.9 and Jaccard 0.75; the Jaccard value follows the
+     stability reading of §8 [Hennig 2007].
 4. `SC-PC-004` **The check runs on the embedding actually used for clustering**: after integration (§7), on the integrated
    embedding (e.g. Harmony-corrected PCs), and $p$ refers to its dimensions. For an embedding whose dimensions are
    not ordered by variance (the scVI latent space), vary the number of latent dimensions by refitting the model for
    each value, not by truncating one fit.
 
 * `SC-PC-005` **Recipe: `recipes/scrnaseq/pc_robustness.py`.**
-* `SC-PC-006` **When the clustering changes with $p$, find out what the added PCs carry.** *Why:* the elbow is subjective; random-matrix thresholds assume homogeneous noise; permutation methods such as
-  JackStraw are statistically sound but slow [Chung 2014]. A clustering that changes when one or two PCs are added
-  depends on what they carry: noise components, or a weak signal such as a rare population; check which (the genes
-  with the largest loadings on the added PCs, the cells that change cluster). Too few PCs can merge rare populations;
-  too many add noise dimensions that degrade neighbour graphs. Robustness to $p$ and to cell subsampling (§8) is not
-  biological validity: check also that clusters are present across donors and captures rather than driven by one of
-  them.
-* `SC-PC-007` **The robustness thresholds are project defaults**: ARI 0.9 and Jaccard 0.75; the Jaccard value follows the
-  stability reading of §8 [Hennig 2007]. *Trade-off:* 11 extra clusterings.
 * `SC-PC-008` **Record $p$, the criteria evaluated (both, or the elbow alone: `SC-PC-002`) and the robustness table.**
 * `SC-PC-009` **UMAP (uniform manifold approximation and projection) and t-SNE (t-distributed stochastic neighbour embedding) are for display only** [Chari 2023†].
   * *Why:* 2-D embeddings distort distances and densities; gaps, cluster sizes and relative positions in the plot are

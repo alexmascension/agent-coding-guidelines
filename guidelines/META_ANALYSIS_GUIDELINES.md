@@ -1,6 +1,6 @@
 # Meta-analysis guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.4.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Borenstein 2023]` point to
 > `OMICS_REFERENCES.md`; keys marked with a dagger point to `STATISTICS_REFERENCES.md`.
@@ -230,12 +230,11 @@ cell-type labels, checking cell-type replicability, or using batch-corrected val
   * *Deviate when:* a joint pseudobulk model with donors as units and study in the model MAY replace the per-study
     analysis when every study contains every compared condition; between-study heterogeneity then needs a
     study × condition term.
+  * *Note:* DE genes from single studies of neurodegenerative diseases reproduce poorly across studies; a non-parametric
+    reproducibility-based method (SumRank) identified DE genes with higher specificity and sensitivity than merging
+    datasets or aggregating p-values [Nakatsuka 2025].
 * `META-SC-002` **Harmonize cell-type labels** across studies with a common reference (label transfer or CellTypist), and check that
   each cell type is replicable across studies with MetaNeighbor [Crow 2018].
-* `META-SC-003` **In neurodegenerative diseases, expect DE genes from single studies to reproduce poorly; consider a
-  reproducibility-based method (SumRank).** DE genes from single studies of neurodegenerative diseases reproduce poorly
-  across studies; a non-parametric reproducibility-based method (SumRank) identified DE genes with higher specificity
-  and sensitivity than merging datasets or aggregating p-values [Nakatsuka 2025].
 * `META-SC-004` **Batch-corrected values MUST NOT be used for DE across studies;** modelling study or batch as a
   covariate on uncorrected data performs better [Nguyen 2023].
 

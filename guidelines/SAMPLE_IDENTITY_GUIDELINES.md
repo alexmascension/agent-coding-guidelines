@@ -1,6 +1,6 @@
 # Sample identity and duplicate detection guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.2.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.0.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys point to `OMICS_REFERENCES.md`; keys with a
 > dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by ***Why***, ***Trade-off*** and
@@ -42,14 +42,13 @@ them.
 mixture, or resolution of flags.
 
 1. `ID-ORDER-001` **Exact and near-exact duplicates** from the data themselves (§3).
+   * *Why this order:* the early checks are cheap and explain many later flags (a duplicate pair is also a "same
+     individual" pair; a sex mismatch predicts a genotype mismatch).
 2. `ID-ORDER-002` **Sex concordance** (`SEX_INFERENCE_GUIDELINES.md`).
 3. `ID-ORDER-003` **Genotype fingerprints RNA↔RNA**: all samples of one donor must match each other and no other donor (§4).
 4. `ID-ORDER-004` **Genotype RNA↔DNA**, when DNA exists: each sample must match its donor's DNA (§4).
 5. `ID-ORDER-005` **Mixture and contamination** estimates (§5).
 6. `ID-ORDER-006` **Resolution** of every flag (§7).
-
-* `ID-ORDER-007` **Run the checks in the order above.** *Why this order:* the early checks are cheap and explain many
-  later flags (a duplicate pair is also a "same individual" pair; a sex mismatch predicts a genotype mismatch).
 
 ## 3. Duplicates from the data
 
@@ -130,9 +129,8 @@ fractions inconsistent with one individual, or a contamination tool.
   [Bergmann 2016].
   * *Trade-off:* in RNA, allelic imbalance from allele-specific expression mimics contamination; use DNA-derived
     methods on RNA only as screening, and confirm with DNA or with a second sample.
-* `ID-MIX-003` **Look for contamination in the fingerprint metrics of §4.** A contaminated sample typically shows excess
-  heterozygosity and elevated relatedness to the contaminating sample; these signals come from the fingerprint metrics
-  of §4.
+  * *Note:* A contaminated sample typically shows excess heterozygosity and elevated relatedness to the contaminating
+    sample; these signals come from the fingerprint metrics of §4.
 
 ## 6. Single-cell pools
 
@@ -165,10 +163,9 @@ clusters with donors, delete a pooled library's BAM, or use unlabelled clusters.
   * *Scope:* animals of one inbred strain share their genotype (`ID-POOL-004`); pools of them are identified with
     hashtags or by design (e.g. one animal per capture), and the report states the limit: without such labels their
     cells cannot be assigned to animals, and doublets of two of them are not detected by genotype.
+  * *Note:* Genotype demultiplexing also detects cross-donor doublets and estimates ambient RNA [Heaton 2020].
 * `ID-POOL-002` **Match demultiplexed clusters to donors** with the fingerprints of §4 (pseudobulk BAM per cluster against donor DNA
   or other samples).
-* `ID-POOL-003` **Use genotype demultiplexing also to detect cross-donor doublets and estimate ambient RNA.** Genotype
-  demultiplexing also detects cross-donor doublets and estimates ambient RNA [Heaton 2020].
 * `ID-POOL-005` **Label clusters with the strongest available evidence, in this order, and record per library which one was used**:
   (1) per-barcode donor labels from the data authors, checked against your own clusters (most labelled barcodes of a
   cluster agree on one donor); (2) genotype references of the same donors from other data (bulk RNA-seq, DNA genotypes,
