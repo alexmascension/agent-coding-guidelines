@@ -7,6 +7,99 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-02 (MICROBIAL_PROFILING 1.1.0, recipes 0.10.0)
+
+### MICROBIAL_PROFILING_GUIDELINES.md [1.1.0]
+
+#### Added
+
+- Recipe links in `MPROF-DB-004`, `MPROF-HOST-006`, `MPROF-PROF-006`, `MPROF-STD-003`, `MPROF-STD-005`,
+  `MPROF-QC-003`, `MPROF-CONS-001`, `MPROF-CONS-005`, `MPROF-CONT-001` and `MPROF-CONT-004`; §16 lists tools and
+  recipes per task.
+
+### recipes/ [0.10.0]
+
+#### Added
+
+- `microbial/taxonomy.py`: `read_nodes`, `lineage`, `lca`, `is_descendant`, and `collapse_accessions` with a command
+  line that streams an accession map sorted by accession and collapses accessions shared by several taxa to their
+  LCA (unsorted input, unknown taxids and existing outputs refused).
+- `microbial/krakenuniq.py`: report reader and unique k-mer filter with the thresholds of the tiers (strict 2000,
+  balanced 1000, lenient 500).
+- `microbial/counts.py`: three-state count table from long counts and a table of runs; removal of the host clade
+  and unclassified reads; reads per million non-host.
+- `microbial/qc.py`: host-removal QC table and its invariants (`QCInvariantError`).
+- `microbial/detection.py`: knee of the rank-ordered abundance curve (Kneedle difference curve, offline) with a
+  fixed-floor fallback; strategy-aware vote; flag score on CLR values.
+- `microbial/contaminants.py` and `microbial/data/contaminant_genera.tsv` (93 genera: Table 1 of [Salter 2014] and
+  *Cutibacterium* [Mollerup 2016]); batch-structured contaminant screen.
+- `tests/test_microbial_recipes.py` (21 tests on synthetic data); package data for `recipes.microbial`.
+
+## 2026-12-02 (MICROBIAL_PROFILING 1.0.0; CODING 4.5.0, RNASEQ_BULK 3.5.0, STATISTICS 2.3.1)
+
+### MICROBIAL_PROFILING_GUIDELINES.md [1.0.0]
+
+#### Added
+
+- New guide (prefix `MPROF`) for taxonomic profiling of the non-host reads left over from host RNA-seq; explicitly
+  not for metagenomics, metatranscriptomics of communities, amplicons, clinical diagnostics, single-cell or spatial
+  data, or DNA leftovers (§0). Claim types and interpretation, including the cancer-microbiome retraction and the
+  priors for blood and brain (§1); library protocols and what each lets into the library (§2); negative controls for
+  new studies and substitutes for public data, in silico positive and host-only negative controls with an empirical
+  error model, host background and dilution series (§3); host removal in several passes with the host genome inside
+  every database and an invariant-checked QC table (§4); frozen, all-domain, contamination-screened databases with
+  LCA collapse of protein accessions (§5); profilers from different strategies, parameter tiers (strict, balanced
+  as default, lenient) with corrections to Table S4 of [Ascensión 2025], MetaPhlAn as an option (§6); taxpasta
+  standardization and a three-state count table (§7); QC of profiles, confounder screen and a knee-based detection
+  limit (§8); consensus by strategy, a compositional form of the flag score, genome evidence pooled across samples,
+  sensitivity filters chosen by the user (§9); contaminant screening from batch structure and controls (§10);
+  read-level validation of candidate taxa (§11); statistics: donor as unit, zeros kept, one primary DA method,
+  no stacking of profilers, presence/absence for sparse taxa, PERMANOVA with dispersion test, nested
+  cross-validation, exclusions by plan (§12); reporting (§13); compute (§14); worked example (§15).
+
+#### Note
+
+Evidence: literature searched in OpenAlex with citation-graph expansion (103 references added to
+`OMICS_REFERENCES.md`); the user's workflow paper and repository (NanoNeuro/EV_taxprofiling); a review of twelve
+analysis notebooks of a plasma EV study (local experience, cited in the rules as such); and the ALS reprocessing with
+nf-core/createtaxdb 3.1.0 and nf-core/taxprofiler 2.0.1 (local experience). Recipes are planned for 1.1.0
+(`TODO.md`). Drafted by Claude (Opus 5.5) in a Claude Science session, from a plan reviewed by the maintainer.
+
+### CODING_GUIDELINES.md [4.5.0]
+
+#### Changed
+
+- `CODE-USE-008`: prefix `MPROF` added to the list of guide prefixes.
+- §26 (related guidelines): lists `MICROBIAL_PROFILING_GUIDELINES.md`.
+
+### RNASEQ_BULK_GUIDELINES.md [3.5.0]
+
+#### Added
+
+- §3: `BULK-RQC-005`, profiling of reads that do not align to the host follows `MICROBIAL_PROFILING_GUIDELINES.md`;
+  keep the unaligned reads when it is planned. §0 lists the new guide among the related guides.
+
+### STATISTICS_GUIDELINES.md [2.3.1]
+
+#### Changed
+
+- §3.2, data type to model, compositions: pointer to `MICROBIAL_PROFILING_GUIDELINES.md` §12 for microbial counts
+  from host sequencing.
+
+### OMICS_REFERENCES.md
+
+- New section for `MICROBIAL_PROFILING_GUIDELINES.md` (103 entries, each note labelled with its kind of evidence);
+  BibTeX in `OMICS_REFERENCES.bib`. [Poore 2020] is listed as retracted, with its retraction note [Poore 2024].
+
+### Repository
+
+#### Changed
+
+- `tools/rule_ids.py`: prefix `MPROF` and its topics.
+- `README.md`: contents table and scope.
+- `references/SOURCE_REPOS.toml`: NanoNeuro/EV_taxprofiling (parameters of the profiler scripts).
+- `TODO.md`: recipes for MICROBIAL_PROFILING 1.1.0; topics out of scope in 1.0.0.
+
 ## 2026-12-01 (DIPC announcement: login node limits)
 
 ### hpc_sites/DIPC_HYPERION.md

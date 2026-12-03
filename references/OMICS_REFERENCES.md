@@ -2,7 +2,8 @@
 
 > Companion to the omics guidelines (`RNASEQ_BULK_GUIDELINES.md`, `SCRNASEQ_GUIDELINES.md`, `SPATIAL_GUIDELINES.md`,
 > `META_ANALYSIS_GUIDELINES.md`, `SEX_INFERENCE_GUIDELINES.md`, `SAMPLE_IDENTITY_GUIDELINES.md`,
-> `DECONVOLUTION_GUIDELINES.md`, `HPC_GUIDELINES.md`) in <https://github.com/alexmascension/agent-coding-guidelines>.
+> `DECONVOLUTION_GUIDELINES.md`, `HPC_GUIDELINES.md`,
+> `MICROBIAL_PROFILING_GUIDELINES.md`) in <https://github.com/alexmascension/agent-coding-guidelines>.
 > Compiled 2026-10-14. DOIs and bibliographic data verified against Crossref; notes derived from the abstracts
 > (Europe PMC) or, where no abstract was available, from the article. BibTeX in `OMICS_REFERENCES.bib`. Software DOIs
 > (Zenodo) are checked against DataCite. Years are those of first publication, online or in print (Crossref's
@@ -667,3 +668,244 @@ Bracketed keys in the guides, e.g. `[Heumos 2023]`, refer to the bold key at the
 - Higgins J. P. T. et al. (eds.) *Cochrane Handbook for Systematic Reviews of Interventions*, current version (online).
 - Borenstein M., Hedges L. V., Higgins J. P. T. & Rothstein H. R. *Introduction to Meta-Analysis*, 2nd ed. (Wiley, 2021).
 - Harrer M. et al. *Doing Meta-Analysis with R: A Hands-On Guide* (CRC Press, 2021; free online).
+
+## Microbial profiling of host RNA-seq leftovers (`MICROBIAL_PROFILING_GUIDELINES.md`)
+
+Compiled 2026-12-02. DOIs and bibliographic data checked against Crossref; notes derived from the abstracts (OpenAlex)
+or, where no abstract was available, from the title and the citing context. Each note starts with the kind of
+evidence: method, benchmark, study, reanalysis, review, commentary, guideline, protocol or retraction. Local
+experience cited by the guide (the ALS reprocessing and the notebooks reviewed for it) is described in the guide, not
+here.
+
+### Host RNA-seq leftovers, exRNA and tools
+
+- **[Altmäe 2020]** Altmäe et al. (2020). Omission of non-poly(A) viral transcripts from the tissue level atlas of the healthy human virome. *BMC Biology*. [doi:10.1186/s12915-020-00907-z](https://doi.org/10.1186/s12915-020-00907-z)  
+  Commentary. The GTEx virome atlas relies on poly(A)-enriched data and therefore misses non-poly(A) viral transcripts.
+- **[Ascensión 2025]** Ascensión et al. (2025). A proposed workflow to robustly analyze bacterial transcripts in RNAseq data from extracellular vesicles. *Frontiers in Microbiology*. [doi:10.3389/fmicb.2025.1486661](https://doi.org/10.3389/fmicb.2025.1486661)  
+  Method (workflow). Bacterial transcripts in total EV RNA-seq: three-fold host removal, several profilers under several parameter modes, taxpasta, a flag score for genera, in silico and cultured EV controls. Code in NanoNeuro/EV_taxprofiling; Table S4 has parameter errors listed in `MICROBIAL_PROFILING_GUIDELINES.md` §6.
+- **[Colajanni 2026]** Colajanni et al. (2026). Benchmarking methods for extracting microbial signal from host-dominated metatranscriptomes. *Briefings in Bioinformatics*. [doi:10.1093/bib/bbag454](https://doi.org/10.1093/bib/bbag454)  
+  Benchmark. Microbial signal in host-dominated RNA-seq: assembly-based classification is accurate but needs depth, assembly-free is more robust at low depth with lower precision; a hybrid performs best on simulated data.
+- **[Everaert 2019]** Everaert et al. (2019). Performance assessment of total RNA sequencing of human biofluids and extracellular vesicles. *Scientific Reports*. [doi:10.1038/s41598-019-53892-x](https://doi.org/10.1038/s41598-019-53892-x)  
+  Study. Total RNA sequencing (SMARTer) of biofluids and their extracellular vesicles from low input volumes recovers many RNA classes.
+- **[Freedman 2016]** Freedman et al. (2016). Diverse human extracellular RNAs are widely detected in human plasma. *Nature Communications*. [doi:10.1038/ncomms11106](https://doi.org/10.1038/ncomms11106)  
+  Study. Plasma small RNA sequencing of 40 individuals, with targeted validation in 2,763, detects many classes of human extracellular RNA.
+- **[Jurado-Rueda 2023]** Jurado-Rueda et al. (2023). Benchmarking of microbiome detection tools on RNA-seq synthetic databases according to diverse conditions. *Bioinformatics Advances*. [doi:10.1093/bioadv/vbad014](https://doi.org/10.1093/bioadv/vbad014)  
+  Benchmark. Microbiome detection tools on simulated RNA-seq data; supports Kraken2 for routine profiling, complemented with MetaPhlAn.
+- **[Kostic 2011]** Kostic et al. (2011). PathSeq: software to identify or discover microbes by deep sequencing of human tissue. *Nature Biotechnology*. [doi:10.1038/nbt.1868](https://doi.org/10.1038/nbt.1868)  
+  Method. PathSeq subtracts host reads and identifies microbes in deep sequencing of human samples.
+- **[Kumata 2020]** Kumata et al. (2020). A tissue level atlas of the healthy human virome. *BMC Biology*. [doi:10.1186/s12915-020-00785-5](https://doi.org/10.1186/s12915-020-00785-5)  
+  Study. Tissue-level atlas of viruses in GTEx RNA-seq from the unmapped reads of non-diseased tissues.
+- **[Laurence 2014]** Laurence et al. (2014). Common Contaminants in Next-Generation Sequencing That Hinder Discovery of Low-Abundance Microbes. *PLoS ONE*. [doi:10.1371/journal.pone.0097876](https://doi.org/10.1371/journal.pone.0097876)  
+  Study. Contaminant reads are present in all of 57 sequencing runs of the 1000 Genomes Project; Bradyrhizobium is the most common contaminant genus, also found in genome assemblies.
+- **[Liebhoff 2023]** Liebhoff et al. (2023). Pathogen detection in RNA-seq data with Pathonoia. *BMC Bioinformatics*. [doi:10.1186/s12859-023-05144-z](https://doi.org/10.1186/s12859-023-05144-z)  
+  Method. Pathonoia detects viruses and bacteria in RNA-seq by aggregating k-mer evidence over all reads of a sample, to reduce false positives.
+- **[Lusk 2014]** Lusk (2014). Diverse and Widespread Contamination Evident in the Unmapped Depths of High Throughput Sequencing Data. *PLoS ONE*. [doi:10.1371/journal.pone.0110808](https://doi.org/10.1371/journal.pone.0110808)  
+  Survey. Unmapped reads of public high-throughput sequencing data carry diverse and widespread contaminant sequences, a risk for any study of non-host reads.
+- **[Mangul 2018]** Mangul et al. (2018). ROP: dumpster diving in RNA-sequencing to find the source of 1 trillion reads across diverse adult human tissues. *Genome Biology*. [doi:10.1186/s13059-018-1403-7](https://doi.org/10.1186/s13059-018-1403-7)  
+  Method and survey. ROP accounts for 99.9% of one trillion RNA-seq reads from 2,630 individuals and 54 tissues, assigning unmapped reads to sources that include microbes.
+- **[Nieuwenhuis 2020]** Nieuwenhuis et al. (2020). Consistent RNA sequencing contamination in GTEx and other data sets. *Nature Communications*. [doi:10.1038/s41467-020-15821-9](https://doi.org/10.1038/s41467-020-15821-9)  
+  Study. Highly expressed, tissue-enriched genes contaminate about 40% of GTEx samples at low level, creating spurious eQTL assignments.
+- **[Olarerin-George 2015]** Olarerin-George et al. (2015). Assessing the prevalence of mycoplasma contamination in cell culture via a survey of NCBI's RNA-seq archive. *Nucleic Acids Research*. [doi:10.1093/nar/gkv136](https://doi.org/10.1093/nar/gkv136)  
+  Survey. Screening public RNA-seq data for mycoplasma reads shows frequent contamination of cell-culture experiments.
+- **[Rozowsky 2019]** Rozowsky et al. (2019). exceRpt: A Comprehensive Analytic Platform for Extracellular RNA Profiling. *Cell Systems*. [doi:10.1016/j.cels.2019.03.004](https://doi.org/10.1016/j.cels.2019.03.004)  
+  Method. exceRpt, the exRNA Consortium pipeline for small RNA-seq of extracellular RNA, with a module for exogenous sequences.
+- **[Sangiovanni 2019]** Sangiovanni et al. (2019). From trash to treasure: detecting unexpected contamination in unmapped NGS data. *BMC Bioinformatics*. [doi:10.1186/s12859-019-2684-x](https://doi.org/10.1186/s12859-019-2684-x)  
+  Method. Pipeline (DecontaMiner) that screens unmapped reads of human sequencing data for bacterial, fungal and viral contamination.
+- **[Strong 2014]** Strong et al. (2014). Microbial Contamination in Next Generation Sequencing: Implications for Sequence-Based Analysis of Clinical Samples. *PLoS Pathogens*. [doi:10.1371/journal.ppat.1004437](https://doi.org/10.1371/journal.ppat.1004437)  
+  Study. Microbial contaminants are common in next-generation sequencing data and affect sequence-based analysis of clinical samples.
+- **[Walker 2018]** Walker et al. (2018). GATK PathSeq: a customizable computational tool for the discovery and identification of microbial sequences in libraries from eukaryotic hosts. *Bioinformatics*. [doi:10.1093/bioinformatics/bty501](https://doi.org/10.1093/bioinformatics/bty501)  
+  Method. GATK PathSeq: host subtraction and microbial classification within GATK.
+- **[Wang 2012]** Wang et al. (2012). The Complex Exogenous RNA Spectra in Human Plasma: An Interface with Human Gut Biota?. *PLoS ONE*. [doi:10.1371/journal.pone.0051009](https://doi.org/10.1371/journal.pone.0051009)  
+  Study. A fraction of circulating plasma RNA comes from exogenous species, including bacteria and fungi, after controls for sequencing error.
+
+### Brain, blood and postmortem tissue
+
+- **[Allnutt 2020]** Allnutt et al. (2020). Human Herpesvirus 6 Detection in Alzheimer’s Disease Cases and Controls across Multiple Cohorts. *Neuron*. [doi:10.1016/j.neuron.2019.12.031](https://doi.org/10.1016/j.neuron.2019.12.031)  
+  Study. Re-examination of human herpesvirus 6 in Alzheimer's disease cases and controls across several cohorts.
+- **[Alonso 2019]** Alonso et al. (2019). Searching for Bacteria in Neural Tissue From Amyotrophic Lateral Sclerosis. *Frontiers in Neuroscience*. [doi:10.3389/fnins.2019.00171](https://doi.org/10.3389/fnins.2019.00171)  
+  Study. Reports bacterial DNA in CNS regions of patients with amyotrophic lateral sclerosis by PCR and sequencing, with immunohistochemistry.
+- **[Bedarf 2021]** Bedarf et al. (2021). Much ado about nothing? Off-target amplification can lead to false-positive bacterial brain microbiome detection in healthy and Parkinson’s disease individuals. *Microbiome*. [doi:10.1186/s40168-021-01012-1](https://doi.org/10.1186/s40168-021-01012-1)  
+  Study. Off-target amplification of host DNA produced false positive bacterial brain signals; with close scrutiny, no evidence of a brain microbiome in Parkinson's disease.
+- **[Branton 2013]** Branton et al. (2013). Brain Microbial Populations in HIV/AIDS: α-Proteobacteria Predominate Independent of Host Immune Status. *PLoS ONE*. [doi:10.1371/journal.pone.0054673](https://doi.org/10.1371/journal.pone.0054673)  
+  Study. Deep sequencing of brain white matter RNA from people with HIV/AIDS, other disease controls and surgical resections found bacterial 16S sequences, mostly alpha-proteobacteria, in all specimens.
+- **[Javan 2016]** Javan et al. (2016). The Thanatomicrobiome: A Missing Piece of the Microbial Puzzle of Death. *Frontiers in Microbiology*. [doi:10.3389/fmicb.2016.00225](https://doi.org/10.3389/fmicb.2016.00225)  
+  Review. The thanatomicrobiome: microbes in internal organs after death.
+- **[Link 2021]** Link (2021). Is There a Brain Microbiome?. *Neuroscience Insights*. [doi:10.1177/26331055211018709](https://doi.org/10.1177/26331055211018709)  
+  Review. Whether a brain microbiome exists; summarizes conflicting evidence.
+- **[Mollerup 2016]** Mollerup et al. (2016). Propionibacterium acnes: Disease-Causing Agent or Common Contaminant? Detection in Diverse Patient Samples by Next-Generation Sequencing. *Journal of Clinical Microbiology*. [doi:10.1128/jcm.02723-15](https://doi.org/10.1128/jcm.02723-15)  
+  Study. Propionibacterium acnes (now Cutibacterium acnes) is detected in nearly all sample types by sequencing; contamination must be considered before any clinical association.
+- **[Pechal 2018]** Pechal et al. (2018). A large-scale survey of the postmortem human microbiome, and its potential to provide insight into the living health condition. *Scientific Reports*. [doi:10.1038/s41598-018-23989-w](https://doi.org/10.1038/s41598-018-23989-w)  
+  Study. Postmortem microbiomes of 188 death cases differ by anatomical site and reflect antemortem health conditions within 24 to 48 hours of death.
+- **[Tan 2023]** Tan et al. (2023). No evidence for a common blood microbiome based on a population study of 9,770 healthy humans. *Nature Microbiology*. [doi:10.1038/s41564-023-01350-w](https://doi.org/10.1038/s41564-023-01350-w)  
+  Study. In 9,770 healthy individuals, 84% had no microbial species detected in blood and the rest a median of one; no shared core blood microbiome.
+
+### Tumour microbiome debate
+
+- **[Dohlman 2021]** Dohlman et al. (2021). The cancer microbiome atlas: a pan-cancer comparative analysis to distinguish tissue-resident microbiota from contaminants. *Cell Host & Microbe*. [doi:10.1016/j.chom.2020.12.001](https://doi.org/10.1016/j.chom.2020.12.001)  
+  Study. The cancer microbiome atlas: pan-cancer analysis distinguishing tissue-resident microbes from contaminants.
+- **[Ge 2025]** Ge et al. (2025). Comprehensive analysis of microbial content in whole-genome sequencing samples from The Cancer Genome Atlas project. *Science Translational Medicine*. [doi:10.1126/scitranslmed.ads6335](https://doi.org/10.1126/scitranslmed.ads6335)  
+  Reanalysis. All 5,734 TCGA whole-genome datasets: microbial content is far smaller than previously reported; public read-count table released.
+- **[Gihawi 2023]** Gihawi et al. (2023). Major data analysis errors invalidate cancer microbiome findings. *mBio*. [doi:10.1128/mbio.01607-23](https://doi.org/10.1128/mbio.01607-23)  
+  Reanalysis. Human reads misassigned to microbes and a normalization that created signal invalidate the TCGA cancer-microbiome signatures.
+- **[Li 2025]** Li et al. (2025). The new microbiome on the block: challenges and opportunities of using human tumor sequencing data to study microbes. *Nature Methods*. [doi:10.1038/s41592-025-02807-y](https://doi.org/10.1038/s41592-025-02807-y)  
+  Review. Challenges and opportunities of studying the tumour microbiome with sequencing data.
+- **[Nejman 2020]** Nejman et al. (2020). The human tumor microbiome is composed of tumor type–specific intracellular bacteria. *Science*. [doi:10.1126/science.aay9189](https://doi.org/10.1126/science.aay9189)  
+  Study. Tumour microbiome of 1,526 tumours and adjacent tissue across seven cancer types; mostly intracellular bacteria, with 16S sequencing and imaging.
+- **[Poore 2020]** Poore et al. (2020). RETRACTED ARTICLE: Microbiome analyses of blood and tissues suggest cancer diagnostic approach. *Nature*. [doi:10.1038/s41586-020-2095-1](https://doi.org/10.1038/s41586-020-2095-1)  
+  RETRACTED (see [Poore 2024]). Reported microbial signatures in TCGA blood and tissue sequencing as a cancer diagnostic.
+- **[Poore 2024]** Poore et al. (2024). Retraction Note: Microbiome analyses of blood and tissues suggest cancer diagnostic approach. *Nature*. [doi:10.1038/s41586-024-07656-x](https://doi.org/10.1038/s41586-024-07656-x)  
+  Retraction note of [Poore 2020].
+- **[Sepich-Poore 2024]** Sepich-Poore et al. (2024). Robustness of cancer microbiome signals over a broad range of methodological variation. *Oncogene*. [doi:10.1038/s41388-024-02974-w](https://doi.org/10.1038/s41388-024-02974-w)  
+  Reanalysis by the original authors. With extensive host depletion and database cleaning, they report that cancer-type-specific microbial signals persist.
+
+### Low biomass and contaminants
+
+- **[Austin 2023]** Austin et al. (2023). Contamination source modeling with SCRuB improves cancer phenotype prediction from microbiome data. *Nature Biotechnology*. [doi:10.1038/s41587-023-01696-w](https://doi.org/10.1038/s41587-023-01696-w)  
+  Method. SCRuB models contamination sources from controls and improves phenotype prediction from microbiome data.
+- **[Cao 2021]** Cao et al. (2021). Effects of Rare Microbiome Taxa Filtering on Statistical Analysis. *Frontiers in Microbiology*. [doi:10.3389/fmicb.2020.607325](https://doi.org/10.3389/fmicb.2020.607325)  
+  Study. Filtering rare taxa preserves significant taxa and classification ability and complements contaminant removal.
+- **[Davis 2018]** Davis et al. (2018). Simple statistical identification and removal of contaminant sequences in marker-gene and metagenomics data. *Microbiome*. [doi:10.1186/s40168-018-0605-2](https://doi.org/10.1186/s40168-018-0605-2)  
+  Method. decontam identifies contaminants as taxa more frequent in low-concentration samples or more prevalent in negative controls.
+- **[Eisenhofer 2019]** Eisenhofer et al. (2019). Contamination in Low Microbial Biomass Microbiome Studies: Issues and Recommendations. *Trends in Microbiology*. [doi:10.1016/j.tim.2018.11.003](https://doi.org/10.1016/j.tim.2018.11.003)  
+  Review. Issues and recommendations for contamination in low microbial biomass studies.
+- **[Fierer 2025]** Fierer et al. (2025). Guidelines for preventing and reporting contamination in low-biomass microbiome studies. *Nature Microbiology*. [doi:10.1038/s41564-025-02035-2](https://doi.org/10.1038/s41564-025-02035-2)  
+  Guideline. Preventing and reporting contamination in low-biomass microbiome studies.
+- **[Karstens 2019]** Karstens et al. (2019). Controlling for Contaminants in Low-Biomass 16S rRNA Gene Sequencing Experiments. *mSystems*. [doi:10.1128/msystems.00290-19](https://doi.org/10.1128/msystems.00290-19)  
+  Benchmark. Mock-community dilution series in 16S sequencing; compares contaminant removal by negative-control filtering, abundance filtering, decontam and SourceTracker.
+- **[Kennedy 2023]** Kennedy et al. (2023). Questioning the fetal microbiome illustrates pitfalls of low-biomass microbial studies. *Nature*. [doi:10.1038/s41586-022-05546-8](https://doi.org/10.1038/s41586-022-05546-8)  
+  Review. Questioning the fetal microbiome illustrates pitfalls of low-biomass studies.
+- **[Liu 2022b]** Liu et al. (2022). De novo identification of microbial contaminants in low microbial biomass microbiomes with Squeegee. *Nature Communications*. [doi:10.1038/s41467-022-34409-z](https://doi.org/10.1038/s41467-022-34409-z)  
+  Method. Squeegee detects contaminants without negative controls, from taxa shared across distinct sample types processed in the same laboratory.
+- **[Martí 2019]** Martí (2019). Recentrifuge: Robust comparative analysis and contamination removal for metagenomics. *PLOS Computational Biology*. [doi:10.1371/journal.pcbi.1006967](https://doi.org/10.1371/journal.pcbi.1006967)  
+  Method. Recentrifuge: comparative analysis and contamination removal using negative controls.
+- **[McKnight 2019]** McKnight et al. (2019). microDecon: A highly accurate read‐subtraction tool for the post‐sequencing removal of contamination in metabarcoding studies. *Environmental DNA*. [doi:10.1002/edn3.11](https://doi.org/10.1002/edn3.11)  
+  Method. microDecon subtracts contaminant reads using blank samples.
+- **[Minich 2019]** Minich et al. (2019). Quantifying and Understanding Well-to-Well Contamination in Microbiome Research. *mSystems*. [doi:10.1128/msystems.00186-19](https://doi.org/10.1128/msystems.00186-19)  
+  Study. Well-to-well contamination in microbiome sequencing; plate layout matters.
+- **[Mukherjee 2015]** Mukherjee et al. (2015). Large-scale contamination of microbial isolate genomes by Illumina PhiX control. *Standards in Genomic Sciences*. [doi:10.1186/1944-3277-10-18](https://doi.org/10.1186/1944-3277-10-18)  
+  Study. Illumina PhiX control sequences contaminate many microbial isolate genome assemblies.
+- **[Salter 2014]** Salter et al. (2014). Reagent and laboratory contamination can critically impact sequence-based microbiome analyses. *BMC Biology*. [doi:10.1186/s12915-014-0087-z](https://doi.org/10.1186/s12915-014-0087-z)  
+  Study. Reagent and laboratory contamination dominates sequence-based microbiome analyses of low-biomass samples; lists contaminant genera.
+- **[Weiss 2014]** Weiss et al. (2014). Tracking down the sources of experimental contamination in microbiome studies. *Genome Biology*. [doi:10.1186/s13059-014-0564-2](https://doi.org/10.1186/s13059-014-0564-2)  
+  Commentary on [Salter 2014]: extraction kits and laboratory reagents are major contamination sources for low-biomass microbiome samples.
+
+### Reference databases and host removal
+
+- **[Breitwieser 2019]** Breitwieser et al. (2019). Human contamination in bacterial genomes has created thousands of spurious proteins. *Genome Research*. [doi:10.1101/gr.245373.118](https://doi.org/10.1101/gr.245373.118)  
+  Study. Human sequence in bacterial genome assemblies created thousands of spurious proteins in nr and TrEMBL; contaminants are mostly in small contigs of draft genomes.
+- **[Constantinides 2023]** Constantinides et al. (2023). Hostile: accurate decontamination of microbial host sequences. *Bioinformatics*. [doi:10.1093/bioinformatics/btad728](https://doi.org/10.1093/bioinformatics/btad728)  
+  Method. Hostile removes host reads from short and long reads, removing at least 99.6% of real human reads while retaining at least 99.989% of simulated bacterial reads.
+- **[Gao 2025]** Gao et al. (2025). Benchmarking short-read metagenomics tools for removing host contamination. *GigaScience*. [doi:10.1093/gigascience/giaf004](https://doi.org/10.1093/gigascience/giaf004)  
+  Benchmark. Host-removal tools for short-read metagenomics; an accurate host reference genome matters for every tool.
+- **[Lu 2018]** Lu et al. (2018). Removing contaminants from databases of draft genomes. *PLOS Computational Biology*. [doi:10.1371/journal.pcbi.1006277](https://doi.org/10.1371/journal.pcbi.1006277)  
+  Method. Removing contaminants from databases of draft genomes.
+- **[Marcelino 2020]** Marcelino et al. (2020). The use of taxon-specific reference databases compromises metagenomic classification. *BMC Genomics*. [doi:10.1186/s12864-020-6592-2](https://doi.org/10.1186/s12864-020-6592-2)  
+  Study. Taxon-specific reference databases compromise classification; databases with all domains of life are recommended.
+- **[Nasko 2018]** Nasko et al. (2018). RefSeq database growth influences the accuracy of k-mer-based lowest common ancestor species identification. *Genome Biology*. [doi:10.1186/s13059-018-1554-6](https://doi.org/10.1186/s13059-018-1554-6)  
+  Study. RefSeq growth: newer databases classify more reads but fewer at species level with k-mer LCA classifiers.
+- **[Steinegger 2020]** Steinegger et al. (2020). Terminating contamination: large-scale search identifies more than 2,000,000 contaminated entries in GenBank. *Genome Biology*. [doi:10.1186/s13059-020-02023-1](https://doi.org/10.1186/s13059-020-02023-1)  
+  Study. Conterminator finds more than 2,000,000 contaminated entries in public sequence databases.
+
+### Profilers, benchmarks and parameters
+
+- **[Beber 2023]** Beber et al. (2023). TAXPASTA: TAXonomic Profile Aggregation and STAndardisation. *Journal of Open Source Software*. [doi:10.21105/joss.05627](https://doi.org/10.21105/joss.05627)  
+  Method. taxpasta standardizes and aggregates taxonomic profiles of different profilers.
+- **[Blanco-Míguez 2023]** Blanco-Míguez et al. (2023). Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4. *Nature Biotechnology*. [doi:10.1038/s41587-023-01688-w](https://doi.org/10.1038/s41587-023-01688-w)  
+  Method. MetaPhlAn 4: marker-gene profiling including uncharacterized species.
+- **[Bradford 2024]** Bradford et al. (2024). Managing false positives during detection of pathogen sequences in shotgun metagenomics datasets. *BMC Bioinformatics*. [doi:10.1186/s12859-024-05952-x](https://doi.org/10.1186/s12859-024-05952-x)  
+  Study. With defaults Kraken2 was sensitive but prone to false positives; confirming the taxonomic origin of reads restored specificity.
+- **[Breitwieser 2018]** Breitwieser et al. (2018). KrakenUniq: confident and fast metagenomics classification using unique k-mer counts. *Genome Biology*. [doi:10.1186/s13059-018-1568-0](https://doi.org/10.1186/s13059-018-1568-0)  
+  Method. KrakenUniq counts unique k-mers per taxon to separate true from spurious assignments.
+- **[Buchfink 2021]** Buchfink et al. (2021). Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods*. [doi:10.1038/s41592-021-01101-x](https://doi.org/10.1038/s41592-021-01101-x)  
+  Method. DIAMOND: sensitive protein alignment at tree-of-life scale.
+- **[Garrido-Sanz 2022]** Garrido-Sanz et al. (2022). Drastic reduction of false positive species in samples of insects by intersecting the default output of two popular metagenomic classifiers. *PLOS ONE*. [doi:10.1371/journal.pone.0275790](https://doi.org/10.1371/journal.pone.0275790)  
+  Study. Intersecting the outputs of several classifiers removed most false positive species; a detection limit of 0.001 reduced them further.
+- **[Kim 2016]** Kim et al. (2016). Centrifuge: rapid and sensitive classification of metagenomic sequences. *Genome Research*. [doi:10.1101/gr.210641.116](https://doi.org/10.1101/gr.210641.116)  
+  Method. Centrifuge: FM-index classification with compressed genomes.
+- **[Liu 2024]** Liu et al. (2024). Impact of database choice and confidence score on the performance of taxonomic classification using Kraken2. *aBIOTECH*. [doi:10.1007/s42994-024-00178-0](https://doi.org/10.1007/s42994-024-00178-0)  
+  Benchmark. Database choice and Kraken2 confidence score: a comprehensive database with a moderate score (0.2 or 0.4) improved accuracy.
+- **[Lu 2017]** Lu et al. (2017). Bracken: estimating species abundance in metagenomics data. *PeerJ Computer Science*. [doi:10.7717/peerj-cs.104](https://doi.org/10.7717/peerj-cs.104)  
+  Method. Bracken re-estimates abundance from Kraken assignments; the database is built for a read length.
+- **[Lu 2022]** Lu et al. (2022). Metagenome analysis using the Kraken software suite. *Nature Protocols*. [doi:10.1038/s41596-022-00738-y](https://doi.org/10.1038/s41596-022-00738-y)  
+  Protocol. Metagenome analysis with the Kraken software suite.
+- **[McIntyre 2017]** McIntyre et al. (2017). Comprehensive benchmarking and ensemble approaches for metagenomic classifiers. *Genome Biology*. [doi:10.1186/s13059-017-1299-7](https://doi.org/10.1186/s13059-017-1299-7)  
+  Benchmark. Comprehensive comparison of classifiers with ensembles; pairing tools of different strategies (k-mer, alignment, marker) combines their advantages, and parameters and design reduce false positives.
+- **[Menzel 2016]** Menzel et al. (2016). Fast and sensitive taxonomic classification for metagenomics with Kaiju. *Nature Communications*. [doi:10.1038/ncomms11257](https://doi.org/10.1038/ncomms11257)  
+  Method. Kaiju: protein-level classification by maximum exact or greedy matches.
+- **[Meyer 2022]** Meyer et al. (2022). Critical Assessment of Metagenome Interpretation: the second round of challenges. *Nature Methods*. [doi:10.1038/s41592-022-01431-4](https://doi.org/10.1038/s41592-022-01431-4)  
+  Benchmark. CAMI II: second round of metagenome interpretation challenges.
+- **[Piro 2020]** Piro et al. (2020). ganon: precise metagenomics classification against large and up-to-date sets of reference sequences. *Bioinformatics*. [doi:10.1093/bioinformatics/btaa458](https://doi.org/10.1093/bioinformatics/btaa458)  
+  Method. ganon: classification against large, updatable references with interleaved Bloom filters.
+- **[Sczyrba 2017]** Sczyrba et al. (2017). Critical Assessment of Metagenome Interpretation—a benchmark of metagenomics software. *Nature Methods*. [doi:10.1038/nmeth.4458](https://doi.org/10.1038/nmeth.4458)  
+  Benchmark. CAMI: first critical assessment of metagenome interpretation software.
+- **[Shen 2022]** Shen et al. (2022). KMCP: accurate metagenomic profiling of both prokaryotic and viral populations by pseudo-mapping. *Bioinformatics*. [doi:10.1093/bioinformatics/btac845](https://doi.org/10.1093/bioinformatics/btac845)  
+  Method. KMCP: profiling of prokaryotes and viruses with pseudo-mapping.
+- **[Stamouli 2023]** Stamouli et al. (2023). nf-core/taxprofiler: highly parallelised and flexible pipeline for metagenomic taxonomic classification and profiling. *bioRxiv*. [doi:10.1101/2023.10.20.563221](https://doi.org/10.1101/2023.10.20.563221)  
+  Method (preprint). nf-core/taxprofiler runs several profilers in parallel with standardized outputs.
+- **[Wood 2019]** Wood et al. (2019). Improved metagenomic analysis with Kraken 2. *Genome Biology*. [doi:10.1186/s13059-019-1891-0](https://doi.org/10.1186/s13059-019-1891-0)  
+  Method. Kraken 2: k-mer classification with minimizers and a confidence score.
+- **[Wright 2023]** Wright et al. (2023). From defaults to databases: parameter and database choice dramatically impact the performance of metagenomic taxonomic classification tools. *Microbial Genomics*. [doi:10.1099/mgen.0.000949](https://doi.org/10.1099/mgen.0.000949)  
+  Benchmark. Parameter and database choice change classifier performance; defaults should not be used.
+- **[Ye 2019]** Ye et al. (2019). Benchmarking Metagenomics Tools for Taxonomic Classification. *Cell*. [doi:10.1016/j.cell.2019.07.010](https://doi.org/10.1016/j.cell.2019.07.010)  
+  Benchmark. Metagenomic classification tools compared on accuracy and resources.
+
+### Read simulation and thresholds
+
+- **[Frazee 2015]** Frazee et al. (2015). Polyester : simulating RNA-seq datasets with differential transcript expression. *Bioinformatics*. [doi:10.1093/bioinformatics/btv272](https://doi.org/10.1093/bioinformatics/btv272)  
+  Method. Polyester simulates RNA-seq reads from transcripts at chosen abundances.
+- **[Fritz 2019]** Fritz et al. (2019). CAMISIM: simulating metagenomes and microbial communities. *Microbiome*. [doi:10.1186/s40168-019-0633-6](https://doi.org/10.1186/s40168-019-0633-6)  
+  Method. CAMISIM simulates metagenomes and microbial communities with truth tables.
+- **[Gourlé 2018]** Gourlé et al. (2018). Simulating Illumina metagenomic data with InSilicoSeq. *Bioinformatics*. [doi:10.1093/bioinformatics/bty630](https://doi.org/10.1093/bioinformatics/bty630)  
+  Method. InSilicoSeq simulates Illumina (meta)genomic reads and can build an error model from real data.
+- **[Huang 2011]** Huang et al. (2011). ART: a next-generation sequencing read simulator. *Bioinformatics*. [doi:10.1093/bioinformatics/btr708](https://doi.org/10.1093/bioinformatics/btr708)  
+  Method. ART simulates reads with empirical, platform-specific error models; custom profiles are supported.
+- **[Milhaven 2022]** Milhaven et al. (2022). Performance evaluation of six popular short-read simulators. *Heredity*. [doi:10.1038/s41437-022-00577-3](https://doi.org/10.1038/s41437-022-00577-3)  
+  Benchmark. Six short-read simulators compared on how well they emulate empirical data.
+- **[Satopää 2011]** Satopää et al. (2011). Finding a "Kneedle" in a Haystack: Detecting Knee Points in System Behavior. *2011 31st International Conference on Distributed Computing Systems Workshops*. [doi:10.1109/icdcsw.2011.20](https://doi.org/10.1109/icdcsw.2011.20)  
+  Method. Kneedle detects knee points of curves from curvature.
+
+### Compositional statistics, differential abundance and machine learning
+
+- **[Anderson 2001]** Anderson (2001). A new method for non‐parametric multivariate analysis of variance. *Austral Ecology*. [doi:10.1111/j.1442-9993.2001.01070.pp.x](https://doi.org/10.1111/j.1442-9993.2001.01070.pp.x)  
+  Method. Permutational multivariate analysis of variance (PERMANOVA) on any distance.
+- **[Anderson 2005]** Anderson (2005). Distance‐Based Tests for Homogeneity of Multivariate Dispersions. *Biometrics*. [doi:10.1111/j.1541-0420.2005.00440.x](https://doi.org/10.1111/j.1541-0420.2005.00440.x)  
+  Method. Distance-based tests for homogeneity of multivariate dispersions (PERMDISP).
+- **[Calgaro 2020]** Calgaro et al. (2020). Assessment of statistical methods from single cell, bulk RNA-seq, and metagenomics applied to microbiome data. *Genome Biology*. [doi:10.1186/s13059-020-02104-1](https://doi.org/10.1186/s13059-020-02104-1)  
+  Benchmark. Statistical methods from single-cell, bulk RNA-seq and metagenomics applied to microbiome data; no single best method.
+- **[Fernandes 2014]** Fernandes et al. (2014). Unifying the analysis of high-throughput sequencing datasets: characterizing RNA-seq, 16S rRNA gene sequencing and selective growth experiments by compositional data analysis. *Microbiome*. [doi:10.1186/2049-2618-2-15](https://doi.org/10.1186/2049-2618-2-15)  
+  Method. ALDEx2: compositional analysis with Dirichlet Monte Carlo instances.
+- **[Gardner-Lubbe 2021]** Gardner-Lubbe et al. (2021). Comparison of zero replacement strategies for compositional data with large numbers of zeros. *Chemometrics and Intelligent Laboratory Systems*. [doi:10.1016/j.chemolab.2021.104248](https://doi.org/10.1016/j.chemolab.2021.104248)  
+  Benchmark. Zero replacement strategies for compositional data with many zeros.
+- **[Hawinkel 2017]** Hawinkel et al. (2017). A broken promise: microbiome differential abundance methods do not control the false discovery rate. *Briefings in Bioinformatics*. [doi:10.1093/bib/bbx104](https://doi.org/10.1093/bib/bbx104)  
+  Benchmark. Many differential abundance methods show an excess of false discoveries.
+- **[Lin 2020]** Lin et al. (2020). Analysis of compositions of microbiomes with bias correction. *Nature Communications*. [doi:10.1038/s41467-020-17041-7](https://doi.org/10.1038/s41467-020-17041-7)  
+  Method. ANCOM-BC: differential abundance with bias correction.
+- **[Lin 2023]** Lin et al. (2023). Multigroup analysis of compositions of microbiomes with covariate adjustments and repeated measures. *Nature Methods*. [doi:10.1038/s41592-023-02092-7](https://doi.org/10.1038/s41592-023-02092-7)  
+  Method. ANCOM-BC2: multigroup analysis with covariates and repeated measures, with sensitivity analysis for pseudocounts.
+- **[Ling 2022]** Ling et al. (2022). Batch effects removal for microbiome data via conditional quantile regression. *Nature Communications*. [doi:10.1038/s41467-022-33071-9](https://doi.org/10.1038/s41467-022-33071-9)  
+  Method. ConQuR removes batch effects with conditional quantile regression.
+- **[Ma 2022]** Ma et al. (2022). Population structure discovery in meta-analyzed microbial communities and inflammatory bowel disease using MMUPHin. *Genome Biology*. [doi:10.1186/s13059-022-02753-4](https://doi.org/10.1186/s13059-022-02753-4)  
+  Method. MMUPHin: meta-analysis and batch correction of microbial community profiles.
+- **[Mallick 2021]** Mallick et al. (2021). Multivariable association discovery in population-scale meta-omics studies. *PLOS Computational Biology*. [doi:10.1371/journal.pcbi.1009442](https://doi.org/10.1371/journal.pcbi.1009442)  
+  Method. MaAsLin2: multivariable association discovery in meta-omics.
+- **[Morton 2019]** Morton et al. (2019). Establishing microbial composition measurement standards with reference frames. *Nature Communications*. [doi:10.1038/s41467-019-10656-5](https://doi.org/10.1038/s41467-019-10656-5)  
+  Method. Reference frames: log-ratios between taxa reveal changes without total load.
+- **[Nearing 2022]** Nearing et al. (2022). Microbiome differential abundance methods produce different results across 38 datasets. *Nature Communications*. [doi:10.1038/s41467-022-28034-z](https://doi.org/10.1038/s41467-022-28034-z)  
+  Benchmark. Differential abundance methods give different results across 38 datasets; ALDEx2 and ANCOM-II are the most consistent; use a consensus.
+- **[Pasolli 2016]** Pasolli et al. (2016). Machine Learning Meta-analysis of Large Metagenomic Datasets: Tools and Biological Insights. *PLOS Computational Biology*. [doi:10.1371/journal.pcbi.1004977](https://doi.org/10.1371/journal.pcbi.1004977)  
+  Study. Machine-learning meta-analysis of metagenomic datasets.
+- **[Topçuoğlu 2020]** Topçuoğlu et al. (2020). A Framework for Effective Application of Machine Learning to Microbiome-Based Classification Problems. *mBio*. [doi:10.1128/mbio.00434-20](https://doi.org/10.1128/mbio.00434-20)  
+  Study. Framework for machine learning on microbiome data; model choice should match the study's goal.
+- **[Wang 2019b]** Wang et al. (2019). Managing batch effects in microbiome data. *Briefings in Bioinformatics*. [doi:10.1093/bib/bbz105](https://doi.org/10.1093/bib/bbz105)  
+  Review. Managing batch effects in microbiome data.
+- **[Weiss 2017]** Weiss et al. (2017). Normalization and microbial differential abundance strategies depend upon data characteristics. *Microbiome*. [doi:10.1186/s40168-017-0237-y](https://doi.org/10.1186/s40168-017-0237-y)  
+  Benchmark. Normalization and differential abundance strategies depend on data characteristics.
+- **[Zhou 2022b]** Zhou et al. (2022). LinDA: linear models for differential abundance analysis of microbiome compositional data. *Genome Biology*. [doi:10.1186/s13059-022-02655-5](https://doi.org/10.1186/s13059-022-02655-5)  
+  Method. LinDA: linear models (including mixed models) for differential abundance of compositional data.
+
+### Clinical metagenomics and reporting
+
+- **[Bharucha 2020]** Bharucha et al. (2020). STROBE-metagenomics: a STROBE extension statement to guide the reporting of metagenomics studies. *The Lancet Infectious Diseases*. [doi:10.1016/s1473-3099(20)30199-7](https://doi.org/10.1016/s1473-3099(20)30199-7)  
+  Guideline. STROBE-metagenomics: reporting of metagenomic studies.
+- **[Wilson 2019b]** Wilson et al. (2019). Clinical Metagenomic Sequencing for Diagnosis of Meningitis and Encephalitis. *New England Journal of Medicine*. [doi:10.1056/nejmoa1803396](https://doi.org/10.1056/nejmoa1803396)  
+  Study. Clinical metagenomic sequencing for meningitis and encephalitis; diagnostic use outside this guide's scope.

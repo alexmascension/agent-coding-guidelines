@@ -1,0 +1,527 @@
+# Microbial profiling of host RNA-seq leftovers: guidelines
+
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.1.0 (2026-12-02)
+>
+> Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
+> `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
+> `STATISTICS_REFERENCES.md`. Each rule is followed by its rationale: ***Why*** (mechanism), ***Trade-off*** (cost)
+> and ***Deviate when*** (justified exceptions), where they apply.
+> A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
+> `MPROF-CTRL-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
+
+## 0. Scope and purpose
+
+* **What this guide covers.** Taxonomic profiling of the **non-host reads left over from host RNA-seq**: the reads
+  of a human (or other host) RNA-seq library that do not align to the host after host removal. Typical inputs are
+  bulk RNA-seq of tissues (including postmortem tissue), total RNA-seq of biofluids and extracellular vesicles (EVs),
+  small RNA and extracellular RNA (exRNA) libraries, and RNA-seq of cell lines.
+* **What it does not cover.** It is not a guide for any other kind of microbial sequencing:
+  * shotgun metagenomics or metatranscriptomics of microbial communities (stool, oral, skin, environmental samples),
+    where microbes dominate the library;
+  * 16S or ITS amplicon sequencing;
+  * clinical diagnostic metagenomic sequencing of a single patient (e.g. cerebrospinal fluid in encephalitis
+    [Wilson 2019b]), which has its own validation framework;
+  * single-cell and spatial host data (`SCRNASEQ_GUIDELINES.md`, `SPATIAL_GUIDELINES.md`);
+  * non-host reads of host DNA sequencing (WGS, WES). Their contamination problems are shared [Ge 2025], but the
+    biology differs (no transcription, no poly(A) selection); rules MAY be borrowed with an override.
+* **Why a separate guide.** In host RNA-seq the microbial signal is a by-product. The library is dominated by host
+  RNA, the microbial fraction is a low-biomass sample by construction, and reagent, water and laboratory
+  contaminants are read as signal [Salter 2014; Lusk 2014; Strong 2014]. Unmapped reads of human RNA-seq come from
+  many sources, microbial reads among them [Mangul 2018]. A published cancer-microbiome analysis built on such reads
+  was retracted after a reanalysis [Poore 2020; Poore 2024; Gihawi 2023]. The rules below aim at claims that survive
+  that kind of reanalysis.
+* Copy with `OMICS_REFERENCES.md`, `STATISTICS_GUIDELINES.md` and `STATISTICS_REFERENCES.md`. Related guides:
+  `RNASEQ_BULK_GUIDELINES.md` (the host analysis that produces the leftovers), `CODING_GUIDELINES.md` §12
+  (established pipelines, `CODE-PIPE-001` to `CODE-PIPE-005`), `HPC_GUIDELINES.md` (database builds and profiling
+  on clusters), `SAMPLE_IDENTITY_GUIDELINES.md` (sample swaps; genotype contamination is a different problem).
+* Other tools for microbial reads in host sequencing data exist (PathSeq and GATK PathSeq [Kostic 2011; Walker 2018],
+  DecontaMiner [Sangiovanni 2019], Pathonoia [Liebhoff 2023]); the Kraken suite has a step-by-step protocol
+  [Lu 2022]. The rules below apply whichever tool is used.
+* Established pipelines (`CODE-PIPE-001`): nf-core/createtaxdb for database builds and nf-core/taxprofiler
+  [Stamouli 2023] for profiling, run at pinned releases; taxpasta [Beber 2023] for standardized tables.
+* Priority when rules conflict: **validity of a detection or association claim > transparency of what was done >
+  sensitivity > convenience**.
+* Questions the agent MUST ask the user rather than decide (`CODE-AGENT-001`): the claim type (§1), the parameter tier
+  (§6), the consensus strategy (§9), and the filters run as sensitivity analyses (§9).
+
+## 1. Claims and interpretation
+
+* `MPROF-CLAIM-001` **State the claim type before profiling.** (a) Technical QC: contaminants, mycoplasma, sample
+  swaps, reagent signatures. (b) Association: a taxon's reads differ between conditions. (c) Presence: a microbe is
+  in the tissue or fluid. Each type needs the evidence of the previous ones plus its own (§11).
+  * *Why:* the same table of assigned reads supports (a) easily, (b) only after contamination and batch are handled,
+    and (c) only with evidence from outside sequencing. Mixing the three is how low-biomass findings fail
+    [Kennedy 2023; Gihawi 2023].
+  * *Trade-off:* a study that wanted (c) may end with (b) or (a).
+* `MPROF-CLAIM-002` **Reads assigned to a taxon MUST NOT be reported as evidence of living or resident microbes.** A
+  claim of presence needs orthogonal, non-sequencing evidence with its own controls (imaging, culture, targeted
+  assays).
+  * *Why:* nucleic acids travel without cells, survive in reagents and are introduced during handling; reviews of
+    low-biomass studies and of the brain-microbiome question reach the same conclusion [Fierer 2025; Bedarf 2021;
+    Link 2021].
+* `MPROF-CLAIM-003` **Treat blood and brain as tissues with a sceptical prior.** In 9,770 healthy individuals,
+  84% had no microbial species detected in blood and the rest a median of one [Tan 2023]. Brain findings
+  conflict [Branton 2013; Alonso 2019; Bedarf 2021], as do viral findings in Alzheimer's disease [Allnutt 2020].
+  * *Why:* a prior of absence sets how much evidence a positive result needs.
+* `MPROF-CLAIM-004` **Postmortem tissue: record postmortem interval, agonal state and storage**, and model them when
+  they vary across samples [Javan 2016; Pechal 2018].
+  * *Why:* microbial reads in postmortem tissue change with time after death and with handling, independently of
+    disease.
+* `MPROF-CLAIM-005` **Keep the cancer-microbiome debate in view as a record of failure modes.** A reanalysis found
+  that human reads had been assigned to microbes and that a normalization step had created signal [Gihawi 2023];
+  the original article was retracted [Poore 2020; Poore 2024]; its authors later reported signatures that persisted
+  under stricter host depletion [Sepich-Poore 2024]; a whole-genome reanalysis found far less microbial content than
+  reported earlier [Ge 2025]. Other tumour-microbiome studies used other data types and controls [Nejman 2020; Dohlman 2021; Li 2025].
+  * *Why:* the debate shows that host removal, database contamination and normalization each change conclusions;
+    §4, §5 and §12 address them.
+
+## 2. Library protocol
+
+* `MPROF-PROT-001` **Record per library**: RNA selection (poly(A), rRNA depletion with kit and probe set, total RNA
+  without depletion, small RNA), strandedness, read length, single or paired end, input amount, extraction kit and
+  lot, library batch and sequencing run. Profiling results MUST be stratified by protocol or model it.
+  * *Why:* the protocol decides which microbial RNA can enter the library (table below), so protocol differences
+    look like biological differences.
+* `MPROF-PROT-002` **Poly(A) libraries: absence is not evidence of absence.** Prevalence or abundance MUST NOT be
+  compared across protocols without modelling protocol.
+  * *Why:* poly(A) selection depletes bacterial transcripts and non-poly(A) viral transcripts; a virome atlas built
+    on poly(A) data was criticised for exactly this omission [Altmäe 2020; Kumata 2020].
+* `MPROF-PROT-003` **Small RNA and exRNA libraries: set a minimum read length per profiler**, and use an
+  exRNA-aware workflow for the exogenous fraction [Rozowsky 2019].
+  * *Why:* short inserts carry fewer informative k-mers or residues, so assignment becomes less specific. Plasma
+    small RNA covers many human RNA classes [Freedman 2016] and a fraction of exogenous RNA, including bacterial and
+    fungal sequences [Wang 2012], which must be separated from contaminants.
+* `MPROF-PROT-004` **Low-input total RNA of biofluids and EVs is the lowest-biomass case.** New studies MUST include
+  negative controls (`MPROF-CTRL-001`); reanalyses of existing data without them state the gap, apply
+  `MPROF-CTRL-002`, and label their findings as hypotheses.
+  * *Why:* with little input, contaminant RNA is a large share of the microbial reads [Salter 2014; Fierer 2025];
+    total RNA protocols for biofluids recover many RNA classes from small volumes [Everaert 2019].
+* `MPROF-PROT-005` **Cell lines: screen non-host reads for mycoplasma and other culture contaminants** as claim type
+  (a) [Olarerin-George 2015].
+* `MPROF-PROT-006` Cross-sample contamination of host libraries also exists: highly expressed, tissue-enriched genes
+  contaminate about 40% of GTEx samples at low level [Nieuwenhuis 2020]. The same routes can move microbial reads
+  between samples of a run; record the sequencing run and lane.
+
+| Protocol | Microbial RNA that can appear | Main risk | Consequence |
+|---|---|---|---|
+| Poly(A)-selected mRNA | Poly(A) transcripts of eukaryotic microbes and many viruses; residual bacterial reads | Depletion of bacterial and non-poly(A) viral RNA [Altmäe 2020] | Detection only; weak abundance comparisons; no claims of absence |
+| rRNA-depleted total RNA | Bacterial rRNA and mRNA, depending on the probe set | Probes may or may not deplete microbial rRNA | Most informative bulk protocol; record and model kit |
+| Total RNA without depletion, low input (biofluid, EV) | Everything, at very low biomass | Reagent and kit contaminants [Salter 2014] | Negative controls; strict tier |
+| Small RNA, exRNA | Short fragments, mostly rRNA and tRNA | Low specificity at short length | Minimum length; exRNA-aware tools [Rozowsky 2019] |
+| Cell-line RNA-seq | Mycoplasma, viruses | Culture contamination [Olarerin-George 2015] | QC use (claim type a) |
+| Postmortem tissue | Agonal and postmortem colonization | Postmortem interval [Pechal 2018] | Record and model the interval |
+
+## 3. Design and controls
+
+* `MPROF-CTRL-001` **New studies MUST include negative controls** (extraction blanks and library blanks) in every
+  extraction and library batch, sequenced and profiled with the same pipeline as the samples.
+  * *Why:* blanks are the only direct measurement of what the laboratory adds; low-biomass guidelines require them
+    [Salter 2014; Eisenhofer 2019; Karstens 2019; Fierer 2025].
+  * *Trade-off:* sequencing capacity spent on samples that carry no biology.
+* `MPROF-CTRL-002` **Data without blanks (most public data): state it, and use the substitutes**: contaminant
+  detection from batch structure (`MPROF-CONT-001`), published contaminant lists (`MPROF-CONT-004`) and the in
+  silico controls (`MPROF-CTRL-003`, `MPROF-CTRL-004`).
+  * *Why:* contaminant profiles depend on extraction kits and reagents [Salter 2014; Weiss 2014], and contaminants
+    leave shared traces across unrelated samples processed in one laboratory, which can be detected without blanks
+    [Liu 2022b].
+* `MPROF-CTRL-003` **In silico positive control (MUST): simulated reads of known taxa, spiked into a host-read
+  background, run through the whole pipeline.** It calibrates the parameter tier (§6), the detection limit (§8) and
+  the consensus rule (§9). In order of importance:
+  1. **Error profile learned from the study's own reads** where possible: InSilicoSeq builds an Illumina error model
+     from a BAM file of real reads [Gourlé 2018]; ART accepts custom error and quality profiles [Huang 2011]. A
+     comparison of six short-read simulators discusses how to choose one; report the choice [Milhaven 2022].
+  2. **Real host background and a dilution series**: spike the simulated reads into host reads of the study (or into
+     host-only simulated reads) at several microbial fractions spanning the fraction observed after host removal,
+     with replicates per fraction.
+  3. **Read length, pairing and strandedness as in the study.**
+  4. **Source sequences from transcripts, not whole genomes**: rRNA operons and coding sequences for bacteria and
+     archaea, with the rRNA share stated; transcripts of eukaryotic microbes and polyadenylated viruses for poly(A)
+     libraries. Polyester simulates reads from a transcript set at chosen abundances [Frazee 2015].
+  * *Why:* random fragments of whole genomes include regions that are not transcribed and carry no realistic errors,
+    so they overestimate what profilers achieve on real leftovers. A benchmark of host-dominated RNA-seq used
+    simulated low-abundance datasets to compare classifiers [Colajanni 2026]; the user's earlier workflow used 60
+    simulated species [Ascensión 2025].
+  * *Deviate when:* community-level truth tables are needed for many taxa; CAMISIM generates them [Fritz 2019].
+* `MPROF-CTRL-004` **In silico negative control (MUST): host-only simulated reads** (transcripts of the primary
+  assembly and of T2T-CHM13) through the whole pipeline. Every taxon it reports is a false positive caused by the
+  host.
+  * *Why:* human sequence inside bacterial genome assemblies, and human reads that escape host removal, are assigned
+    to microbes [Breitwieser 2019; Gihawi 2023].
+* `MPROF-CTRL-005` **Biological positive control when available**: a mock community, or cultured bacteria or bacterial
+  EVs processed like the samples. In the workflow this guide builds on, cultured *Lactobacillus acidophilus* and
+  *Bifidobacterium lactis* EV libraries gave 602 and 189 raw genera, reduced to 50 and 14 by the flag system
+  [Ascensión 2025].
+* `MPROF-CTRL-006` **Spread conditions across extraction, library and sequencing batches**; never one condition per
+  batch (`STAT-DES-004`). Record plate positions where available, because contamination also moves between
+  neighbouring wells [Minich 2019].
+
+## 4. Host removal
+
+* `MPROF-HOST-001` **At least two host-removal passes with different aligners and references**, after adapter and
+  quality trimming and low-complexity filtering: e.g. STAR against the primary assembly (the host analysis of
+  `RNASEQ_BULK_GUIDELINES.md`), then bowtie2 or a dedicated tool against T2T-CHM13 and the primary assembly.
+  * *Why:* the choice of host reference changes how many host reads remain [Gao 2025]; dedicated host-removal tools
+    [Constantinides 2023] and pangenome references [Sepich-Poore 2024] remove more. The workflow this guide builds
+    on removes host reads three times: two aligners, then the host genome inside each profiler database
+    [Ascensión 2025].
+  * *Trade-off:* compute; some microbial reads with host-like sequence are lost.
+* `MPROF-HOST-002` **The host genome MUST be inside every classification database** (§5), so that residual host reads
+  are assigned to the host, not to the nearest microbe.
+  * *Why:* without it, the nearest microbial reference takes the host reads. In a dry run of the ALS reprocessing
+    (local experience), a small database without the human genome produced many false positive genera that
+    disappeared once the genome was added.
+* `MPROF-HOST-003` **Remove PhiX and vector sequences and record their counts.** PhiX control reads have contaminated
+  microbial genome assemblies [Mukherjee 2015].
+* `MPROF-HOST-004` **Per-library QC table**: raw reads; reads after trimming and after each host-removal pass;
+  non-host reads; per profiler, reads classified, reads assigned to the host, reads unclassified; read-length
+  distribution of the non-host reads.
+* `MPROF-HOST-005` **Paired-end data: record whether each profiler uses both mates.** In nf-core/taxprofiler 2.0.1,
+  DIAMOND uses only the first mate.
+* `MPROF-HOST-006` **The QC table is built by one tested function and its invariants are checked on every run**: per
+  profiler, host + non-host + unclassified equals the reads given to the profiler; reads decrease monotonically along
+  the host-removal steps. A failed invariant stops the analysis (`CODE-DOC-004`, `CODE-PROJ-005`).
+  * *Why:* an analysis notebook reviewed for this guide (local experience) computed host counts with the filter of the
+    non-host counts, so both columns were equal and the derived "unmapped" column was wrong; an invariant check
+    catches this on the first run.
+  * Recipe: `recipes/microbial/qc.py` (`host_removal_qc`: QC table with fractions; `QCInvariantError` lists every
+    violated invariant).
+
+## 5. Reference databases
+
+* `MPROF-DB-001` **Freeze one reference set and build every profiler database from it** with an established pipeline
+  (nf-core/createtaxdb, `CODE-PIPE-001`): accession list with versions, download date, NCBI taxonomy dump date.
+  * *Why:* RefSeq grows faster in species than in genera, so newer database versions classify more reads but fewer
+    at species level [Nasko 2018]; parameter and database choice change results as much as the tool [Wright 2023].
+    One frozen set makes profilers comparable.
+* `MPROF-DB-002` **All domains plus the host**: bacteria, archaea, viruses, fungi and protists, and the host genome.
+  * *Why:* databases restricted to one group push reads of other groups onto the wrong taxa [Marcelino 2020].
+* `MPROF-DB-003` **Screen references for contamination**: drop or mask entries flagged as contaminated, and consider
+  excluding small contigs of draft genomes.
+  * *Why:* more than two million contaminated entries were found in public sequence databases [Steinegger 2020];
+    human sequence in bacterial assemblies created thousands of spurious proteins, mostly in small contigs
+    [Breitwieser 2019; Lu 2018].
+* `MPROF-DB-004` **Dereplicate genomes before building. For protein databases, collapse an accession shared by
+  several taxa to their lowest common ancestor (LCA).**
+  * *Why:* duplicated accessions otherwise go to one arbitrary taxon. In the ALS reprocessing (local experience), the
+    RefSeq protein-to-taxon map went from 78,505,495 to 65,940,148 accessions, 5,775,427 of them resolved by LCA.
+  * Recipe: `recipes/microbial/taxonomy.py` (`collapse_accessions` and a command line that streams an accession map
+    sorted by accession; refuses unsorted input and existing outputs).
+* `MPROF-DB-005` **Bracken needs one database build per read length**; build every read length present in the cohort
+  [Lu 2017].
+* `MPROF-DB-006` **Write a manifest next to each database**: tool and version, build parameters, checksum of the
+  input accession list, taxonomy dump date (`CODE-EXT-003`).
+
+## 6. Profilers and parameter tiers
+
+* `MPROF-PROF-001` **Use profilers from different classification strategies**: nucleotide k-mer (Kraken2 with
+  Bracken, KrakenUniq), nucleotide index or alignment (Centrifuge, ganon, KMCP) and protein (Kaiju, DIAMOND)
+  [Wood 2019; Lu 2017; Breitwieser 2018; Kim 2016; Piro 2020; Shen 2022; Menzel 2016; Buchfink 2021].
+  * *Why:* tools that share a strategy and a database make correlated errors; pairing strategies (k-mer, alignment,
+    marker) combines their advantages [McIntyre 2017]. Benchmarks differ in which tool is best, depending on data and
+    metric [Ye 2019; Sczyrba 2017; Meyer 2022]. In the analyses reviewed for this guide (local experience), the first
+    principal coordinate of the profiles separated protein from nucleotide profilers.
+  * *Trade-off:* compute and memory for several databases (§14).
+* `MPROF-PROF-002` **Run the profilers with nf-core/taxprofiler at a pinned release** (`CODE-PIPE-001` to
+  `CODE-PIPE-004`). A tool the release does not support (sylph and Centrifuger in 2.0.1) is added as a recorded
+  deviation or left out.
+* `MPROF-PROF-003` **Choose one parameter tier per study, before the outcome is seen; MUST NOT run defaults without
+  justification.** Balanced is the default; strict for low-input biofluid and EV libraries and for claims of type
+  (c); lenient only for screening, together with the contaminant layer (§10). The agent asks the user which tier.
+  * *Why:* default parameters and databases perform poorly in benchmarks [Wright 2023]; with defaults, Kraken2 was
+    sensitive but prone to false positives [Bradford 2024].
+* `MPROF-PROF-004` **Calibrate the tier on the in silico controls** (`MPROF-CTRL-003`, `MPROF-CTRL-004`): report
+  precision and recall per profiler and tier, at genus and species level.
+  * *Why:* the ranges below are starting points from one workflow and the benchmark literature, not optima for a new
+    protocol or read length. In metagenomes, a moderate Kraken2 confidence (0.2 or 0.4) with a comprehensive
+    database improved accuracy [Liu 2024]; host leftovers have a much lower prior of being microbial, which moves the
+    optimum upward.
+* `MPROF-PROF-005` **Report at genus level by default; species only with species-level evidence** (unique k-mers,
+  coverage; §11).
+  * *Why:* species assignment degrades as databases grow [Nasko 2018]; the workflow this guide builds on reports
+    genera [Ascensión 2025].
+* `MPROF-PROF-006` **KrakenUniq: filter on unique k-mers per taxon.** `--hll-precision` sets the precision of the
+  cardinality estimate and does not filter anything [Breitwieser 2018].
+  * Recipe: `recipes/microbial/krakenuniq.py` (`read_report`, `kmer_filter` with the thresholds of the tiers below;
+    lenient uses 500).
+* `MPROF-PROF-007` Marker-gene profilers (MetaPhlAn [Blanco-Míguez 2023]) MAY be added as a further strategy. An
+  RNA-seq benchmark recommended Kraken2 complemented with MetaPhlAn [Jurado-Rueda 2023].
+  * *Trade-off:* markers are protein-coding genes, so in RNA data their counts reflect expression, and rRNA reads,
+    often the majority, are not used. Report MetaPhlAn as its own strategy in the vote (§9).
+
+Parameter tiers for 100 to 150 bp reads. Strict and lenient start from a reprocessing that adjusted modes 2 and 6 of
+the published workflow [Ascensión 2025]; balanced lies between them. Each study narrows them on its controls
+(`MPROF-PROF-004`).
+
+| Profiler (parameters) | Strict | Balanced (default) | Lenient | Notes |
+|---|---|---|---|---|
+| Kraken2 `--confidence` | 0.85 to 0.95 | 0.5 to 0.7 | 0.2 to 0.4 | Default 0 is not acceptable here |
+| Bracken `-r`, `-t` | `-r` read length; `-t` 25 to 50 | `-t` 10 | `-t` 5 | One build per read length (`MPROF-DB-005`) |
+| KrakenUniq unique k-mers per taxon (post-hoc filter) | ≥ 2000 | ≥ 1000 | ≥ 200 to 500 | `--hll-precision 16` in every tier; not a filter |
+| Centrifuge `--min-hitlen` | 41 to 50 | 31 to 40 | 22 to 30 | Default 22; scale down for short reads |
+| ganon `--rel-cutoff` / `--rel-filter` | 0.9 / 0.35 | 0.8 / 0.25 | 0.7 / 0.15 | Check the defaults of the pinned version |
+| Kaiju greedy `-E` / `-m` / `-e` | 0.001 / 35 / 3 | 0.01 / 30 to 32 / 3 | 0.05 / 27 / 4 | `-m` in amino acids |
+| KMCP search `--min-query-cov` / `--min-query-len`; profile `-m` / `--max-fpr` | 0.70 / 39; 5 / 0.001 | 0.60 / 33; 4 / 0.01 | 0.50 / 27; 3 / 0.05 | Profile mode 5 is the strictest |
+| DIAMOND blastx `--evalue` / `--id` / `--query-cover` | 0.001 / 80 / 80 | 0.01 / 70 / 65 | 0.05 / 60 / 50 | First mate only in taxprofiler 2.0.1 |
+
+Corrections to Table S4 of [Ascensión 2025], which disagrees with the scripts that produced the results (the scripts
+of the repository `NanoNeuro/EV_taxprofiling` are authoritative): (i) Kaiju `-m` / `-e`: the table gives 39/2 (mode
+2) and 23/4 (mode 6); the scripts run 35/3 and 27/4. (ii) KMCP profile mode: the table gives mode 0 for the strict
+mode 2, which inverts strictness; the scripts run 5. (iii) KrakenUniq `--hll-precision` is listed as if it filtered;
+the filter is the unique k-mer threshold.
+
+## 7. Standardization
+
+* `MPROF-STD-001` **Standardize all profiler outputs with taxpasta to one taxonomy** (the dump of `MPROF-DB-001`),
+  keeping taxon identifier, name and rank [Beber 2023].
+* `MPROF-STD-002` **Check how each profiler reports counts** (reads assigned directly to a taxon, or cumulative over its
+  subtree) before summarizing at a rank. In the ALS reprocessing (local experience), ganon tables needed the
+  cumulative column and Centrifuge needed its own report arguments; both are recorded deviations (`CODE-PIPE-004`).
+* `MPROF-STD-003` **Keep three states apart: a count above 0; 0 (the profiler ran and did not report the taxon);
+  missing (the profiler failed or did not run on that sample).** Missing MUST NOT be set to 0 (`STAT-EXPL-002`).
+  * *Why:* merging the two inflates zeros for profilers that failed and hides failures.
+  * Recipe: `recipes/microbial/counts.py` (`three_state_table` from long counts and a table of runs with status
+    `ok`, `failed` or `not_run`).
+* `MPROF-STD-004` **Key every table by taxon identifier**, not by name; names collide across ranks and kingdoms.
+* `MPROF-STD-005` **Remove host taxa (the host's lineage) and unclassified reads from the microbial table before any
+  compositional transformation**; their counts go to the QC table (`MPROF-HOST-004`).
+  * *Why:* the host dominates the composition, so the composition of the rest reflects host removal rather than
+    microbes.
+  * Recipe: `recipes/microbial/counts.py` (`remove_host_and_unclassified`, `per_million_nonhost`).
+
+## 8. Quality control of the profiles
+
+* `MPROF-QC-001` **Report, per profiler, how assigned reads (total, host, non-host) relate to library depth and to the
+  reads left after each host-removal step**; flag profilers whose non-host counts track depth more than the others,
+  and include log non-host depth in the models (`MPROF-STAT-003`).
+  * *Why:* in the analyses reviewed for this guide (local experience), the two protein profilers tracked depth more
+    closely than the nucleotide profilers; a depth-driven profile is a technical signal.
+* `MPROF-QC-002` **Screen technical variables against condition before any comparison**: tabulate condition against
+  extraction date, library batch, sequencing run, center, input amount and RNA quality; test their association with
+  condition and with non-host depth; keep the table in the report.
+  * *Why:* in the analyses reviewed for this guide (local experience), the first sequencing batch differed from the
+    second in extraction year and in the unmapped fraction, some genera were batch-specific, and the batches held the
+    two conditions in different proportions (`STAT-DES-004`).
+* `MPROF-QC-003` **Layer 0, detection limit**: remove the low tail of each profiler's table with a threshold set by an
+  objective criterion, the knee of the rank-ordered abundance curve (abundance in reads per million non-host reads,
+  log scale) found with the Kneedle algorithm [Satopää 2011], computed per profiler on all samples together and
+  without the condition. A fixed floor (e.g. relative abundance 0.001 [Garrido-Sanz 2022]) is the fallback when the
+  curve has no clear knee. Check the threshold on the in silico controls.
+  * *Why:* most false positives sit in the low tail; a knee is a criterion that does not depend on the outcome.
+  * *Trade-off:* rare true taxa are lost; that is the price of specificity in low-biomass data.
+  * Recipe: `recipes/microbial/detection.py` (`knee_threshold`, `apply_detection_limit` with a report of the
+    threshold and its source per profiler).
+
+## 9. Consensus across profilers
+
+* `MPROF-CONS-001` **A detection is a taxon that passes layer 0 (`MPROF-QC-003`) and one strategy from the menu
+  below, chosen before the outcome is seen**, recorded as named parameters (`STAT-IMPL-003`). The agent asks the user
+  which strategy to use. Options in order of recommendation:
+  1. **Strategy-aware vote**: at least one nucleotide and one protein profiler report the taxon (or two of the three
+     strategies). Recommended for any study [McIntyre 2017].
+  2. **Flag score in compositional form** (`MPROF-CONS-005`), when a graded confidence per taxon is wanted.
+  3. **Genome evidence pooled across samples** (`MPROF-CONS-006`), for candidate taxa before claims (b) or (c).
+  4. **The contaminant layer** (§10), applied on top of any of the above.
+  * *Why:* intersecting classifiers removed most false positive species, and a detection limit removed more
+    [Garrido-Sanz 2022].
+  * Recipe: `recipes/microbial/detection.py` (`strategy_vote`; missing when too few strategies ran).
+* `MPROF-CONS-002` **Count agreement by strategy, not by profiler.** A plain vote of k of n profilers MUST NOT be the
+  primary detection rule.
+  * *Why:* two k-mer profilers on one database are not independent evidence; a k-of-n vote counts correlated
+    errors twice. In the analyses reviewed for this guide (local experience), the cut-off of 3 to 6 profilers changed
+    the p-value of the condition term from 0.02 to 0.11.
+* `MPROF-CONS-003` **Any selection of taxa** (calibration references, log-ratio references, filters, features) **uses
+  only information that does not involve the condition**: prevalence and abundance over all samples, the controls, or
+  prior knowledge (`STAT-MT-005`, `STAT-CIRC-001`).
+  * *Why:* in an analysis reviewed for this guide (local experience), reference genera for calibrating profilers
+    were chosen by a test between conditions, so the outcome shaped the normalization.
+* `MPROF-CONS-004` **Sensitivity filters are the user's choice and are all reported.** The agent asks which
+  alternative filters run as sensitivity analyses (another tier, protein profilers only, k of n profilers), names the
+  primary filter before the outcome is seen, and reports every filter run with the primary (`STAT-DES-010`).
+* `MPROF-CONS-005` **A flag score, when used, is computed on scale-invariant quantities**, with thresholds calibrated
+  on the controls. Adaptation of the flags of [Ascensión 2025]:
+  1. Agreement by strategy: +2 flags if one strategy detects the taxon, 0 if two or three do.
+  2. Dispersion: +1 flag if the standard deviation of the taxon's centred log-ratio (CLR) value across profilers,
+     within the sample, exceeds a threshold. CLR differences are log-ratios, independent of library size and of a
+     profiler's overall assignment rate [Gloor 2017†].
+  3. Depth: replaced by layer 0, in reads per million non-host reads.
+  4. Keep taxa with 0 or 1 flags, as in the original.
+  * *Why:* the original flags use raw counts (coefficient of variation above 1, minimum below 100 reads, mean below
+    250 reads), which depend on depth and on each profiler's scale, so the same taxon gets different flags in deep and
+    shallow libraries.
+  * Recipe: `recipes/microbial/detection.py` (`flag_scores`; the default thresholds are placeholders to calibrate).
+* `MPROF-CONS-006` **Genome evidence for candidate taxa is gathered by pooling reads across samples** (or per group)
+  when per-sample depth is too low: re-align the reads assigned to the taxon to its genomes and to the host, and test
+  breadth and evenness of coverage. Assembly of pooled non-host reads MAY be added.
+  * *Why:* per-sample genome evidence is rarely feasible at host-leftover depth. Assembly-based classification of
+    host-dominated RNA-seq was accurate but needed depth, and a hybrid with assembly-free methods performed best
+    [Colajanni 2026].
+
+## 10. Contaminants
+
+* `MPROF-CONT-001` **Base contaminant screen (MUST when batch or center information exists)**: flag taxa whose
+  prevalence or abundance tracks technical batches (extraction, library, sequencing run, center) rather than donor or
+  condition.
+  * *Why:* it needs no blanks; contaminants depend on kits and reagents rather than on donors [Salter 2014], and
+    can be found from their recurrence across samples [Liu 2022b].
+  * *Deviate when:* batch and condition are confounded; the screen then cannot separate them, and the study reports
+    the comparison as confounded (`STAT-BATCH-004`).
+  * Recipe: `recipes/microbial/contaminants.py` (`batch_screen`: chi-square of presence against batch with
+    Benjamini-Hochberg, Cramér's V against batch and condition, and the batch-condition association).
+* `MPROF-CONT-002` **With blanks, add a control-based method**: decontam's prevalence mode (taxa more prevalent in
+  blanks than in samples) and frequency mode (taxa whose frequency falls as input rises) [Davis 2018], or source
+  modelling with SCRuB [Austin 2023], read subtraction with microDecon [McKnight 2019], or control-aware comparison
+  with Recentrifuge [Martí 2019].
+* `MPROF-CONT-003` **For decontam's frequency mode in RNA-seq, use the input RNA amount** (or non-host reads per
+  million as a proxy), recorded before profiling.
+  * *Why:* contaminants appear at higher frequencies in low-concentration samples [Davis 2018]; input amount is
+    usually in the library metadata.
+* `MPROF-CONT-004` **Annotate every reported genus against published contaminant lists**: reagent and laboratory
+  contaminants [Salter 2014; Weiss 2014], water-system contaminants such as *Bradyrhizobium* [Laurence 2014], and
+  skin flora such as *Cutibacterium acnes* [Mollerup 2016]. A genus on such a list needs the evidence of §11 before
+  it is reported in a claim of type (b) or (c).
+  * Recipe: `recipes/microbial/contaminants.py` (`annotate_genera` with the shipped list of the genera of Table 1 of
+    [Salter 2014] and *Cutibacterium*; a project MAY extend it with the genera of its blanks).
+* `MPROF-CONT-005` Prevalence and abundance filters reduce technical noise and complement contaminant removal; they
+  do not replace it [Cao 2021].
+
+## 11. Validation of candidate taxa
+
+* `MPROF-VAL-001` **Before a taxon is reported in a claim of type (b) or (c), confirm it at read level**: re-align its
+  reads to its reference genomes and to the host; check breadth and evenness of coverage; check that reads do not pile
+  up on regions shared with the host, with vectors or with other taxa (pooled across samples, `MPROF-CONS-006`).
+  * *Why:* additional steps that confirm the taxonomic origin of reads removed false positive calls of Kraken2 while
+    keeping sensitivity [Bradford 2024]; unique k-mer counts separate true from spurious assignments [Breitwieser 2018].
+* `MPROF-VAL-002` **Check the transcript classes of the taxon's reads** (rRNA, mRNA) against the protocol (§2).
+* `MPROF-VAL-003` **Report the number of donors carrying the taxon and its reads per donor**; a result driven by a few
+  donors is labelled as such.
+  * *Why:* in blood, detected microbes were sporadic and rarely shared between individuals [Tan 2023].
+
+## 12. Statistics
+
+* `MPROF-STAT-001` **The unit is the donor.** Several tissues or libraries per donor are handled by a random effect or
+  by aggregation (`STAT-DES-002`, `STAT-HIER-001`, `STAT-HIER-002`).
+* `MPROF-STAT-002` **Fix in the analysis plan, before profiles are compared between conditions**: tier, consensus
+  strategy, filters, exclusions, primary differential abundance (DA) method, covariates and primary contrast
+  (`STAT-DES-009`, `STAT-DES-010`).
+* `MPROF-STAT-003` **Every model of condition includes the technical variables that differ between batches**
+  (extraction, library, sequencing run, center, protocol), plus sex, age, RNA quality, postmortem interval where
+  relevant, and log non-host depth; or it stratifies by them (`STAT-BATCH-001`, `BULK-HF-001`). This applies to
+  PERMANOVA terms, DA formulas, and machine-learning folds.
+  * *Why:* see `MPROF-QC-002`.
+* `MPROF-STAT-004` **Zeros are observations.** Tests of abundance include zero observations after a stated zero
+  replacement (pseudocount or multiplicative replacement), with a sensitivity analysis over the replacement
+  [Gardner-Lubbe 2021]; or presence and abundance are modelled separately (two-part or hurdle model). Dropping zeros
+  MUST NOT be done. Log-ratios between taxa, not single-taxon abundances, are what composition data identify
+  [Morton 2019].
+  * *Why:* dropping zeros conditions the test on detection; in an analysis reviewed for this guide (local experience),
+    t-tests with missing values omitted compared only the samples where the taxon was found.
+* `MPROF-STAT-005` **One DA method is primary and named in the plan**: ANCOM-BC2 with a random effect for the donor
+  where needed and its pseudocount sensitivity analysis [Lin 2023], or a linear mixed model on log-ratios such as
+  LinDA [Zhou 2022b]. Other methods (ALDEx2 [Fernandes 2014], MaAsLin2 [Mallick 2021], ANCOM-BC [Lin 2020]) are
+  robustness checks; the report gives, per taxon, which methods agree in sign and significance. A t-test on log counts
+  is not a DA method.
+  * *Why:* DA methods identify different numbers and sets of taxa on the same data, ALDEx2 and ANCOM-II were the most
+    consistent, and a consensus across methods is recommended [Nearing 2022]. Simulations and data shuffling found an
+    excess of false discoveries for many popular methods [Hawinkel 2017], and no method was best on every dataset
+    [Calgaro 2020].
+* `MPROF-STAT-006` **Count-based methods receive integer counts as produced by one profiler**, or reads of a consensus
+  defined on reads. Values calibrated or averaged across profilers MUST NOT be rounded into counts.
+  * *Why:* count models assume the sampling distribution of reads; a rounded average does not have it, and
+    normalization choices change results [Weiss 2017].
+* `MPROF-STAT-007` **Several profilers in one analysis: one model per profiler combined by a consistency rule fixed
+  in advance** (same sign and adjusted significance in k of n), **or one model with profiler as a fixed effect and
+  donor as a random effect.** Stacking profiler tables as independent samples MUST NOT be done (`STAT-HIER-001`).
+  * *Why:* each donor appears once per profiler; treating the copies as samples multiplies the apparent sample size.
+* `MPROF-STAT-008` **Sparse taxa (prevalence below a threshold fixed in the plan): test presence and absence** with a
+  logistic model and the covariates of `MPROF-STAT-003`, rather than abundance.
+  * *Why:* when most samples have zero reads, abundance models rest on the few samples where the taxon was found, and
+    sporadic presence is what blood data show [Tan 2023].
+* `MPROF-STAT-009` **Beta diversity: Aitchison distance (Euclidean distance of CLR values) [Gloor 2017†], PERMANOVA
+  with the covariates of `MPROF-STAT-003` [Anderson 2001], and a test of homogeneity of dispersions [Anderson 2005].**
+  A significant dispersion difference is reported, because PERMANOVA cannot separate a shift in location from a
+  difference in spread.
+* `MPROF-STAT-010` **Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and meta-analysis, not for
+  testing** (`STAT-BATCH-002`) [Ling 2022; Ma 2022; Wang 2019b].
+* `MPROF-STAT-011` **Classifiers are evaluated with nested cross-validation**: early stopping, hyperparameters and
+  decision thresholds tuned in inner folds; every data-dependent step (filters, consensus, calibration, zero
+  replacement, feature selection) refit inside each outer training fold; folds grouped by donor and stratified or
+  held out by batch; the area under the ROC curve compared with a label-permutation null (`STAT-CIRC-002`,
+  `STAT-CIRC-003`).
+  * *Why:* in an analysis reviewed for this guide (local experience), early stopping used the validation fold and
+    upstream filters used all samples, which inflates performance. Choose models that match the study's goal and
+    report a rigorous pipeline [Topçuoğlu 2020; Pasolli 2016]; in the cancer-microbiome case, a normalization step
+    produced classifiable signal that was not microbial [Gihawi 2023].
+* `MPROF-STAT-012` **Sample exclusions are rules of the analysis plan, applied by code that writes the reason per
+  sample.** An exclusion added after results are seen is a departure (`STAT-DES-011`); the primary analysis is
+  reported with and without it (`STAT-EXPL-004`, `ID-RES-001`).
+* `MPROF-STAT-013` **Prediction of condition from profiles is a sensitivity or exploratory analysis**, unless an
+  externally validated classifier is the aim of the study.
+  * *Why:* with the low and contaminant-prone signal of host leftovers, classifier performance is easily inflated and
+    hard to interpret.
+
+## 13. What to report
+
+* `MPROF-REP-001` **Methods**: protocol per library; controls and their results; host-removal steps with read counts
+  (`MPROF-HOST-004`); database manifest (`MPROF-DB-006`); profilers, versions and tier; consensus strategy and
+  contaminant rules with their parameters; validation of candidate taxa; statistical models with formulas and family
+  size (`STAT-REP-003`, `STAT-REP-004`); every sensitivity filter run. Reporting checklists for low-biomass and
+  metagenomic studies cover the same points [Fierer 2025; Bharucha 2020].
+* `MPROF-REP-002` **Data**: raw profiler outputs, taxpasta tables, the three-state table (`MPROF-STD-003`), the QC
+  table and the control results as supplementary data.
+* `MPROF-REP-003` **Results**: per taxon, the strategies that detect it, its contaminant annotation (`MPROF-CONT-004`),
+  donors carrying it (`MPROF-VAL-003`), the effect with its uncertainty (`STAT-EFF-001`) and the agreement across DA
+  methods (`MPROF-STAT-005`).
+* `MPROF-REP-004` **Log-ratio values (CLR, ALR) are plotted as they are**, on a diverging scale centred at 0; they
+  MUST NOT be log-transformed again.
+  * *Why:* the log of a log-ratio is undefined for negative values; in an analysis reviewed for this guide (local
+    experience), heatmaps of the logarithm of CLR values turned every negative value into a missing value.
+* `MPROF-REP-005` **Output file names are built by one function from the parameters that define the result** (tier,
+  filter, profiler set, method, transformation); a run that would write a file that already exists stops
+  (`CODE-PROV-005`).
+  * *Why:* in an analysis reviewed for this guide (local experience), one result was written under the name of
+    another and then overwritten.
+
+## 14. Compute
+
+* `MPROF-HPC-001` **Database builds and profiling run as scheduler jobs, including the Nextflow controller**
+  (`HPC-AGENT-001`, `HPC-WF-001`).
+  * *Why:* in the ALS reprocessing (local experience), a controller on a login node ran out of memory while
+    collecting 32,833 genomes for a database build and was killed by the site.
+* `MPROF-HPC-002` **Profile in batches with stage markers**, sized to scratch space; stage the databases once per node
+  where possible (`HPC-BATCH-001`, `HPC-BATCH-003`).
+* `MPROF-HPC-003` **Run a pilot on a few libraries before the cohort run** and record time and peak memory per profiler
+  and library; protein databases built from RefSeq for the ALS reprocessing took 32 GB (DIAMOND) and 36 GB (Kaiju) of
+  disk (local experience).
+
+## 15. Worked example
+
+The ALS reprocessing of 2,394 postmortem CNS bulk RNA-seq libraries (project `ALS_NYGC_bulk_RNAseq`, local experience)
+applies this guide:
+
+* Host removal: nf-core/rnaseq with STAR; unaligned reads profiled with the host genome inside every database.
+* Databases: one frozen, dereplicated RefSeq set built with nf-core/createtaxdb 3.1.0 for Kraken2 and Bracken (100 and
+  125 bp), KrakenUniq, Centrifuge, ganon, KMCP, Kaiju and DIAMOND; protein accessions collapsed to their LCA.
+* Profiling: nf-core/taxprofiler 2.0.1 with strict and lenient parameter sheets (table of §6); taxpasta species and
+  genus tables; KrakenUniq filtered on unique k-mers.
+* Recorded deviations (`CODE-PIPE-004`): Centrifuge report arguments; ganon cumulative counts for taxpasta; LCA
+  collapse of the protein-to-taxon map.
+* Compute: controllers as Slurm jobs on a group node; a protein-profiler pilot on six libraries before the cohort.
+
+## 16. Implementation
+
+| Task | Tool or recipe |
+|---|---|
+| Database builds | nf-core/createtaxdb (pinned release) |
+| Profiling | nf-core/taxprofiler (pinned release) |
+| Standardized tables | taxpasta |
+| LCA collapse of a protein accession map | `recipes/microbial/taxonomy.py` |
+| KrakenUniq unique k-mer filter | `recipes/microbial/krakenuniq.py` |
+| Three-state count table, host removal, reads per million non-host | `recipes/microbial/counts.py` |
+| Host-removal QC table and invariants | `recipes/microbial/qc.py` |
+| Knee-based detection limit, strategy-aware vote, compositional flag score | `recipes/microbial/detection.py` |
+| Contaminant annotation, batch-structured screen | `recipes/microbial/contaminants.py` |
+| Contaminant removal with blanks | decontam, SCRuB, microDecon (external) |
+| Differential abundance | ANCOM-BC2, LinDA, ALDEx2, MaAsLin2 (external, R) |
+
+Tests on synthetic data check the contract of each recipe (`recipes/README.md`), not the performance of the method on
+real data; the thresholds of a study are calibrated on its in silico controls (`MPROF-PROF-004`).

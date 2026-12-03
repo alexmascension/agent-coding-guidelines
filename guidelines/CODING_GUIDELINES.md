@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.4.0 (2026-11-20)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.5.0 (2026-12-02)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. MUST rules are hard constraints, reserved for conditions of validity that can be checked. SHOULD rules
@@ -42,7 +42,7 @@
   * PATCH: wording or clarifications that do not change what a rule requires.
 * `CODE-USE-008` **Rule identifiers.** Every rule (top-level list item of a section with rules) carries a stable
   identifier `PREFIX-TOPIC-NNN` written as inline code after its list marker, e.g. `SC-QC-004`: the prefix names
-  the guide (`CODE`, `STAT`, `BULK`, `SC`, `SP`, `META`, `SEX`, `ID`, `DECON`, `HPC`, `AGT`, `MS`), the topic names the section where the
+  the guide (`CODE`, `STAT`, `BULK`, `SC`, `SP`, `META`, `SEX`, `ID`, `DECON`, `HPC`, `AGT`, `MS`, `MPROF`), the topic names the section where the
   rule was created, and the number is sequential within the topic.
   * Identifiers are never renumbered or reused. A rule moved to another section keeps its identifier; a removed
     rule's identifier is marked `retired` in `RULE_IDS.tsv`; a new rule takes the next free number of its topic
@@ -1031,6 +1031,8 @@ Available in the same repository; copy the ones relevant to the project:
 * `DECONVOLUTION_GUIDELINES.md` — cell-type composition of bulk samples.
 * `HPC_GUIDELINES.md` — shared clusters with a batch scheduler: storage roles, data flow, containers, jobs; site
   facts in `hpc_sites/`.
+* `MICROBIAL_PROFILING_GUIDELINES.md` — taxonomic profiling of the non-host reads left over from host RNA-seq
+  (not for metagenomics, amplicons or clinical diagnostics).
 * `STATISTICS_REFERENCES.md`, `OMICS_REFERENCES.md` — references cited by the guidelines above (`references/` upstream,
   `guidelines/references/` in a project).
 

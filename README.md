@@ -25,10 +25,11 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `guidelines/SAMPLE_IDENTITY_GUIDELINES.md` | Duplicates, swaps, mixtures, genotype fingerprints | stable |
 | `guidelines/DECONVOLUTION_GUIDELINES.md` | Cell-type composition of bulk samples | stable |
 | `guidelines/HPC_GUIDELINES.md` | Shared clusters with Slurm: storage roles, staging and promotion, containers, jobs, agents on clusters | new |
+| `guidelines/MICROBIAL_PROFILING_GUIDELINES.md` | Taxonomic profiling of the non-host reads left over from host RNA-seq: protocols, controls, host removal, databases, profilers and parameter tiers, consensus, contaminants, statistics | new |
 | `guidelines/hpc_sites/` | Site profiles (facts of one cluster, dated): `DIPC_HYPERION.md` | — |
 | `guidelines/FIGURE_GUIDELINES.md` | Figures | planned |
 | `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`: references with keys used in the guides | — |
-| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.8.0 |
+| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.10.0 |
 | `templates/CODE_MAP.template.md` | Adaptable human reading guide: dependencies, walkthrough and common edits | new |
 | `references/MAINTAINABILITY_REFERENCES.md` | Sources and adaptation notes for readable Python and notebooks | new |
 | `CHANGELOG.md` | Changes per guide (semantic versioning per file) | — |
@@ -36,7 +37,8 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `RULE_IDS.tsv` | Registry of rule identifiers (active and retired) | — |
 | `references/SOURCE_REPOS.toml` | Upstream repositories the guides adapt: commit last reviewed, files followed and where each was adapted (maintenance only; not copied into projects) | — |
 
-Scope: human and mouse; bulk RNA-seq, sc/snRNA-seq, spatial transcriptomics. Python first (scverse); R through
+Scope: human and mouse; bulk RNA-seq, sc/snRNA-seq, spatial transcriptomics; microbial reads left over from host
+RNA-seq (not metagenomics). Python first (scverse); R through
 scripts with a file interface when no validated Python implementation exists. Not covered: CITE-seq, multiome,
 TCR/BCR.
 

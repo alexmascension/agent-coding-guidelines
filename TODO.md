@@ -26,6 +26,10 @@ would go; remove an item in the change that completes it.
   documentation, local experience) and state the scope of comparative claims (datasets, criterion); trace each
   MUST/MUST NOT, threshold and superlative to the passage or figure of its source (audit §1.15).
 - `OMICS_REFERENCES.md` [Hennig 2007]: the note is empty; no abstract was accessible (CrossRef, Europe PMC).
+- `MICROBIAL_PROFILING_GUIDELINES.md`: long reads, non-host reads of host DNA sequencing, and virus discovery
+  (assembly of unmapped reads) are out of scope in 1.0.0. Recipes not yet written: read-level validation of candidate
+  taxa pooled across samples (`MPROF-CONS-006`, `MPROF-VAL-001`) and the in silico controls (`MPROF-CTRL-003`,
+  `MPROF-CTRL-004`), which wrap external simulators.
 
 ## Tooling
 

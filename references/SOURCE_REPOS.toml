@@ -468,3 +468,26 @@ into = "planning repository, inactive since 2020; benchmark fairness criteria"
 glob = "*"
 status = "not-integrated"
 into = "empty package skeleton"
+
+[[repo]]
+name = "EV_taxprofiling"
+url = "https://github.com/NanoNeuro/EV_taxprofiling"
+branch = "main"
+licence = "GPL-3.0 (parameters and procedure only, no code or text adapted)"
+reviewed_commit = "bfd4d3ac008481722a25caa3ae960fdb38010d5f"
+reviewed_on = "2026-12-02"
+
+[[repo.path]]
+glob = "src/version_2/install/run_profilers/*"
+status = "integrated"
+into = "MICROBIAL_PROFILING_GUIDELINES §6 (parameter tiers; corrections to Table S4 of [Ascension 2025])"
+
+[[repo.path]]
+glob = "src/version_2/*"
+status = "watch"
+into = "MICROBIAL_PROFILING_GUIDELINES §4, §9 (host removal, flag score)"
+
+[[repo.path]]
+glob = "*"
+status = "not-integrated"
+into = "installation and environment files"
