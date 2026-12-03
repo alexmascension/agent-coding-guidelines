@@ -35,9 +35,9 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 Motivation (`AGT-INSTR-008`): the `AGENTS.md` template of `CODING_GUIDELINES.md` §2 has an agent read the coding and
 agentic guides whole before any work, plus whole domain guides: about 50,000 to 72,000 tokens for a single-cell,
-bulk or manuscript task (characters / 4), of which 28% is *Why*, *Trade-off* and notes. Context files that add
-unnecessary requirements lowered task success in Gloaguen et al. (ICLR 2026, arXiv:2602.11988); adherence falls and
-favours earlier instructions as their number grows (IFScale, arXiv:2507.11538); one level of routing by when-to-use
+bulk or manuscript task (characters / 4), of which 28% is *Why*, *Trade-off* and notes. Repository context files did
+not generally improve task success and raised inference cost by over 20% (Gloaguen et al., arXiv:2602.11988 v3);
+adherence falls and favours earlier instructions as their number grows (IFScale, arXiv:2507.11538); one level of routing by when-to-use
 descriptions is enough, and a second does not help (arXiv:2607.17598). The registry summary, a cut at 80
 characters, said what a rule says rather than when it applies (`AGT-INSTR-005`). Measured on this version: the
 *Read when* lines of the 17 sections cost about 700 tokens, the headlines of the 105 rules about 1,900, and the
