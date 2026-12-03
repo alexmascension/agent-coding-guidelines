@@ -30,10 +30,10 @@ would go; remove an item in the change that completes it.
   (assembly of unmapped reads) are out of scope in 1.0.0. Recipes not yet written: read-level validation of candidate
   taxa pooled across samples (`MPROF-CONS-006`, `MPROF-VAL-001`) and the in silico controls (`MPROF-CTRL-003`,
   `MPROF-CTRL-004`), which wrap external simulators.
-- Routing format (pilot in `SCRNASEQ_GUIDELINES.md` 5.6.0): migrate the other guides, each added to `ROUTED` in
-  `tools/check_guides.py` when it passes. Rules without a bold headline at 2026-12-03: CODING 142, META_ANALYSIS 30,
-  SPATIAL 30, STATISTICS 24, RNASEQ_BULK 16, DECONVOLUTION 13, HPC 12, SEX_INFERENCE 12, SAMPLE_IDENTITY 9, AGENTIC 6,
-  MANUSCRIPT 4, MICROBIAL_PROFILING 3; 170 sections without a *Read when* line.
+- Routing format (pilot in `SCRNASEQ_GUIDELINES.md` 5.6.0): migrate the remaining guides, each added to `ROUTED` in
+  `tools/check_guides.py` when it passes. Rules without a bold headline at 2026-12-03: DECONVOLUTION 13, HPC 12,
+  MANUSCRIPT 4, META_ANALYSIS 30, MICROBIAL_PROFILING 3, RNASEQ_BULK 16, SAMPLE_IDENTITY 9, SEX_INFERENCE 12, SPATIAL
+  30, STATISTICS 24; 125 sections without a *Read when* line.
 - Routing format, then: write it as a rule in `CODING_GUIDELINES.md` §0 (extend `CODE-USE-008`, or a new rule) and
   change the `AGENTS.md` template of §2 from reading whole guides to reading the generated core and the sections the
   router selects, with stage checklists and a fresh-context review as backstops (`AGENTIC_GUIDELINES.md` §15).

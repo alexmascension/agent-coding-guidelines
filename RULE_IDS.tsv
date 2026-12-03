@@ -73,12 +73,12 @@ AGT-PRIV-003	active	AGENTIC_GUIDELINES.md	MUST NOT send a manuscript, grant appl
 AGT-PRIV-004	active	AGENTIC_GUIDELINES.md	SHOULD NOT send the full text of a subscription paper to an AI service.
 AGT-PROP-001	active	AGENTIC_GUIDELINES.md	Scale the rigour of this guide to the cost of being wrong.
 AGT-PROP-002	active	AGENTIC_GUIDELINES.md	Within a task, spend the effort where the risk is
-AGT-REP-001	active	AGENTIC_GUIDELINES.md	The handoff files in use (§11, sessions and handoffs) and the workstream that ow
-AGT-REP-002	active	AGENTIC_GUIDELINES.md	Standing authorisations for batches (§8, unattended and batch work), with their 
-AGT-REP-003	active	AGENTIC_GUIDELINES.md	Material the agent must not read and why (§10, confidential and licensed materia
-AGT-REP-004	active	AGENTIC_GUIDELINES.md	The models or model tiers used for delegation, if the project fixes them (§9, de
-AGT-REP-005	active	AGENTIC_GUIDELINES.md	Where design documents (§13), plans (§14) and the ledgers of batches (§8) are ke
-AGT-REP-006	active	AGENTIC_GUIDELINES.md	The logbook outside the project, if one is kept (§11, AGT-SESS-007): its locatio
+AGT-REP-001	active	AGENTIC_GUIDELINES.md	Handoff files:
+AGT-REP-002	active	AGENTIC_GUIDELINES.md	Batch authorisations:
+AGT-REP-003	active	AGENTIC_GUIDELINES.md	Excluded material:
+AGT-REP-004	active	AGENTIC_GUIDELINES.md	Delegation models:
+AGT-REP-005	active	AGENTIC_GUIDELINES.md	Locations of designs, plans and ledgers:
+AGT-REP-006	active	AGENTIC_GUIDELINES.md	Logbook:
 AGT-REV-001	active	AGENTIC_GUIDELINES.md	Review delegated work, and any result before it is integrated, with a fresh-context reviewer.
 AGT-REV-002	active	AGENTIC_GUIDELINES.md	A review states its findings so they can be acted on.
 AGT-REV-003	active	AGENTIC_GUIDELINES.md	MUST NOT pre-judge findings in a reviewer's brief.
@@ -164,37 +164,37 @@ BULK-SPEC-002	active	RNASEQ_BULK_GUIDELINES.md	Cross-species comparisons use one
 BULK-TX-001	active	RNASEQ_BULK_GUIDELINES.md	Distinguish DGE (differential gene expression), DTE (differential transcript exp
 BULK-TX-002	active	RNASEQ_BULK_GUIDELINES.md	DTE and DTU use inferential replicates
 CODE-AGENT-001	active	CODING_GUIDELINES.md	Ask before assuming when a request admits more than one reading that changes the result
-CODE-AGENT-002	active	CODING_GUIDELINES.md	State important assumptions explicitly rather than silently choosing defaults, e
-CODE-AGENT-003	active	CODING_GUIDELINES.md	MUST NOT fabricate results, numbers, citations, accessions or tool outputs. Repo
-CODE-AGENT-004	active	CODING_GUIDELINES.md	MUST NOT delete or overwrite data, results or user files without explicit confir
-CODE-AGENT-005	active	CODING_GUIDELINES.md	Ask before launching jobs that are long-running, expensive, or download large re
-CODE-AGENT-006	active	CODING_GUIDELINES.md	Do not create documents, summaries or example scripts beyond the documentation s
-CODE-AGENT-007	active	CODING_GUIDELINES.md	When presenting edits to an existing file, show only the changed sections unless
-CODE-CHG-001	active	CODING_GUIDELINES.md	Preserve existing behaviour and interfaces unless the requested change requires 
+CODE-AGENT-002	active	CODING_GUIDELINES.md	State important assumptions explicitly rather than silently choosing defaults
+CODE-AGENT-003	active	CODING_GUIDELINES.md	MUST NOT fabricate results, numbers, citations, accessions or tool outputs.
+CODE-AGENT-004	active	CODING_GUIDELINES.md	MUST NOT delete or overwrite data, results or user files without explicit confirmation.
+CODE-AGENT-005	active	CODING_GUIDELINES.md	Ask before launching jobs that are long-running, expensive, or download large resources.
+CODE-AGENT-006	active	CODING_GUIDELINES.md	Do not create documents, summaries or example scripts beyond the documentation set of §2 (documentation set) unless asked.
+CODE-AGENT-007	active	CODING_GUIDELINES.md	When presenting edits to an existing file, show only the changed sections unless the file is short.
+CODE-CHG-001	active	CODING_GUIDELINES.md	Preserve existing behaviour and interfaces unless the requested change requires otherwise.
 CODE-CHG-002	active	CODING_GUIDELINES.md	Make the smallest coherent change that fully solves the requested problem.
-CODE-CHG-003	active	CODING_GUIDELINES.md	MUST NOT refactor or rewrite unrelated code while implementing a feature or bug 
-CODE-CHG-004	active	CODING_GUIDELINES.md	Reuse existing project utilities and conventions instead of creating parallel im
-CODE-CHG-005	active	CODING_GUIDELINES.md	If a broader refactor would materially improve the solution, propose it separate
+CODE-CHG-003	active	CODING_GUIDELINES.md	MUST NOT refactor or rewrite unrelated code while implementing a feature or bug fix.
+CODE-CHG-004	active	CODING_GUIDELINES.md	Reuse existing project utilities and conventions instead of creating parallel implementations.
+CODE-CHG-005	active	CODING_GUIDELINES.md	If a broader refactor would materially improve the solution, propose it separately.
 CODE-CHG-006	active	CODING_GUIDELINES.md	If you notice an unrelated bug, report it; do not fix it in the same change.
-CODE-CONF-001	active	CODING_GUIDELINES.md	The repository MUST be runnable from a fresh clone: all configuration is tracked
-CODE-CONF-002	active	CODING_GUIDELINES.md	Library code MUST NOT contain absolute or machine-specific paths. Paths enter th
-CODE-CONF-003	active	CODING_GUIDELINES.md	In project scripts and applications, resolve the project root by locating pyproj
-CODE-CONF-004	active	CODING_GUIDELINES.md	Inputs that must live outside the repository (large data) are linked into data/ 
-CODE-CONF-005	active	CODING_GUIDELINES.md	Executable scripts put their logic in a main() function guarded by
-CODE-CONF-006	active	CODING_GUIDELINES.md	Command-line drivers use argparse (or typer if already a dependency), provide --
-CODE-CONF-007	active	CODING_GUIDELINES.md	MUST NOT store secrets, tokens or credentials in code, configuration files or no
-CODE-DATA-001	active	CODING_GUIDELINES.md	polars is the default for every table. pandas appears only at boundaries that re
-CODE-DATA-002	active	CODING_GUIDELINES.md	MUST NOT migrate existing code between pandas and polars solely for stylistic re
-CODE-DATA-003	active	CODING_GUIDELINES.md	Schemas are part of the function contract: document required columns and importa
-CODE-DATA-004	active	CODING_GUIDELINES.md	Preserve row order, schemas and dtypes unless the operation explicitly changes t
-CODE-DATA-005	active	CODING_GUIDELINES.md	Joins MUST state their expected cardinality (polars validate="1:1" / "m:1") when
-CODE-DATA-006	active	CODING_GUIDELINES.md	Prefer columnar or vectorized operations for bulk transformations; do not force
+CODE-CONF-001	active	CODING_GUIDELINES.md	The repository MUST be runnable from a fresh clone
+CODE-CONF-002	active	CODING_GUIDELINES.md	Library code MUST NOT contain absolute or machine-specific paths.
+CODE-CONF-003	active	CODING_GUIDELINES.md	In project scripts and applications, resolve the project root by locating pyproject.toml upwards from the calling file
+CODE-CONF-004	active	CODING_GUIDELINES.md	Inputs that must live outside the repository (large data) are linked into data/ and their origin is documented as in §13 (data provenance).
+CODE-CONF-005	active	CODING_GUIDELINES.md	Executable scripts put their logic in a main() function guarded by if __name__ == "__main__":; importing a script MUST NOT run work.
+CODE-CONF-006	active	CODING_GUIDELINES.md	Command-line drivers use argparse (or typer if already a dependency), provide --help, and expose every analysis parameter that a user may need to change.
+CODE-CONF-007	active	CODING_GUIDELINES.md	MUST NOT store secrets, tokens or credentials in code, configuration files or notebooks.
+CODE-DATA-001	active	CODING_GUIDELINES.md	polars is the default for every table.
+CODE-DATA-002	active	CODING_GUIDELINES.md	MUST NOT migrate existing code between pandas and polars solely for stylistic reasons.
+CODE-DATA-003	active	CODING_GUIDELINES.md	Schemas are part of the function contract: document required columns and important dtypes (see §9, documentation), and validate them at public entry points.
+CODE-DATA-004	active	CODING_GUIDELINES.md	Preserve row order, schemas and dtypes unless the operation explicitly changes them.
+CODE-DATA-005	active	CODING_GUIDELINES.md	Joins MUST state their expected cardinality (polars validate="1:1" / "m:1") when a violation would silently duplicate or drop rows
+CODE-DATA-006	active	CODING_GUIDELINES.md	Prefer columnar or vectorized operations for bulk transformations; do not force vectorization when row-oriented logic is clearer or required by an external API.
 CODE-DATA-007	active	CODING_GUIDELINES.md	Aggregates are derived, never accumulated.
 CODE-DATA-008	active	CODING_GUIDELINES.md	Entity keys are stable.
-CODE-DATA-009	active	CODING_GUIDELINES.md	Use Parquet for intermediate and output tables (it preserves dtypes). Use TSV/CS
-CODE-DEP-001	active	CODING_GUIDELINES.md	Prefer the standard library and existing project dependencies when they provide 
-CODE-DEP-002	active	CODING_GUIDELINES.md	Add a dependency when it substantially improves correctness, maintainability, pe
-CODE-DEP-003	active	CODING_GUIDELINES.md	Heavy or optional dependencies go into an extra in pyproject.toml; the core pack
+CODE-DATA-009	active	CODING_GUIDELINES.md	Use Parquet for intermediate and output tables (it preserves dtypes).
+CODE-DEP-001	active	CODING_GUIDELINES.md	Prefer the standard library and existing project dependencies when they provide a clear solution; check the project before adding a library.
+CODE-DEP-002	active	CODING_GUIDELINES.md	Add a dependency when it substantially improves correctness, maintainability, performance or reliability.
+CODE-DEP-003	active	CODING_GUIDELINES.md	Heavy or optional dependencies go into an extra in pyproject.toml; the core package MUST import without them.
 CODE-DEP-004	active	CODING_GUIDELINES.md	Keep dependencies directional and visible.
 CODE-DEPO-001	active	CODING_GUIDELINES.md	Each artefact goes to the archive that is its archive of record.
 CODE-DEPO-002	active	CODING_GUIDELINES.md	MUST NOT deposit a derived file as raw data.
@@ -213,81 +213,81 @@ CODE-DL-007	active	CODING_GUIDELINES.md	Fetch and validate the run table once
 CODE-DL-008	active	CODING_GUIDELINES.md	Test downloads from the machines that will run them.
 CODE-DL-009	active	CODING_GUIDELINES.md	Bound waits inside download jobs and size their time limit from measured throughput.
 CODE-DL-010	active	CODING_GUIDELINES.md	Choose the transfer method per repository in this order
-CODE-DOC-001	active	CODING_GUIDELINES.md	Write repository documentation, notebook prose, code comments, docstrings, log a
-CODE-DOC-002	active	CODING_GUIDELINES.md	Write NumPy-style docstrings for public functions and non-trivial internal funct
-CODE-DOC-003	active	CODING_GUIDELINES.md	For functions that take or return tables, the docstring MUST list the required c
+CODE-DOC-001	active	CODING_GUIDELINES.md	Write repository documentation, notebook prose, code comments, docstrings, log and error messages, and figure/table labels in English, regardless of the conver…
+CODE-DOC-002	active	CODING_GUIDELINES.md	Write NumPy-style docstrings for public functions and non-trivial internal functions
+CODE-DOC-003	active	CODING_GUIDELINES.md	For functions that take or return tables, the docstring MUST list the required columns and their dtypes, and state any ordering or uniqueness assumptions.
 CODE-DOC-004	active	CODING_GUIDELINES.md	Document assumptions, invariants, edge cases and non-obvious behaviour.
-CODE-DOC-005	active	CODING_GUIDELINES.md	Every comment and document MUST be understandable by a reader who knows the proj
-CODE-DOC-006	active	CODING_GUIDELINES.md	Comments explain why, not what. Use them for non-obvious decisions, assumptions,
-CODE-DOC-007	active	CODING_GUIDELINES.md	State the reason, not the history. MUST NOT refer to the conversation, request,
+CODE-DOC-005	active	CODING_GUIDELINES.md	Every comment and document MUST be understandable by a reader who knows the project scope but has no knowledge of how the code was developed.
+CODE-DOC-006	active	CODING_GUIDELINES.md	Comments explain why, not what.
+CODE-DOC-007	active	CODING_GUIDELINES.md	State the reason, not the history.
 CODE-DOC-008	active	CODING_GUIDELINES.md	MUST NOT leave commented-out code; version control keeps old code.
-CODE-DOC-009	active	CODING_GUIDELINES.md	TODO comments use the format # TODO: <issue or link> - <description> and are rep
-CODE-DOC-010	active	CODING_GUIDELINES.md	Documents that define rules (guidelines, PROJECT_CONTEXT.md) give each non-obvio
-CODE-DOC-011	active	CODING_GUIDELINES.md	Keep documentation minimal and current: delete or update documents that no longe
-CODE-DOC-012	active	CODING_GUIDELINES.md	Keep documentation synchronized with the implementation, including README.md and
+CODE-DOC-009	active	CODING_GUIDELINES.md	TODO comments use the format # TODO: <issue or link> - <description> and are reported to the user when created.
+CODE-DOC-010	active	CODING_GUIDELINES.md	Documents that define rules (guidelines, PROJECT_CONTEXT.md) give each non-obvious rule its rationale
+CODE-DOC-011	active	CODING_GUIDELINES.md	Keep documentation minimal and current: delete or update documents that no longer describe the code.
+CODE-DOC-012	active	CODING_GUIDELINES.md	Keep documentation synchronized with the implementation, including README.md and PROJECT_CONTEXT.md when an interface or design decision changes.
 CODE-DOC-013	active	CODING_GUIDELINES.md	One H1 per file; ATX headings (#), each heading unique within the file.
 CODE-DOC-014	active	CODING_GUIDELINES.md	Fenced code blocks always declare their language (python, bash, text).
 CODE-DOC-015	active	CODING_GUIDELINES.md	Inline equations use $...$; display equations use $$...$$ on their own lines.
 CODE-DOC-016	active	CODING_GUIDELINES.md	Cross-references state what they point to.
 CODE-DOC-017	active	CODING_GUIDELINES.md	Introduce non-trivial modules.
-CODE-EXT-001	active	CODING_GUIDELINES.md	Call external tools with subprocess.run([...], check=True) using an argument lis
-CODE-EXT-002	active	CODING_GUIDELINES.md	Check that required executables exist (shutil.which) before starting long work, 
-CODE-EXT-003	active	CODING_GUIDELINES.md	Log the exact command line and the tool version for every external call that pro
+CODE-EXT-001	active	CODING_GUIDELINES.md	Call external tools with subprocess.run([...], check=True) using an argument list. MUST NOT use shell=True with interpolated values.
+CODE-EXT-002	active	CODING_GUIDELINES.md	Check that required executables exist (shutil.which) before starting long work, and fail with a message naming the missing tool.
+CODE-EXT-003	active	CODING_GUIDELINES.md	Log the exact command line and the tool version for every external call that produces a result
 CODE-EXT-004	active	CODING_GUIDELINES.md	Capture stderr and include its tail in the error message when a tool fails.
-CODE-EXT-005	active	CODING_GUIDELINES.md	Parse tool outputs in dedicated parser functions that convert to internal conven
-CODE-IFACE-001	active	CODING_GUIDELINES.md	Treat public APIs, documented output schemas, filenames, column names and serial
-CODE-IFACE-002	active	CODING_GUIDELINES.md	MUST NOT rename, remove or change the semantics of an interface unless the task 
-CODE-IFACE-003	active	CODING_GUIDELINES.md	A change to a rule that defines an output (filter, threshold, classification rul
+CODE-EXT-005	active	CODING_GUIDELINES.md	Parse tool outputs in dedicated parser functions that convert to internal conventions (see §11, coordinate convention) and return typed tables.
+CODE-IFACE-001	active	CODING_GUIDELINES.md	Treat public APIs, documented output schemas, filenames, column names and serialized formats as interfaces.
+CODE-IFACE-002	active	CODING_GUIDELINES.md	MUST NOT rename, remove or change the semantics of an interface unless the task requires it.
+CODE-IFACE-003	active	CODING_GUIDELINES.md	Record when a change to an output-defining rule makes previous outputs stale.
 CODE-IFACE-004	active	CODING_GUIDELINES.md	Code shared across repositories is imported from its home package, never copied.
 CODE-LANG-001	active	CODING_GUIDELINES.md	Python 3.11+ is the default language.
-CODE-LANG-002	active	CODING_GUIDELINES.md	Prefer a maintained Python implementation of an established method over calling 
-CODE-LANG-003	active	CODING_GUIDELINES.md	Use R, bash or other languages only when no adequate Python option exists or whe
-CODE-LANG-004	active	CODING_GUIDELINES.md	Bash is for glue only (calling tools, moving files, little data manipulation):
-CODE-LANG-005	active	CODING_GUIDELINES.md	R code, when needed, follows the tidyverse style guide, is formatted with styler
-CODE-LANG-006	active	CODING_GUIDELINES.md	Default Python stack (a project MAY override it in PROJECT_CONTEXT.md): polars f
-CODE-LANG-007	active	CODING_GUIDELINES.md	Environment: a conda environment plus pip install -e . of the project package. E
-CODE-LANG-008	active	CODING_GUIDELINES.md	Default layout (a project MAY override it):
+CODE-LANG-002	active	CODING_GUIDELINES.md	Prefer a maintained Python implementation of an established method over calling R or another language.
+CODE-LANG-003	active	CODING_GUIDELINES.md	Use R, bash or other languages only when no adequate Python option exists or when the user requests it.
+CODE-LANG-004	active	CODING_GUIDELINES.md	Bash is for glue only (calling tools, moving files, little data manipulation)
+CODE-LANG-005	active	CODING_GUIDELINES.md	R code, when needed, follows the tidyverse style guide, is formatted with styler and linted with lintr.
+CODE-LANG-006	active	CODING_GUIDELINES.md	Use the default Python stack unless the project overrides it.
+CODE-LANG-007	active	CODING_GUIDELINES.md	Environment: a conda environment plus pip install -e . of the project package.
+CODE-LANG-008	active	CODING_GUIDELINES.md	Default layout (a project MAY override it): src/<package>/ library code, src/scripts/ command-line drivers, src/notebooks/ analysis notebooks, tests/, data/ in…
 CODE-LIC-001	active	CODING_GUIDELINES.md	Choose the licence from the most restrictive obligation the project actually carries
 CODE-LIC-002	active	CODING_GUIDELINES.md	Keep an inventory of dependency licences that is generated, not written by hand
 CODE-LIC-003	active	CODING_GUIDELINES.md	Re-examine the licence at defined triggers
 CODE-LIC-004	active	CODING_GUIDELINES.md	Licence code and data separately.
 CODE-LIC-005	active	CODING_GUIDELINES.md	A redistributed third-party artefact keeps its own licence and notice.
-CODE-LOG-001	active	CODING_GUIDELINES.md	Use the logging module, not print(), in library code. tqdm progress bars are acc
-CODE-LOG-002	active	CODING_GUIDELINES.md	Functions MUST NOT write files, mutate globals or access the network unless that
-CODE-LOG-003	active	CODING_GUIDELINES.md	Avoid mutable global state. Module-level constants are encouraged; if mutable mo
-CODE-LOG-004	active	CODING_GUIDELINES.md	Prefer pure functions; isolate I/O and side effects at the edges (scripts, loade
-CODE-NAME-001	active	CODING_GUIDELINES.md	UPPER_SNAKE_CASE for module-level and configuration constants; lowercase_with_un
-CODE-NAME-002	active	CODING_GUIDELINES.md	Prefer descriptive, self-contained names over abbreviations, unless the abbrevia
-CODE-NAME-003	active	CODING_GUIDELINES.md	Loop and comprehension variables stay descriptive when their meaning is not obvi
-CODE-NAME-004	active	CODING_GUIDELINES.md	Short names are allowed only for standard mathematical notation (n, k, p, X), fo
-CODE-NAME-005	active	CODING_GUIDELINES.md	For hierarchical information, order name components from broader to more specifi
+CODE-LOG-001	active	CODING_GUIDELINES.md	Use the logging module, not print(), in library code.
+CODE-LOG-002	active	CODING_GUIDELINES.md	Functions MUST NOT write files, mutate globals or access the network unless that is their stated responsibility.
+CODE-LOG-003	active	CODING_GUIDELINES.md	Avoid mutable global state.
+CODE-LOG-004	active	CODING_GUIDELINES.md	Prefer pure functions; isolate I/O and side effects at the edges (scripts, loaders, writers).
+CODE-NAME-001	active	CODING_GUIDELINES.md	UPPER_SNAKE_CASE for module-level and configuration constants; lowercase_with_underscores for functions, parameters, variables and other non-constant names.
+CODE-NAME-002	active	CODING_GUIDELINES.md	Prefer descriptive, self-contained names over abbreviations, unless the abbreviation is standard in the domain (tpm, fdr, cds).
+CODE-NAME-003	active	CODING_GUIDELINES.md	Loop and comprehension variables stay descriptive when their meaning is not obvious; avoid x, a, tmp.
+CODE-NAME-004	active	CODING_GUIDELINES.md	Use short names only for standard notation, notation from a cited reference, or labels defined in PROJECT_CONTEXT.md.
+CODE-NAME-005	active	CODING_GUIDELINES.md	For hierarchical information, order name components from broader to more specific (gene_copy_count, not count_copy_gene).
 CODE-NAME-006	active	CODING_GUIDELINES.md	Controlled vocabulary has a single source of truth.
-CODE-NB-001	active	CODING_GUIDELINES.md	Notebooks orchestrate and plot. Logic lives in the project package and is import
-CODE-NB-002	active	CODING_GUIDELINES.md	The first code cell resolves the project root (see §14, paths) and enables
-CODE-NB-003	active	CODING_GUIDELINES.md	Figures go to results/figures/<notebook-prefix>_<name>.svg (vector by default) a
-CODE-NB-004	active	CODING_GUIDELINES.md	Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs str
+CODE-NB-001	active	CODING_GUIDELINES.md	Notebooks orchestrate and plot. Logic lives in the project package and is imported.
+CODE-NB-002	active	CODING_GUIDELINES.md	The first code cell resolves the project root (see §14, paths) and enables %load_ext autoreload / %autoreload 2.
+CODE-NB-003	active	CODING_GUIDELINES.md	Figures go to results/figures/<notebook-prefix>_<name>.svg (vector by default) and follow FIGURE_GUIDELINES.md when present.
+CODE-NB-004	active	CODING_GUIDELINES.md	Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.
 CODE-NB-005	active	CODING_GUIDELINES.md	Notebooks are excluded from ruff and exempt from the docstring rules.
 CODE-NB-006	active	CODING_GUIDELINES.md	Write a navigable analysis.
 CODE-NB-007	active	CODING_GUIDELINES.md	Expose what the reader can change.
 CODE-NB-008	active	CODING_GUIDELINES.md	Keep imported logic discoverable.
 CODE-NB-009	active	CODING_GUIDELINES.md	Verify execution separately from presentation.
-CODE-NUM-001	active	CODING_GUIDELINES.md	Make units, coordinate systems, normalization conventions and statistical assump
-CODE-NUM-002	active	CODING_GUIDELINES.md	Avoid exact floating-point equality unless mathematically guaranteed; use tolera
-CODE-NUM-003	active	CODING_GUIDELINES.md	Handle NaN, null, infinity and empty inputs deliberately. In polars, null and Na
-CODE-NUM-004	active	CODING_GUIDELINES.md	Check for None with is None / is not None, never by truthiness: 0, 0.0 and empty
+CODE-NUM-001	active	CODING_GUIDELINES.md	Make units, coordinate systems, normalization conventions and statistical assumptions explicit when they are not obvious.
+CODE-NUM-002	active	CODING_GUIDELINES.md	Avoid exact floating-point equality unless mathematically guaranteed; use tolerances.
+CODE-NUM-003	active	CODING_GUIDELINES.md	Handle NaN, null, infinity and empty inputs deliberately.
+CODE-NUM-004	active	CODING_GUIDELINES.md	Check for None with is None / is not None, never by truthiness
 CODE-NUM-005	active	CODING_GUIDELINES.md	MUST NOT silently change numerical precision or relevant dtypes.
-CODE-NUM-006	active	CODING_GUIDELINES.md	Prefer established numerical, statistical and domain implementations over custom
+CODE-NUM-006	active	CODING_GUIDELINES.md	Prefer established numerical, statistical and domain implementations over custom ones.
 CODE-NUM-007	active	CODING_GUIDELINES.md	One internal coordinate convention.
-CODE-NUM-008	active	CODING_GUIDELINES.md	Genome build and annotation release are part of every coordinate-bearing table a
+CODE-NUM-008	active	CODING_GUIDELINES.md	Genome build and annotation release are part of every coordinate-bearing table and are checked when tables are combined.
 CODE-NUM-009	active	CODING_GUIDELINES.md	Every reported number states its universe
 CODE-NUM-010	active	CODING_GUIDELINES.md	Classifications carry their rule.
-CODE-NUM-011	active	CODING_GUIDELINES.md	Thresholds and analysis parameters are named constants in one configuration modu
-CODE-NUM-012	active	CODING_GUIDELINES.md	Statistical practice (test choice, multiple testing, effect sizes, reporting) fo
+CODE-NUM-011	active	CODING_GUIDELINES.md	Thresholds and analysis parameters are named constants in one configuration module, each with a short comment giving its rationale or source.
+CODE-NUM-012	active	CODING_GUIDELINES.md	Statistical practice (test choice, multiple testing, effect sizes, reporting) follows STATISTICS_GUIDELINES.md when present.
 CODE-NUM-013	active	CODING_GUIDELINES.md	Round only when presenting.
-CODE-PERF-001	active	CODING_GUIDELINES.md	Prioritize correctness and readability; optimize when there is a meaningful expe
+CODE-PERF-001	active	CODING_GUIDELINES.md	Prioritize correctness and readability; optimize when there is a meaningful expected or measured benefit.
 CODE-PERF-002	active	CODING_GUIDELINES.md	Avoid repeated expensive conversions, allocations, I/O and computations.
-CODE-PERF-003	active	CODING_GUIDELINES.md	Keep optimized code understandable and document non-obvious performance decision
-CODE-PERF-004	active	CODING_GUIDELINES.md	Parallelize only independent, expensive workloads where the benefit justifies th
+CODE-PERF-003	active	CODING_GUIDELINES.md	Keep optimized code understandable and document non-obvious performance decisions.
+CODE-PERF-004	active	CODING_GUIDELINES.md	Parallelize only independent, expensive workloads where the benefit justifies the complexity and memory; do not parallelize small or I/O-bound work without evi…
 CODE-PIPE-001	active	CODING_GUIDELINES.md	Run a processing stage with an established pipeline when the domain guide names one for it.
 CODE-PIPE-002	active	CODING_GUIDELINES.md	Domain rules fix what is computed; implement each at the lowest level that can express it.
 CODE-PIPE-003	active	CODING_GUIDELINES.md	A modified or replaced step mirrors the original step
@@ -295,9 +295,9 @@ CODE-PIPE-004	active	CODING_GUIDELINES.md	Record every deviation in the pipeline
 CODE-PIPE-005	active	CODING_GUIDELINES.md	When the release or pinned commit changes, check every recorded deviation against its return condition
 CODE-PRIN-001	active	CODING_GUIDELINES.md	Write clean, readable and maintainable code.
 CODE-PRIN-002	active	CODING_GUIDELINES.md	Prefer simple, explicit solutions over clever or unnecessarily complex ones.
-CODE-PRIN-003	active	CODING_GUIDELINES.md	Give each function one clear responsibility; split large or deeply nested logic 
-CODE-PRIN-004	active	CODING_GUIDELINES.md	Extract repeated logic into reusable helpers; do not introduce abstractions unle
-CODE-PRIN-005	active	CODING_GUIDELINES.md	Use descriptive names and intermediate variables when they make logic easier to 
+CODE-PRIN-003	active	CODING_GUIDELINES.md	Give each function one clear responsibility; split large or deeply nested logic into focused helpers when this improves clarity.
+CODE-PRIN-004	active	CODING_GUIDELINES.md	Extract repeated logic into reusable helpers; do not introduce abstractions unless they genuinely simplify the code.
+CODE-PRIN-005	active	CODING_GUIDELINES.md	Use descriptive names and intermediate variables when they make logic easier to follow.
 CODE-PRIN-006	active	CODING_GUIDELINES.md	Make the reading path explicit.
 CODE-PRIN-007	active	CODING_GUIDELINES.md	Extract cohesive concepts.
 CODE-PRIN-008	active	CODING_GUIDELINES.md	Keep the normal path visible.
@@ -314,66 +314,66 @@ CODE-PROJ-010	active	CODING_GUIDELINES.md	Provide a reading route for the person
 CODE-PROJ-011	active	CODING_GUIDELINES.md	Map the implementation that exists.
 CODE-PROJ-012	active	CODING_GUIDELINES.md	Maintain the map with the change.
 CODE-PROV-001	active	CODING_GUIDELINES.md	Raw inputs of record are read-only.
-CODE-PROV-002	active	CODING_GUIDELINES.md	MUST NOT commit data, results or large binaries to git. Record how to obtain eac
-CODE-PROV-003	active	CODING_GUIDELINES.md	Each analysis run writes to its own directory (e.g. results/<run>/) containing, 
-CODE-PROV-004	active	CODING_GUIDELINES.md	Write outputs atomically (write to a temporary file in the same directory, then 
-CODE-PROV-005	active	CODING_GUIDELINES.md	Scripts MUST NOT overwrite existing outputs unless an explicit --overwrite flag 
+CODE-PROV-002	active	CODING_GUIDELINES.md	MUST NOT commit data, results or large binaries to git.
+CODE-PROV-003	active	CODING_GUIDELINES.md	Each analysis run writes to its own directory (e.g. results/<run>/) containing, besides the outputs, a provenance file
+CODE-PROV-004	active	CODING_GUIDELINES.md	Write outputs atomically (write to a temporary file in the same directory, then rename) so a failed run never leaves a valid-looking partial file.
+CODE-PROV-005	active	CODING_GUIDELINES.md	Scripts MUST NOT overwrite existing outputs unless an explicit --overwrite flag is given.
 CODE-PROV-006	active	CODING_GUIDELINES.md	Results that must no longer be used are marked and refused.
-CODE-RCP-001	active	CODING_GUIDELINES.md	Non-obvious procedures of the domain guidelines MAY have a reference implementat
+CODE-RCP-001	active	CODING_GUIDELINES.md	Non-obvious procedures of the domain guidelines MAY have a reference implementation in recipes/ of the same repository
 CODE-RCP-002	active	CODING_GUIDELINES.md	When a guideline links a recipe, use it instead of re-implementing the procedure
 CODE-RCP-003	retired	CODING_GUIDELINES.md	Adapt a recipe through its parameters and named constants. A change to its logic
-CODE-RCP-004	active	CODING_GUIDELINES.md	If a recipe and its guideline disagree, the guideline wins; report the discrepan
-CODE-REPRO-001	active	CODING_GUIDELINES.md	Expose random seeds as parameters and use local generators
-CODE-REPRO-002	active	CODING_GUIDELINES.md	Results MUST NOT depend on the number of workers, parallel execution order, file
+CODE-RCP-004	active	CODING_GUIDELINES.md	If a recipe and its guideline disagree, the guideline wins; report the discrepancy upstream.
+CODE-REPRO-001	active	CODING_GUIDELINES.md	Expose random seeds as parameters and use local generators (numpy.random.default_rng(seed)); MUST NOT rely on implicit global random state.
+CODE-REPRO-002	active	CODING_GUIDELINES.md	Results MUST NOT depend on the number of workers, parallel execution order, filesystem listing order or iteration order of unordered collections.
 CODE-REPRO-003	active	CODING_GUIDELINES.md	Document operations whose results may vary across runs or environments.
 CODE-REPRO-004	active	CODING_GUIDELINES.md	Keep the environment lockfile (see §3, environment) current.
-CODE-REPRO-005	active	CODING_GUIDELINES.md	A discrete result (a selection, a ranking, a neighbour set, a label, a removed i
+CODE-REPRO-005	active	CODING_GUIDELINES.md	Discrete results MUST be identical across thread counts and CPUs.
 CODE-REPRO-006	active	CODING_GUIDELINES.md	Declare the re-entry points.
-CODE-ROB-001	active	CODING_GUIDELINES.md	Validate important inputs and fail early with error messages that precisely matc
-CODE-ROB-002	active	CODING_GUIDELINES.md	MUST NOT use assert to validate inputs or enforce program logic: assertions are 
-CODE-ROB-003	active	CODING_GUIDELINES.md	Handle expected edge cases explicitly (empty inputs, missing groups, single-samp
-CODE-ROB-004	active	CODING_GUIDELINES.md	MUST NOT silently swallow errors. Avoid broad except Exception unless there is a
-CODE-ROB-005	active	CODING_GUIDELINES.md	MUST NOT use mutable objects ([], {}, a DataFrame) as default argument values; u
-CODE-ROB-006	active	CODING_GUIDELINES.md	MUST NOT mutate input arguments (DataFrames, arrays, lists, dicts) in place unle
+CODE-ROB-001	active	CODING_GUIDELINES.md	Validate important inputs and fail early with error messages that precisely match the failing condition
+CODE-ROB-002	active	CODING_GUIDELINES.md	MUST NOT use assert to validate inputs or enforce program logic
+CODE-ROB-003	active	CODING_GUIDELINES.md	Handle expected edge cases explicitly (empty inputs, missing groups, single-sample designs).
+CODE-ROB-004	active	CODING_GUIDELINES.md	MUST NOT silently swallow errors.
+CODE-ROB-005	active	CODING_GUIDELINES.md	MUST NOT use mutable objects ([], {}, a DataFrame) as default argument values; use None and create the object inside the function.
+CODE-ROB-006	active	CODING_GUIDELINES.md	MUST NOT mutate input arguments (DataFrames, arrays, lists, dicts) in place unless this is intentional and documented.
 CODE-ROB-007	active	CODING_GUIDELINES.md	Open files and other resources with with statements.
-CODE-ROB-008	active	CODING_GUIDELINES.md	Avoid "power features" (metaclasses, monkeypatching, dynamic attribute access vi
-CODE-STYLE-001	active	CODING_GUIDELINES.md	Follow PEP 8. Formatting is handled by ruff format; do not hand-format against i
+CODE-ROB-008	active	CODING_GUIDELINES.md	Avoid "power features" (metaclasses, monkeypatching, dynamic attribute access via getattr/setattr on computed names, import-time side effects) unless there is …
+CODE-STYLE-001	active	CODING_GUIDELINES.md	Follow PEP 8. Formatting is handled by ruff format; do not hand-format against it.
 CODE-STYLE-002	active	CODING_GUIDELINES.md	Maximum line length: 99, configured in pyproject.toml.
-CODE-STYLE-003	active	CODING_GUIDELINES.md	Keep imports at module level unless a lazy or conditional import has a concrete 
-CODE-STYLE-004	active	CODING_GUIDELINES.md	Use f-strings for all string interpolation, including logging calls (disable ruf
-CODE-STYLE-005	active	CODING_GUIDELINES.md	SHOULD configure pre-commit with ruff (lint and format), shellcheck and nbstripo
-CODE-TEST-001	active	CODING_GUIDELINES.md	Add tests for new behaviour and bug fixes. For bug fixes, add a regression test 
-CODE-TEST-002	active	CODING_GUIDELINES.md	Use pytest. Name tests after behaviour (test_returns_empty_frame_for_empty_input
+CODE-STYLE-003	active	CODING_GUIDELINES.md	Keep imports at module level unless a lazy or conditional import has a concrete reason.
+CODE-STYLE-004	active	CODING_GUIDELINES.md	Use f-strings for all string interpolation, including logging calls (disable ruff rule G004 in pyproject.toml).
+CODE-STYLE-005	active	CODING_GUIDELINES.md	SHOULD configure pre-commit with ruff (lint and format), shellcheck and nbstripout.
+CODE-TEST-001	active	CODING_GUIDELINES.md	Add tests for new behaviour and bug fixes.
+CODE-TEST-002	active	CODING_GUIDELINES.md	Use pytest. Name tests after behaviour (test_returns_empty_frame_for_empty_input), not after function names.
 CODE-TEST-003	active	CODING_GUIDELINES.md	Test edge cases and error paths, not only the happy path.
-CODE-TEST-004	active	CODING_GUIDELINES.md	Test through public interfaces; test private helpers directly only when they con
-CODE-TEST-005	active	CODING_GUIDELINES.md	Compare numbers with tolerances (numpy.testing.assert_allclose) and tables with
-CODE-TEST-006	active	CODING_GUIDELINES.md	Build small input tables inline or from tiny fixtures in tests/data/. Tests MUST
-CODE-TEST-007	active	CODING_GUIDELINES.md	Keep tests independent: no shared mutable state and no reliance on execution ord
-CODE-TEST-008	active	CODING_GUIDELINES.md	For pipelines, SHOULD include an end-to-end test on a minimal fixture whose expe
+CODE-TEST-004	active	CODING_GUIDELINES.md	Test through public interfaces; test private helpers directly only when they contain substantial isolated logic.
+CODE-TEST-005	active	CODING_GUIDELINES.md	Compare numbers with tolerances (numpy.testing.assert_allclose) and tables with polars.testing.assert_frame_equal.
+CODE-TEST-006	active	CODING_GUIDELINES.md	Build small input tables inline or from tiny fixtures in tests/data/. Tests MUST NOT read real project data or results, nor access the network.
+CODE-TEST-007	active	CODING_GUIDELINES.md	Keep tests independent: no shared mutable state and no reliance on execution order.
+CODE-TEST-008	active	CODING_GUIDELINES.md	For pipelines, SHOULD include an end-to-end test on a minimal fixture whose expected output is checked in.
 CODE-TEST-009	active	CODING_GUIDELINES.md	Every input validation has a test that triggers it.
 CODE-TEST-010	active	CODING_GUIDELINES.md	Expected values are established independently of the code under test
 CODE-TYPE-001	active	CODING_GUIDELINES.md	Add type hints to public functions and non-trivial internal functions.
-CODE-TYPE-002	active	CODING_GUIDELINES.md	Use built-in generics (list[str], dict[str, int]) and X | None, not typing.List 
-CODE-TYPE-003	active	CODING_GUIDELINES.md	Do not add annotations that reduce readability or that cannot express the type m
-CODE-USE-001	active	CODING_GUIDELINES.md	This file is project-agnostic. Copy it verbatim into the folder guidelines/ at t
-CODE-USE-002	active	CODING_GUIDELINES.md	Everything specific to a project (stack details, layout, vocabulary, data invari
-CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to adapt it to a project. Record adaptations i
-CODE-USE-004	active	CODING_GUIDELINES.md	When this file and PROJECT_CONTEXT.md conflict, PROJECT_CONTEXT.md wins only for
-CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are
+CODE-TYPE-002	active	CODING_GUIDELINES.md	Use built-in generics (list[str], dict[str, int]) and X | None, not typing.List or Optional[X].
+CODE-TYPE-003	active	CODING_GUIDELINES.md	Do not add annotations that reduce readability or that cannot express the type meaningfully.
+CODE-USE-001	active	CODING_GUIDELINES.md	This file is project-agnostic. Copy it verbatim into the folder guidelines/ at the root of every project
+CODE-USE-002	active	CODING_GUIDELINES.md	Everything specific to a project (stack details, layout, vocabulary, data invariants, conventions, interfaces, decisions) goes into PROJECT_CONTEXT.md
+CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to adapt it to a project.
+CODE-USE-004	active	CODING_GUIDELINES.md	When this file and PROJECT_CONTEXT.md conflict, PROJECT_CONTEXT.md wins only for rules it explicitly lists under Overrides.
+CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are copied alongside this file when relevant to the project
 CODE-USE-006	active	CODING_GUIDELINES.md	Precedence between guidelines
 CODE-USE-007	active	CODING_GUIDELINES.md	Versioning.
 CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers.
-CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks (pytest, ruf
+CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks
 CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run.
 CODE-VAL-003	active	CODING_GUIDELINES.md	If validation cannot be performed, state exactly what was not verified.
 CODE-VAL-004	active	CODING_GUIDELINES.md	Run what was changed, not only its tests.
 CODE-VAL-005	active	CODING_GUIDELINES.md	Review whether a person can make the next change.
-CODE-VCS-001	active	CODING_GUIDELINES.md	Each commit is one logical change; an implementation and its tests go in the sam
-CODE-VCS-002	active	CODING_GUIDELINES.md	Commit message: a summary line in the imperative, capitalized, at most 50 charac
-CODE-VCS-003	active	CODING_GUIDELINES.md	At the end of each meaningful operation or code change, propose a commit: a summ
-CODE-VCS-004	active	CODING_GUIDELINES.md	MUST NOT commit until the user has approved the proposed diff and message. MUST 
-CODE-VCS-005	active	CODING_GUIDELINES.md	Maintain a .gitignore covering data, results, environment directories and caches
-CODE-VCS-006	active	CODING_GUIDELINES.md	MUST NOT rewrite published history or force-push shared branches unless the user
+CODE-VCS-001	active	CODING_GUIDELINES.md	Each commit is one logical change; an implementation and its tests go in the same commit.
+CODE-VCS-002	active	CODING_GUIDELINES.md	Commit message: a summary line in the imperative, capitalized, at most 50 characters, without a trailing period
+CODE-VCS-003	active	CODING_GUIDELINES.md	At the end of each meaningful operation or code change, propose a commit: a summary of the diff and the commit message.
+CODE-VCS-004	active	CODING_GUIDELINES.md	MUST NOT commit until the user has approved the proposed diff and message. MUST NOT push without explicit approval.
+CODE-VCS-005	active	CODING_GUIDELINES.md	Maintain a .gitignore covering data, results, environment directories and caches.
+CODE-VCS-006	active	CODING_GUIDELINES.md	MUST NOT rewrite published history or force-push shared branches unless the user asks.
 DECON-DOWN-001	active	DECONVOLUTION_GUIDELINES.md	As covariates in DE (differential expression)
 DECON-DOWN-002	active	DECONVOLUTION_GUIDELINES.md	Comparing proportions between groups
 DECON-DOWN-003	active	DECONVOLUTION_GUIDELINES.md	Cell-type-specific expression

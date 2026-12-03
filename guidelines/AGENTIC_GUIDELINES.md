@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.0 (2026-11-22)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.4.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
@@ -8,6 +8,9 @@
 > `AGT-VER-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
 ## 0. How to use this document
+
+*Read when:* you adopt or update this guide, decide which companion guides a project developed with agents copies, or a
+rule names a mechanism (subagents, scheduled runs, decision pages) that your agent lacks.
 
 * Audience: coding agents doing research work (analysis, data curation, writing, review) and the people who direct
   and review them. The rules govern how an agent scopes, checks, reports, delegates and hands over work, whatever
@@ -35,6 +38,9 @@
 
 ## 1. Proportionality
 
+*Read when:* you start any task as an agent and decide how much checking, review and procedure it needs, or which parts
+of the task deserve the effort and which can be delegated.
+
 * `AGT-PROP-001` **Scale the rigour of this guide to the cost of being wrong.** Ask what a mistake would cost the
   user: minutes (a reversible edit, a lookup) call for a light pass, one line per step or none; hours, compute,
   money, or a wrong claim in a shared or published result call for the full procedure of §2 to §6.
@@ -47,6 +53,9 @@
   may be delegated (§9, delegation).
 
 ## 2. Scope before work
+
+*Read when:* you begin substantive work, cannot yet say what the finished result will look like, decide the order of the
+work, or are about to launch an expensive run.
 
 * `AGT-SCOPE-001` **Before substantive work, state the goal in one sentence and what "done" will look like**: an
   artefact, a passing check, a decision with stated confidence. If the done-condition cannot be stated, the task is
@@ -66,6 +75,9 @@
     it again.
 
 ## 3. Evidence before reasoning
+
+*Read when:* you draw a conclusion about a file, log, tool, version, default, paper or the current state of a project;
+act on a file named in a request; read a paper or PDF; or apply a guideline, brief or skill.
 
 * `AGT-EVID-001` **MUST NOT argue from memory about an artefact that can be read.** Read the file, table, log or
   source before drawing conclusions about it; when behaviour is the question, run the code rather than reading it.
@@ -103,6 +115,9 @@
 
 ## 4. Challenging conclusions
 
+*Read when:* you are about to commit to a plan or report a finding, choose a reviewer for a result others will build on,
+use output from a reviewer or subagent, or your position is challenged.
+
 * `AGT-CHAL-001` **Before committing to a plan or reporting a finding, make one honest attempt to refute it.** For
   a plan: which input, edge case or environment breaks a step, and whether a simpler route exists; if it does and
   its inadequacy cannot be stated, take it. For a finding: state the concrete failure scenario ("with input X in
@@ -119,6 +134,9 @@
   change course and say what changed.
 
 ## 5. Verification
+
+*Read when:* you check that work is done or a result holds: running tests or checks, judging a finished job or exit
+code, a check fails or disagrees with a source, testing bad input, or claiming progress or completion.
 
 * `AGT-VER-001` **Verify against the intended outcome, not against a rule written to stand for it.** Ask what would
   show that the goal was met (the output a downstream step will read, the compiled document, an input that should
@@ -158,6 +176,9 @@
 
 ## 6. Claims and reports
 
+*Read when:* you write a report, summary or answer that states a number, an absence, a universal or best claim,
+agreement between methods, an exploratory result, labels coined in the session, or failures seen during the work.
+
 * `AGT-CLAIM-001` **Bound universal and negative claims by what was checked**: "no caller was found in `src/`",
   not "nothing calls this"; "at the seven thresholds computed", not "at every threshold". The same holds for
   "only", "at most", "ruled out", "established" and "verified"; a claim that something is best names the
@@ -193,6 +214,9 @@
 
 ## 7. Working with the user
 
+*Read when:* the user asks a question about the work or relays one from a co-author or reviewer; you are about to ask
+the user for a file or a step; you present decisions; or the user decides something or corrects you.
+
 * `AGT-USER-001` **A question about the work is not a change request.** When the user asks a question about the
   work (why a result looks as it does, whether a choice is right), or relays one from a co-author or reviewer,
   answer it and change nothing: no edits to files, documents or figures, however obvious the fix. Propose the
@@ -221,6 +245,10 @@
     rule that says otherwise leaves two rules in conflict.
 
 ## 8. Unattended and batch work
+
+*Read when:* you set up or run a batch, an unattended or scheduled agent, or a long run without the user: its brief,
+budget, stopping, stages, ledger and closing report, an action blocked by an approval prompt, or an ambiguity met
+mid-run.
 
 * `AGT-BATCH-001` **A batch runs under a written brief**: the question, the authorised scope, the budget (compute,
   time, money, number of attempts), the acceptance criteria, the stopping conditions, and the follow-on tasks
@@ -264,6 +292,10 @@
     the most expensive failure superpowers recorded for subagent-driven development.
 
 ## 9. Delegation to subagents
+
+*Read when:* you dispatch subagents or work as one: choosing the model, writing the brief or dispatch, checking a
+subagent's output, working through a long list of items, reading long material, reporting back, or running agents in
+parallel.
 
 * `AGT-DEL-001` **Delegate by kind of work.** Mechanical, well-specified work (searching, extracting, reformatting,
   classifying, running a fixed checklist) goes to the cheapest adequate model; planning, design, writing that
@@ -319,6 +351,9 @@
 
 ## 10. Confidential and licensed material
 
+*Read when:* you read, upload or paste material into an agent or AI service: controlled-access or personal data,
+subscription papers, or manuscripts, grants and reports received for confidential review.
+
 * `AGT-PRIV-001` **Whatever an agent reads is sent to its model provider.** Before reading, uploading or pasting
   material, check that its terms permit processing by that provider: data access agreements and ethics approvals
   for controlled-access or personal data, licences for papers, confidentiality for manuscripts and grants under
@@ -341,6 +376,9 @@
     `PROJECT_CONTEXT.md`.
 
 ## 11. Sessions and handoffs
+
+*Read when:* you start, end or hand over a session; the project's state changes (jobs, branches, items waiting on the
+user); several sessions share a project; the task changes in a long session; or the project names a logbook.
 
 * `AGT-SESS-001` **Keep the changing state of the project in a handoff file**, `handoffs/CURRENT.md`: the state of
   each repository and branch, work in flight (jobs, runs, open pull requests), what waits on the user, and the next
@@ -379,6 +417,9 @@
 
 ## 12. Iteration and idea triage
 
+*Read when:* you are stuck or repeated fixes fail, rounds of revision of a draft, analysis or review keep coming, the
+work may have drifted from its question, or you consider investing in a new idea or a pilot.
+
 * `AGT-LOOP-001` **When stuck, change the question, not the effort.** Re-running a failing approach harder, or
   iterations that continue without reducing the main uncertainty, mean that the scope must be revisited (§2, scope
   before work).
@@ -416,6 +457,9 @@
     (batch confounded with condition, `STAT-DES-004`), not at the normalization.
 
 ## 13. Eliciting intent
+
+*Read when:* the user asks for something new and open-ended (an analysis, a pipeline, a tool, a document) and what they
+want or why is unsettled, or you are about to build or prototype before a design is approved.
 
 This section applies when the user asks for something new and open-ended (an analysis, a pipeline, a tool, a
 document) and what they want, or why, is not settled. Disambiguating a defined task follows `CODE-AGENT-001`.
@@ -482,6 +526,9 @@ document) and what they want, or why, is not settled. Disambiguating a defined t
 
 ## 14. Plans
 
+*Read when:* you turn an approved design into tasks for another agent or a later session, review a plan against its
+specification, or carry out tasks from a plan.
+
 A plan turns an approved design into tasks that another agent, or a later session, can carry out.
 
 * `AGT-PLAN-001` **A plan records the decisions the implementer cannot make alone**: which files are created or
@@ -507,6 +554,9 @@ A plan turns an approved design into tasks that another agent, or a later sessio
   (`AGT-EVID-007`); a departure from the plan is recorded as a ruling (`AGT-BATCH-007`), never made silently.
 
 ## 15. Reviews
+
+*Read when:* you review delegated work or a result before integrating it, brief a reviewer, write a review, or receive
+feedback or suggestions from the user, a reviewer or a co-author.
 
 * `AGT-REV-001` **Review delegated work, and any result before it is integrated, with a fresh-context reviewer.**
   The reviewer receives the requirements, the implementer's account of what was built, and the change itself as
@@ -541,6 +591,9 @@ A plan turns an approved design into tasks that another agent, or a later sessio
     before changing anything, and cite both in the reply.
 
 ## 16. Writing instructions for agents
+
+*Read when:* you write or change instructions for agents (briefs, prompts, `AGENTS.md` or `PROJECT_CONTEXT.md` rules,
+skills and their descriptions, the rules of these guidelines), or test whether a wording works.
 
 This section applies to instructions written for agents: briefs and prompts, rules in `AGENTS.md` and
 `PROJECT_CONTEXT.md`, skills, and the rules of these guidelines.
@@ -603,13 +656,19 @@ This section applies to instructions written for agents: briefs and prompts, rul
 
 ## 17. What to record in `PROJECT_CONTEXT.md`
 
-1. `AGT-REP-001` The handoff files in use (§11, sessions and handoffs) and the workstream that owns each.
-2. `AGT-REP-002` Standing authorisations for batches (§8, unattended and batch work), with their scope, budget and
-   stopping conditions, or `None.`
-3. `AGT-REP-003` Material the agent must not read and why (§10, confidential and licensed material), and the
-   agreements that permit processing where they exist.
-4. `AGT-REP-004` The models or model tiers used for delegation, if the project fixes them (§9, delegation).
-5. `AGT-REP-005` Where design documents (§13), plans (§14) and the ledgers of batches (§8) are kept.
-6. `AGT-REP-006` The logbook outside the project, if one is kept (§11, `AGT-SESS-007`): its location, the
+*Read when:* you set up or update the `PROJECT_CONTEXT.md` of a project developed with agents, or start using handoffs,
+batches, confidential material, delegation models, design documents, plans or an external logbook.
+
+1. `AGT-REP-001` **Handoff files:** The handoff files in use (§11, sessions and handoffs) and the workstream that owns
+   each.
+2. `AGT-REP-002` **Batch authorisations:** Standing authorisations for batches (§8, unattended and batch work), with
+   their scope, budget and stopping conditions, or `None.`
+3. `AGT-REP-003` **Excluded material:** Material the agent must not read and why (§10, confidential and licensed
+   material), and the agreements that permit processing where they exist.
+4. `AGT-REP-004` **Delegation models:** The models or model tiers used for delegation, if the project fixes them (§9,
+   delegation).
+5. `AGT-REP-005` **Locations of designs, plans and ledgers:** Where design documents (§13), plans (§14) and the ledgers
+   of batches (§8) are kept.
+6. `AGT-REP-006` **Logbook:** The logbook outside the project, if one is kept (§11, `AGT-SESS-007`): its location, the
    project's identifier in it, and whether sessions write to it directly or through handoffs (`AGT-SESS-008`).
    Name it also in `AGENTS.md`, which every session reads.
