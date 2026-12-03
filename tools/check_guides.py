@@ -45,7 +45,11 @@ NUMBERED = re.compile(r"^## \d+\. ")
 HEADLINE = re.compile(r"\*\*(.+?)\*\*", re.S)
 HEADLINE_WORDS = 25
 # Guides whose sections and rules follow the routing format; each joins as it migrates (TODO.md).
-ROUTED = {"SCRNASEQ_GUIDELINES.md"}
+ROUTED = {
+    "AGENTIC_GUIDELINES.md",
+    "CODING_GUIDELINES.md",
+    "SCRNASEQ_GUIDELINES.md",
+}
 MONTH_MACROS = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
 
 

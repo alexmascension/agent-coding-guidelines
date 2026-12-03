@@ -7,6 +7,47 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-03 (CODING 4.6.0, AGENTIC 1.4.0)
+
+### CODING_GUIDELINES.md [4.6.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 27 numbered sections, and
+  the 142 rules without a bold headline of at most 25 words have one. No rule changes what it requires.
+- Short headline before the unchanged text (the opening did not state the requirement): `CODE-LANG-006`,
+  `CODE-NAME-004`, `CODE-REPRO-005`, `CODE-IFACE-003`; elsewhere the existing opening words were set in bold or the
+  closing `**` moved.
+- Measured (characters / 4): full guide about 22,214 tokens; *Read when* lines about 1,504; rule headlines about
+  5,392.
+
+### AGENTIC_GUIDELINES.md [1.4.0]
+
+#### Added
+
+- Routing format, as in `SCRNASEQ_GUIDELINES.md` 5.6.0: a *Read when* line opens each of the 18 numbered sections, and
+  the 6 rules without a bold headline of at most 25 words have one. No rule changes what it requires.
+- Short headline before the unchanged text (the opening did not state the requirement): `AGT-REP-001`, `AGT-REP-002`,
+  `AGT-REP-003`, `AGT-REP-004`, `AGT-REP-005`, `AGT-REP-006`; elsewhere the existing opening words were set in bold or
+  the closing `**` moved.
+- Measured (characters / 4): full guide about 14,680 tokens; *Read when* lines about 1,077; rule headlines about
+  2,210.
+
+### Repository
+
+#### Changed
+
+- `tools/check_guides.py`: `CODING_GUIDELINES.md`, `AGENTIC_GUIDELINES.md` added to `ROUTED`.
+- `RULE_IDS.tsv` regenerated: 125 summaries now carry the new headlines; no identifier or status changed.
+- `TODO.md`: guides left to migrate.
+
+#### Note
+
+Headlines and *Read when* lines drafted by AI agents from the full text of each section, then checked: the checker of
+`ROUTED`, the same sequence of rule identifiers, no word of the original with fewer occurrences, header, code blocks
+and tables unchanged. Where a new bold pushed a line past 120 characters, the rule's continuation lines were rewrapped
+(whitespace only).
+
 ## 2026-12-03 (SCRNASEQ 5.6.0)
 
 ### SCRNASEQ_GUIDELINES.md [5.6.0]
