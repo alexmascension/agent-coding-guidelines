@@ -1,6 +1,6 @@
 # Sample identity and duplicate detection guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.1.0 (2026-11-05)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.2.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys point to `OMICS_REFERENCES.md`; keys with a
 > dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by ***Why***, ***Trade-off*** and
@@ -9,6 +9,9 @@
 > `ID-WHY-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
 ## 0. Scope and purpose
+
+*Read when:* you plan identity checks of a multi-sample dataset (bulk, single-cell, RNA against DNA; human or mouse), or
+need the meaning of duplicate, replicate library, swap or mixture.
 
 * Verify that every sample comes from the individual and tissue it is labelled with, and find duplicated, swapped,
   mixed or contaminated samples, before any analysis that combines samples.
@@ -21,6 +24,9 @@
 
 ## 1. Why identity checks are mandatory
 
+*Read when:* you decide whether to run identity checks on a multi-sample dataset before analysis, or consider skipping
+them.
+
 * `ID-WHY-001` **Every multi-sample dataset MUST be checked before analysis.**
   * *Why:* mix-ups are common and costly:
     * MixupMapper found on average 3% of samples mixed up across five genetics-of-expression datasets (up to 23%), and
@@ -32,6 +38,9 @@
 
 ## 2. Order of checks
 
+*Read when:* you plan or run identity checks and decide which comes first: duplicates, sex, genotype RNA↔RNA or RNA↔DNA,
+mixture, or resolution of flags.
+
 1. `ID-ORDER-001` **Exact and near-exact duplicates** from the data themselves (§3).
 2. `ID-ORDER-002` **Sex concordance** (`SEX_INFERENCE_GUIDELINES.md`).
 3. `ID-ORDER-003` **Genotype fingerprints RNA↔RNA**: all samples of one donor must match each other and no other donor (§4).
@@ -39,10 +48,13 @@
 5. `ID-ORDER-005` **Mixture and contamination** estimates (§5).
 6. `ID-ORDER-006` **Resolution** of every flag (§7).
 
-* `ID-ORDER-007` *Why this order:* the early checks are cheap and explain many later flags (a duplicate pair is also a "same
-  individual" pair; a sex mismatch predicts a genotype mismatch).
+* `ID-ORDER-007` **Run the checks in the order above.** *Why this order:* the early checks are cheap and explain many
+  later flags (a duplicate pair is also a "same individual" pair; a sex mismatch predicts a genotype mismatch).
 
 ## 3. Duplicates from the data
+
+*Read when:* you look for duplicated, near-duplicated or re-deposited samples: hash read files or count vectors,
+correlate expression, compare metadata or accessions, or two samples look identical.
 
 * `ID-DUP-001` **Exact duplicates:** hash the raw read files (checksum) and the count vectors. Identical file hashes mean
   byte-identical files; a recompressed file has another hash for the same reads, so compare a hash of the decompressed
@@ -58,8 +70,8 @@
     test sets [Wang 2022].
   * *Trade-off / Deviate when:* expression **cannot establish identity**; it only nominates pairs. Identity is decided
     by genotype (§4).
-* `ID-DUP-003` Check metadata in parallel: identical read counts, read names, flowcell or lane identifiers, or submission
-  accessions pointing to the same run.
+* `ID-DUP-003` **Check metadata in parallel**: identical read counts, read names, flowcell or lane identifiers, or
+  submission accessions pointing to the same run.
 * `ID-DUP-004` **Re-deposited libraries** (the same library under several accessions, e.g. in more than one SubSeries of a GEO
   SuperSeries) are nominated by identical read counts with identical donor and tissue annotation. Process one copy
   and record the mapping between accessions. Keep a few re-deposited pairs as **positive controls**: both copies are
@@ -69,6 +81,9 @@
   are flagged and resolved in the decisions log, not silently harmonized.
 
 ## 4. Genotype fingerprints
+
+*Read when:* you run somalier or another fingerprinting tool, prepare its sites file, read relatedness or IBS metrics,
+set match thresholds, compare RNA with DNA, or have no BAMs to genotype.
 
 * `ID-GENO-001` **Use a fingerprinting tool on the aligned reads of every sample**: somalier [Pedersen 2020] by default; NGSCheckMate
   [Lee 2017] or Picard CrosscheckFingerprints [Javed 2020] as alternatives; BAM-matcher [Wang 2016] for pairwise checks.
@@ -106,16 +121,23 @@
 
 ## 5. Mixtures and contamination
 
+*Read when:* you check a sample for mixture or contamination: Y signal in an XX sample, excess heterozygosity, allele
+fractions inconsistent with one individual, or a contamination tool.
+
 * `ID-MIX-001` **Male material in an XX sample** is detected by Y signal and homolog ratios (`SEX_INFERENCE_GUIDELINES.md` §5).
 * `ID-MIX-002` **Genotype-based contamination** estimates (allele fractions inconsistent with one individual) exist for DNA:
   VerifyBamID detects contamination down to about 1% [Jun 2012]; Conpair down to 0.1% in tumour–normal pairs
   [Bergmann 2016].
   * *Trade-off:* in RNA, allelic imbalance from allele-specific expression mimics contamination; use DNA-derived
     methods on RNA only as screening, and confirm with DNA or with a second sample.
-* `ID-MIX-003` A contaminated sample typically shows excess heterozygosity and elevated relatedness to the contaminating sample;
-  these signals come from the fingerprint metrics of §4.
+* `ID-MIX-003` **Look for contamination in the fingerprint metrics of §4.** A contaminated sample typically shows excess
+  heterozygosity and elevated relatedness to the contaminating sample; these signals come from the fingerprint metrics
+  of §4.
 
 ## 6. Single-cell pools
+
+*Read when:* cells of several donors or animals share a capture: you demultiplex by genotype or hashtags, match or label
+clusters with donors, delete a pooled library's BAM, or use unlabelled clusters.
 
 * `ID-POOL-001` **Pooled designs (cells of several donors in one capture) MUST be demultiplexed by genotype** when the donors differ
   genetically at the covered sites (humans, outbred animals, animals of different strains), also when hashtags are
@@ -145,7 +167,8 @@
     cells cannot be assigned to animals, and doublets of two of them are not detected by genotype.
 * `ID-POOL-002` **Match demultiplexed clusters to donors** with the fingerprints of §4 (pseudobulk BAM per cluster against donor DNA
   or other samples).
-* `ID-POOL-003` Genotype demultiplexing also detects cross-donor doublets and estimates ambient RNA [Heaton 2020].
+* `ID-POOL-003` **Use genotype demultiplexing also to detect cross-donor doublets and estimate ambient RNA.** Genotype
+  demultiplexing also detects cross-donor doublets and estimates ambient RNA [Heaton 2020].
 * `ID-POOL-005` **Label clusters with the strongest available evidence, in this order, and record per library which one was used**:
   (1) per-barcode donor labels from the data authors, checked against your own clusters (most labelled barcodes of a
   cluster agree on one donor); (2) genotype references of the same donors from other data (bulk RNA-seq, DNA genotypes,
@@ -166,15 +189,20 @@
 * `ID-POOL-008` **Unlabelled clusters of a pool whose donors differ in condition MUST NOT be used for condition comparisons.**
   Unlabelled clusters of a pool whose donors share the condition MAY be used as individuals of that condition, with
   donor-level covariates set to missing.
-* `ID-POOL-009` Genotype-free demultiplexers (vireo, souporcell, freemuxlet from popscle) are interchangeable for this purpose
-  when run on common population variants (e.g. allele frequency 0.1–0.9) in transcribed regions; the labelling
+* `ID-POOL-009` **Genotype-free demultiplexers are interchangeable for cluster labelling, not for singlet and doublet
+  calls.** Genotype-free demultiplexers (vireo, souporcell, freemuxlet from popscle) are interchangeable for this
+  purpose when run on common population variants (e.g. allele frequency 0.1–0.9) in transcribed regions; the labelling
   rules above do not depend on the demultiplexer. For singlet and doublet calls they are not interchangeable
   (`ID-POOL-001`).
-* `ID-POOL-004` Reliability varies by species and depends on genetic diversity. Animals of one inbred strain cannot be distinguished by
-  genotype: in silico pools of C57BL/6 or of DBA/1J mice left 99.7% of cells unassigned; pooling animals of different
-  strains has been reported to allow genotype demultiplexing [Cardiello 2023].
+* `ID-POOL-004` **Do not demultiplex animals of one inbred strain by genotype.** Reliability varies by species and
+  depends on genetic diversity. Animals of one inbred strain cannot be distinguished by genotype: in silico pools of
+  C57BL/6 or of DBA/1J mice left 99.7% of cells unassigned; pooling animals of different strains has been reported to
+  allow genotype demultiplexing [Cardiello 2023].
 
 ## 7. Resolving flags
+
+*Read when:* an identity check flags a sample or pair (duplicate, swap, RNA–DNA mismatch, sex mismatch, mixture) and you
+correct, reassign or exclude it.
 
 | Finding | Likely explanation | Resolution |
 |---|---|---|
@@ -190,14 +218,21 @@
 
 ## 8. Outputs and report
 
-* `ID-REP-001` Per sample: duplicate group, sex call and concordance, best-matching donor by genotype, relatedness to the labelled
-  donor and to the best other match, contamination flags, final status (`ok`, `corrected`, `excluded`) and reason.
-* `ID-REP-002` Per pair (for flagged pairs): relatedness, IBS0, IBS2, number of shared sites, expression correlation.
-* `ID-REP-003` Figures: relatedness against IBS0 for all pairs coloured by expected relationship; heatmap of relatedness ordered by
-  donor.
-* `ID-REP-004` Tool versions, site panel, and thresholds with how they were chosen.
+*Read when:* you write the identity-check tables, figures or report of a dataset, or review one for completeness.
+
+* `ID-REP-001` **Per sample:** duplicate group, sex call and concordance, best-matching donor by genotype, relatedness
+  to the labelled donor and to the best other match, contamination flags, final status (`ok`, `corrected`, `excluded`)
+  and reason.
+* `ID-REP-002` **Per pair (for flagged pairs):** relatedness, IBS0, IBS2, number of shared sites, expression
+  correlation.
+* `ID-REP-003` **Figures:** relatedness against IBS0 for all pairs coloured by expected relationship; heatmap of
+  relatedness ordered by donor.
+* `ID-REP-004` **Tool versions, site panel, and thresholds with how they were chosen.**
 
 ## 9. Implementation
+
+*Read when:* you choose the tool or language for fingerprinting, contamination estimates, expression-based genotype
+prediction, single-cell demultiplexing, or hashing and tables.
 
 | Task | Tool | Language |
 |---|---|---|

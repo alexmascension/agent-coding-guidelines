@@ -1,6 +1,6 @@
 # Manuscript guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.2.0 (2026-11-05)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
@@ -8,6 +8,9 @@
 > `MS-TRACE-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
 ## 0. How to use this document
+
+*Read when:* you adopt or update this guide for a project that produces a manuscript, or decide whether its procedures
+apply to a manuscript you are handling, including one received for review.
 
 * Audience: agents and people who write, check and revise a manuscript (paper, preprint, thesis chapter, technical
   report) built on analyses run under these guidelines.
@@ -28,6 +31,9 @@
   beyond one agent and platform, and linked to the other guides of this repository.
 
 ## 1. Layout and inputs
+
+*Read when:* you set up where a manuscript, its bibliography and the papers it relies on are kept, exchange files with
+co-authors who use a word processor, or name groups, conditions or cell types in the text.
 
 * `MS-LAY-001` **The manuscript lives in the project repository**, in `paper/` (the default layout of
   `CODE-LANG-008` plus this folder), in a text format under version control: LaTeX, Markdown or Quarto.
@@ -50,6 +56,9 @@
   in the text, the figures, the tables and the code, or the vocabulary records the mapping.
 
 ## 2. Traceability of results
+
+*Read when:* you make or update a figure, table or number in a manuscript, supersede a run it uses, prepare a
+submission, or write the data and code availability statements.
 
 * `MS-TRACE-001` **Every figure and table is produced by a script from an explicit run**, never from "the latest"
   results and never edited by hand. The script takes the run directory as an argument and writes, next to the
@@ -86,6 +95,9 @@
 
 ## 3. Claims
 
+*Read when:* you write or revise the title, abstract, contributions, discussion, conclusions, limitations or Methods;
+state the scope or novelty of a finding; or report an exploratory analysis or a departure from the plan.
+
 * `MS-CLAIM-001` **Keep a claims table for the load-bearing claims** of the title, abstract, contribution list,
   discussion and conclusions, in `paper/CLAIMS.md`: the claim as written, where in the manuscript it is made, the
   result that supports it (figure, table, section, generated value) and the kind of evidence it provides
@@ -111,6 +123,9 @@
   for systematic reviews and meta-analyses [Page 2021]). Look up the version the venue requires.
 
 ## 4. Citations
+
+*Read when:* you add, transcribe or check references; attach a citation to a claim; cite a dataset or software; or read
+a cited paper.
 
 * `MS-CITE-001` **MUST NOT add a reference from memory or from model output without retrieving its record.** Every
   reference comes from a bibliographic record (DOI, PubMed, arXiv) or the publisher's page, and its existence and
@@ -141,6 +156,9 @@
   quotes, unless the institution's agreement permits more (`AGT-PRIV-004`).
 
 ## 5. Pre-submission review
+
+*Read when:* a manuscript is close to submission and you review it, organise or rank review findings, look up a venue's
+criteria, or apply and check changes from a review.
 
 * `MS-REV-001` **Before submission, review the manuscript along independent dimensions**, each by a reviewer with a
   fresh context (`AGT-CHAL-002`, fresh-context review):
@@ -173,6 +191,9 @@
 
 ## 6. Revisions and responses
 
+*Read when:* you receive questions from reviewers, editors or co-authors, write a response letter, tag a revision, or
+the abstract or argument has been reworked over several rounds.
+
 * `MS-RESP-001` **A question from a reviewer, editor or co-author is answered, not acted on** (`AGT-USER-001`): the
   author decides which points lead to changes.
 * `MS-RESP-002` **The response letter quotes each point, answers it and gives the location of each change** (section,
@@ -187,6 +208,9 @@
   to look, not a diagnosis.
 
 ## 7. Writing
+
+*Read when:* you draft or edit manuscript prose or documents for funders, committees or collaborators; use an AI or a
+second model to draft or rewrite text; or are asked to improve a manuscript.
 
 * `MS-WRITE-001` **Say what is computed and what it gives.** Avoid figurative verbs ("pushes the error down", "sits
   inside the bound"); explain a term the reader may not know on first use and define each acronym once; give
@@ -207,9 +231,13 @@
 
 ## 8. What to record in `PROJECT_CONTEXT.md`
 
-1. `MS-REP-001` The target venue, the date its criteria and author instructions were consulted, and its policy on
-   AI use (§5, pre-submission review).
-2. `MS-REP-002` The manuscript format and build command, the generated values file, the claims table and the
-   location of figure and table scripts (§1, layout and inputs; §2, traceability of results).
-3. `MS-REP-003` Submission and revision tags with the runs each uses (`MS-TRACE-004`, `MS-RESP-003`).
-4. `MS-REP-004` How AI tools were used in writing and review, for the disclosure the venue requires (`MS-WRITE-003`).
+*Read when:* you set up or update the `PROJECT_CONTEXT.md` of a project that produces a manuscript, choose a venue, tag
+a submission or revision, or use AI tools in writing or review.
+
+1. `MS-REP-001` **Venue:** The target venue, the date its criteria and author instructions were consulted, and its
+   policy on AI use (§5, pre-submission review).
+2. `MS-REP-002` **Manuscript build:** The manuscript format and build command, the generated values file, the claims
+   table and the location of figure and table scripts (§1, layout and inputs; §2, traceability of results).
+3. `MS-REP-003` **Tags:** Submission and revision tags with the runs each uses (`MS-TRACE-004`, `MS-RESP-003`).
+4. `MS-REP-004` **AI use:** How AI tools were used in writing and review, for the disclosure the venue requires
+   (`MS-WRITE-003`).

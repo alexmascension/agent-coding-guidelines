@@ -1,6 +1,6 @@
 # Cell-type deconvolution guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.1 (2026-11-05)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.1.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys point to `OMICS_REFERENCES.md`; keys with a
 > dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by ***Why***, ***Trade-off*** and
@@ -10,6 +10,9 @@
 
 ## 0. Scope
 
+*Read when:* you start a project that estimates the cell-type composition of bulk RNA-seq samples from a single-cell
+reference, decide whether this guide or the spatial guide applies, or choose which companion guides to copy.
+
 * Estimating cell-type composition of bulk RNA-seq samples from a single-cell or single-nucleus reference, and using
   the estimates downstream. Spot deconvolution of spatial data is covered in `SPATIAL_GUIDELINES.md` §7; §8 below lists
   what transfers.
@@ -18,6 +21,10 @@
   general.
 
 ## 1. What deconvolution estimates
+
+*Read when:* you interpret, label or compare deconvolution estimates (proportions, RNA fractions, abundance scores);
+document a method's input scale, genes, estimand, constraints and validation; or judge how reliably a cell type or
+subtype can be estimated.
 
 * `DECON-EST-001` **The estimand depends on the method; record it.** Without a correction for RNA content per cell type, an
   estimate is closer to the fraction of RNA contributed by each cell type than to the fraction of cells. Some
@@ -49,6 +56,9 @@
 
 ## 2. Reference
 
+*Read when:* you choose, build or quality-check a single-cell or single-nucleus reference for deconvolution; decide its
+tissue, region, donors, cell types, granularity or material (nuclei versus whole cells); or select marker genes from it.
+
 * `DECON-REFR-001` **Same tissue and, ideally, same region** as the bulk samples. Brain signatures are region-specific, and signatures
   from cultured cells perform worse [Sutton 2022].
 * `DECON-REFR-002` **Contains all cell types expected in the tissue**; missing types degrade every estimate [Avila Cobos 2020].
@@ -65,16 +75,23 @@
 
 ## 3. Data preparation
 
+*Read when:* you prepare bulk and reference matrices for deconvolution: match gene identifiers and annotation releases,
+choose raw counts, CPM, TPM or a log scale, or normalize the input of a method.
+
 * `DECON-PREP-001` **Use the input scale that each method documents.** Linear mixing models (NNLS, MuSiC, Bisque, BayesPrism) express
   a bulk profile as a weighted sum of cell-type profiles, which is additive only on the linear scale
   [Avila Cobos 2020]; some methods (hspe) are designed for log-scale input.
-* `DECON-PREP-002` Use the same gene identifiers and annotation release in reference and bulk; keep genes measured in both.
-* `DECON-PREP-003` Normalize only as the method requires: some take raw counts and normalize internally (Bisque, BayesPrism); for
-  methods without their own normalization, use counts per million (CPM) or transcripts per million (TPM)
-  consistently in bulk and reference. Never use VST (variance-stabilizing transformation) values, and never
+* `DECON-PREP-002` **Use the same gene identifiers and annotation release in reference and bulk; keep genes measured in
+  both.**
+* `DECON-PREP-003` **Normalize only as the method requires**: some take raw counts and normalize internally (Bisque,
+  BayesPrism); for methods without their own normalization, use counts per million (CPM) or transcripts per million
+  (TPM) consistently in bulk and reference. Never use VST (variance-stabilizing transformation) values, and never
   log-transformed values for a method that expects linear input.
 
 ## 4. Methods
+
+*Read when:* you choose, run or add a deconvolution method or baseline (Bisque, hspe, MuSiC, BayesPrism, NNLS,
+CIBERSORTx, deep learning); reference and bulk come from different platforms; or methods disagree.
 
 * `DECON-METH-001` **Default for brain tissue with an snRNA-seq reference: Bisque** (R, via script).
   * *Why:* in a postmortem prefrontal cortex benchmark validated against RNAScope/immunofluorescence, Bisque and hspe
@@ -91,14 +108,21 @@
     (§5). In spatial benchmarks a simple regression baseline outperformed almost half of dedicated methods
     [Sang-aram 2024], so a method that does not beat NNLS adds no accuracy on the validation criteria; keep it only for
     what else it gives (cell-type-specific expression, uncertainty).
-* `DECON-METH-003` Other methods: CIBERSORTx [Newman 2019] (successor of CIBERSORT [Newman 2015]), DWLS [Tsoucas 2019], SCDC [Dong 2020], SQUID [Avila Cobos 2023], deep
-  learning (Scaden, TAPE; Python) [Menden 2020; Chen 2022]. Use them when a benchmark on comparable data supports them.
-* `DECON-METH-004` Cross-platform settings (reference and bulk from different technologies) change rankings: SpatialDecon and
-  cell2location were the most consistent across platforms in one benchmark [Singh 2026].
-* `DECON-METH-005` There is no single best method across tissues and conditions [Jin 2021; Sturm 2019]; the choice is justified by
-  benchmarks on similar tissue or by local validation.
+* `DECON-METH-003` **Use other methods when a benchmark on comparable data supports them.** Other methods: CIBERSORTx
+  [Newman 2019] (successor of CIBERSORT [Newman 2015]), DWLS [Tsoucas 2019], SCDC [Dong 2020], SQUID [Avila Cobos 2023],
+  deep learning (Scaden, TAPE; Python) [Menden 2020; Chen 2022]. Use them when a benchmark on comparable data supports
+  them.
+* `DECON-METH-004` **Take cross-platform settings into account when choosing a method.** Cross-platform settings
+  (reference and bulk from different technologies) change rankings: SpatialDecon and cell2location were the most
+  consistent across platforms in one benchmark [Singh 2026].
+* `DECON-METH-005` **Justify the method choice by benchmarks on similar tissue or by local validation.** There is no
+  single best method across tissues and conditions [Jin 2021; Sturm 2019]; the choice is justified by benchmarks on
+  similar tissue or by local validation.
 
 ## 5. Validation
+
+*Read when:* you validate deconvolution estimates: build pseudobulk test samples, compare with histology, immunostaining
+or snRNA-seq proportions, run sanity checks, or decide which cell types' estimates can be reported or interpreted.
 
 * `DECON-VAL-001` **Pseudobulk validation**: build pseudobulk samples from reference donors **not used** to build the signature, with
   known composition, and compare estimates with the truth: correlation, absolute error and bias (mean signed error)
@@ -114,6 +138,9 @@
   validation, which MUST NOT be interpreted.
 
 ## 6. Using the estimates downstream
+
+*Read when:* you use estimated proportions downstream: as covariates in differential expression, in comparisons of
+composition between groups, or when you interpret cell-type-specific expression inferred from bulk.
 
 * `DECON-DOWN-001` **As covariates in DE (differential expression)**, estimated proportions reduce false associations caused by composition differences
   [Patrick 2020].
@@ -131,21 +158,31 @@
 
 ## 7. What to report
 
-1. `DECON-REP-001` Reference: source, tissue and region, number of donors and cells, cell-type annotation and granularity, processing.
-2. `DECON-REP-002` Marker selection method and number of genes per cell type.
-3. `DECON-REP-003` Bulk input scale and normalization.
-4. `DECON-REP-004` Methods, versions and parameters; baseline results.
-5. `DECON-REP-005` Validation design and error per cell type; cell types excluded from interpretation.
-6. `DECON-REP-006` Downstream use: whether DE was run with and without proportions, and the transformation used.
+*Read when:* you write the methods, results or report of a deconvolution analysis, or review one for completeness.
+
+1. `DECON-REP-001` **Reference:** source, tissue and region, number of donors and cells, cell-type annotation and
+   granularity, processing.
+2. `DECON-REP-002` **Marker selection method and number of genes per cell type.**
+3. `DECON-REP-003` **Bulk input scale and normalization.**
+4. `DECON-REP-004` **Methods, versions and parameters; baseline results.**
+5. `DECON-REP-005` **Validation design and error per cell type; cell types excluded from interpretation.**
+6. `DECON-REP-006` **Downstream use:** whether DE was run with and without proportions, and the transformation used.
 
 ## 8. Relation to spatial spot deconvolution
 
-* `DECON-SPAT-001` Transfers directly: complete, matched reference; documented input scale; validation with held-out data; the
-  estimand depends on the method (§1).
-* `DECON-SPAT-002` Differs: spots contain few cells, so sparsity and spatial smoothing matter; spatial methods (cell2location, RCTD)
-  model platform effects and per-spot detection [Kleshchevnikov 2022; Cable 2021]; see `SPATIAL_GUIDELINES.md` §7.
+*Read when:* you deconvolve spatial spots, or carry rules of this guide over to spatial data or spatial methods
+(cell2location, RCTD).
+
+* `DECON-SPAT-001` **Carry these rules over to spatial spot deconvolution.** Transfers directly: complete, matched
+  reference; documented input scale; validation with held-out data; the estimand depends on the method (§1).
+* `DECON-SPAT-002` **For what differs in spots, follow `SPATIAL_GUIDELINES.md` §7.** Differs: spots contain few cells,
+  so sparsity and spatial smoothing matter; spatial methods (cell2location, RCTD) model platform effects and per-spot
+  detection [Kleshchevnikov 2022; Cable 2021]; see `SPATIAL_GUIDELINES.md` §7.
 
 ## 9. Implementation
+
+*Read when:* you choose the package or language for a deconvolution method, or implement marker selection or the NNLS
+baseline in code.
 
 | Method | Language | Notes |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Microbial profiling of host RNA-seq leftovers: guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.2.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.0 (2026-12-03)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
@@ -10,6 +10,9 @@
 > `MPROF-CTRL-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
 ## 0. Scope and purpose
+
+*Read when:* you adopt this guide, decide whether a microbial analysis falls under it (host RNA-seq leftovers rather
+than metagenomics, amplicons, diagnostics or host DNA), choose its pipelines, or decide what to ask the user.
 
 * **What this guide covers.** Taxonomic profiling of the **non-host reads left over from host RNA-seq**: the reads
   of a human (or other host) RNA-seq library that do not align to the host after host removal. Typical inputs are
@@ -47,6 +50,9 @@
 
 ## 1. Claims and interpretation
 
+*Read when:* you plan what a microbial analysis of host RNA-seq will claim, interpret or write up microbial reads as
+detection, association or presence, or work with blood, brain, postmortem or tumour tissue.
+
 * `MPROF-CLAIM-001` **State the claim type before profiling.** (a) Technical QC: contaminants, mycoplasma, sample
   swaps, reagent signatures. (b) Association: a taxon's reads differ between conditions. (c) Presence: a microbe is
   in the tissue or fluid. Each type needs the evidence of the previous ones plus its own (§11).
@@ -78,6 +84,10 @@
 
 ## 2. Library protocol
 
+*Read when:* you record library metadata (read length, platform, index design, lane), compare microbial results across
+RNA-seq protocols (poly(A), rRNA-depleted, total, small RNA, exRNA) or across read lengths and platforms, see a taxon
+spread across the libraries of a lane, or profile biofluid, EV, cell-line or postmortem libraries.
+
 * `MPROF-PROT-001` **Record per library**: RNA selection (poly(A), rRNA depletion with kit and probe set, total RNA
   without depletion, small RNA), strandedness, read length, single or paired end, input amount, extraction kit and
   lot, library batch and sequencing run. Profiling results MUST be stratified by protocol or model it.
@@ -99,9 +109,9 @@
     total RNA protocols for biofluids recover many RNA classes from small volumes [Everaert 2019].
 * `MPROF-PROT-005` **Cell lines: screen non-host reads for mycoplasma and other culture contaminants** as claim type
   (a) [Olarerin-George 2015].
-* `MPROF-PROT-006` Cross-sample contamination of host libraries also exists: highly expressed, tissue-enriched genes
-  contaminate about 40% of GTEx samples at low level [Nieuwenhuis 2020]. The same routes can move microbial reads
-  between samples of a run; record the sequencing run and lane.
+* `MPROF-PROT-006` **Record the sequencing run and lane of every library.** Cross-sample contamination of host libraries
+  also exists: highly expressed, tissue-enriched genes contaminate about 40% of GTEx samples at low level [Nieuwenhuis
+  2020]. The same routes can move microbial reads between samples of a run; record the sequencing run and lane.
 * `MPROF-PROT-007` **Cohorts with several read lengths or platforms: record both per library, build Bracken per read
   length (`MPROF-DB-005`), calibrate per read length (§6) and model platform**; as a sensitivity analysis, trim all
   reads to the shortest length and profile again.
@@ -124,6 +134,9 @@
 | Postmortem tissue | Agonal and postmortem colonization | Postmortem interval [Pechal 2018] | Record and model the interval |
 
 ## 3. Design and controls
+
+*Read when:* you design a microbial profiling study or reanalyse public data without blanks: negative and positive
+controls, simulated reads, mock communities, batch layout and plate positions.
 
 * `MPROF-CTRL-001` **New studies MUST include negative controls** (extraction blanks and library blanks) in every
   extraction and library batch, sequenced and profiled with the same pipeline as the samples.
@@ -170,6 +183,10 @@
 
 ## 4. Host removal
 
+*Read when:* you remove host reads, choose host references or aligners, count host mitochondrial or rRNA reads, filter
+PhiX or vectors, handle paired-end mates, check reads assigned to retroviruses or other viruses against the host, or
+build or check the per-library read-count QC table.
+
 * `MPROF-HOST-001` **At least two host-removal passes with different aligners and references**, after adapter and
   quality trimming and low-complexity filtering: e.g. STAR against the primary assembly (the host analysis of
   `RNASEQ_BULK_GUIDELINES.md`), then bowtie2 or a dedicated tool against T2T-CHM13 and the primary assembly.
@@ -211,6 +228,9 @@
 
 ## 5. Reference databases
 
+*Read when:* you build, download, screen or document a classification database: reference sets, taxonomy dumps, the host
+genome, dereplication, protein accession maps, Bracken read lengths, manifests.
+
 * `MPROF-DB-001` **Freeze one reference set and build every profiler database from it** with an established pipeline
   (nf-core/createtaxdb, `CODE-PIPE-001`): accession list with versions, download date, NCBI taxonomy dump date.
   * *Why:* RefSeq grows faster in species than in genera, so newer database versions classify more reads but fewer
@@ -235,6 +255,10 @@
   input accession list, taxonomy dump date (`CODE-EXT-003`).
 
 ## 6. Profilers and parameter tiers
+
+*Read when:* you choose, configure or run profilers (Kraken2, Bracken, KrakenUniq, Centrifuge, ganon, KMCP, Kaiju,
+DIAMOND, MetaPhlAn) or nf-core/taxprofiler, pick parameters or a taxonomic rank, or calibrate settings and thresholds
+on synthetic reference panels and simulated libraries.
 
 * `MPROF-PROF-001` **Use profilers from different classification strategies**: nucleotide k-mer (Kraken2 with
   Bracken, KrakenUniq), nucleotide index or alignment (Centrifuge, ganon, KMCP) and protein (Kaiju, DIAMOND)
@@ -267,7 +291,7 @@
   cardinality estimate and does not filter anything [Breitwieser 2018].
   * Recipe: `recipes/microbial/krakenuniq.py` (`read_report`, `kmer_filter` with the thresholds of the tiers below;
     lenient uses 500).
-* `MPROF-PROF-007` Marker-gene profilers (MetaPhlAn [Blanco-Míguez 2023]) MAY be added as a further strategy. An
+* `MPROF-PROF-007` **Marker-gene profilers (MetaPhlAn [Blanco-Míguez 2023]) MAY be added as a further strategy.** An
   RNA-seq benchmark recommended Kraken2 complemented with MetaPhlAn [Jurado-Rueda 2023].
   * *Trade-off:* markers are protein-coding genes, so in RNA data their counts reflect expression, and rRNA reads,
     often the majority, are not used. Report MetaPhlAn as its own strategy in the vote (§9).
@@ -362,13 +386,16 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
 
 ## 7. Standardization
 
+*Read when:* you merge or summarize profiler outputs: taxpasta, counts at a rank, zeros versus failed runs, taxon names
+and identifiers, host and unclassified rows before a transformation.
+
 * `MPROF-STD-001` **Standardize all profiler outputs with taxpasta to one taxonomy** (the dump of `MPROF-DB-001`),
   keeping taxon identifier, name and rank [Beber 2023].
 * `MPROF-STD-002` **Check how each profiler reports counts** (reads assigned directly to a taxon, or cumulative over its
   subtree) before summarizing at a rank. In the ALS reprocessing (local experience), ganon tables needed the
   cumulative column and Centrifuge needed its own report arguments; both are recorded deviations (`CODE-PIPE-004`).
-* `MPROF-STD-003` **Keep three states apart: a count above 0; 0 (the profiler ran and did not report the taxon);
-  missing (the profiler failed or did not run on that sample).** Missing MUST NOT be set to 0 (`STAT-EXPL-002`).
+* `MPROF-STD-003` **Keep three states apart:** a count above 0; 0 (the profiler ran and did not report the taxon);
+  missing (the profiler failed or did not run on that sample). Missing MUST NOT be set to 0 (`STAT-EXPL-002`).
   * *Why:* merging the two inflates zeros for profilers that failed and hides failures.
   * Recipe: `recipes/microbial/counts.py` (`three_state_table` from long counts and a table of runs with status
     `ok`, `failed` or `not_run`).
@@ -380,6 +407,9 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
   * Recipe: `recipes/microbial/counts.py` (`remove_host_and_unclassified`, `per_million_nonhost`).
 
 ## 8. Quality control of the profiles
+
+*Read when:* profiler counts may track library depth or batch, you compare technical variables with condition, or you
+set a minimum abundance or detection threshold per profiler.
 
 * `MPROF-QC-001` **Report, per profiler, how assigned reads (total, host, non-host) relate to library depth and to the
   reads left after each host-removal step**; flag profilers whose non-host counts track depth more than the others,
@@ -403,6 +433,9 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
     threshold and its source per profiler).
 
 ## 9. Consensus across profilers
+
+*Read when:* you combine profilers into detections (votes, flag scores, pooled genome evidence), select taxa for
+references, filters or features, or run alternative filters as sensitivity analyses.
 
 * `MPROF-CONS-001` **A detection is a taxon that passes layer 0 (`MPROF-QC-003`) and one strategy from the menu
   below, chosen before the outcome is seen**, recorded as named parameters (`STAT-IMPL-003`). The agent asks the user
@@ -449,6 +482,9 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
 
 ## 10. Contaminants
 
+*Read when:* you look for reagent, laboratory, water or skin contaminants, with or without blanks or batch information,
+use decontam or similar tools, apply prevalence or abundance filters, or are about to report a genus.
+
 * `MPROF-CONT-001` **Base contaminant screen (MUST when batch or center information exists)**: flag taxa whose
   prevalence or abundance tracks technical batches (extraction, library, sequencing run, center) rather than donor or
   condition.
@@ -472,10 +508,14 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
   it is reported in a claim of type (b) or (c).
   * Recipe: `recipes/microbial/contaminants.py` (`annotate_genera` with the shipped list of the genera of Table 1 of
     [Salter 2014] and *Cutibacterium*; a project MAY extend it with the genera of its blanks).
-* `MPROF-CONT-005` Prevalence and abundance filters reduce technical noise and complement contaminant removal; they
-  do not replace it [Cao 2021].
+* `MPROF-CONT-005` **Use prevalence and abundance filters in addition to contaminant removal, not instead of it.**
+  Prevalence and abundance filters reduce technical noise and complement contaminant removal; they do not replace it
+  [Cao 2021].
 
 ## 11. Validation of candidate taxa
+
+*Read when:* a taxon is about to be reported in an association or presence claim: re-aligning its reads, checking
+coverage, transcript classes or how many donors carry it.
 
 * `MPROF-VAL-001` **Before a taxon is reported in a claim of type (b) or (c), confirm it at read level**: re-align its
   reads to its reference genomes and to the host; check breadth and evenness of coverage; check that reads do not pile
@@ -488,6 +528,10 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
   * *Why:* in blood, detected microbes were sporadic and rarely shared between individuals [Tan 2023].
 
 ## 12. Statistics
+
+*Read when:* you compare microbial profiles between conditions or donors: analysis plans, covariates, zeros,
+differential abundance, several profilers in one model, sparse taxa, beta diversity, batch-corrected tables,
+classifiers, sample exclusions.
 
 * `MPROF-STAT-001` **The unit is the donor.** Several tissues or libraries per donor are handled by a random effect or
   by aggregation (`STAT-DES-002`, `STAT-HIER-001`, `STAT-HIER-002`).
@@ -528,7 +572,7 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
   * *Why:* when most samples have zero reads, abundance models rest on the few samples where the taxon was found, and
     sporadic presence is what blood data show [Tan 2023].
 * `MPROF-STAT-009` **Beta diversity: Aitchison distance (Euclidean distance of CLR values) [Gloor 2017†], PERMANOVA
-  with the covariates of `MPROF-STAT-003` [Anderson 2001], and a test of homogeneity of dispersions [Anderson 2005].**
+  with the covariates of `MPROF-STAT-003` [Anderson 2001],** and a test of homogeneity of dispersions [Anderson 2005].
   A significant dispersion difference is reported, because PERMANOVA cannot separate a shift in location from a
   difference in spread.
 * `MPROF-STAT-010` **Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and meta-analysis, not for
@@ -552,6 +596,9 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
 
 ## 13. What to report
 
+*Read when:* you write the methods, results or supplementary data of a microbial profiling analysis, plot log-ratio
+values, or name the output files of results.
+
 * `MPROF-REP-001` **Methods**: protocol per library; controls and their results; host-removal steps with read counts
   (`MPROF-HOST-004`); database manifest (`MPROF-DB-006`); profilers, versions and tier; consensus strategy and
   contaminant rules with their parameters; validation of candidate taxa; statistical models with formulas and family
@@ -574,6 +621,9 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
 
 ## 14. Compute
 
+*Read when:* you run database builds or profiling on a cluster, launch a Nextflow controller, size batches and scratch
+space, or plan a cohort run.
+
 * `MPROF-HPC-001` **Database builds and profiling run as scheduler jobs, including the Nextflow controller**
   (`HPC-AGENT-001`, `HPC-WF-001`).
   * *Why:* in the ALS reprocessing (local experience), a controller on a login node ran out of memory while
@@ -585,6 +635,9 @@ truth, before any real profile is compared between conditions (`MPROF-PROF-004`)
   disk (local experience).
 
 ## 15. Worked example
+
+*Read when:* you want an example of the guide applied to a real cohort, or set up a reprocessing of postmortem bulk
+RNA-seq libraries.
 
 The ALS reprocessing of 2,394 postmortem CNS bulk RNA-seq libraries (project `ALS_NYGC_bulk_RNAseq`, local experience)
 applies this guide:
@@ -601,6 +654,8 @@ applies this guide:
   from an assembly other than the host-removal reference.
 
 ## 16. Implementation
+
+*Read when:* you are about to implement a step of the guide and need its tool or recipe.
 
 | Task | Tool or recipe |
 |---|---|
