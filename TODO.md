@@ -30,9 +30,23 @@ would go; remove an item in the change that completes it.
   (assembly of unmapped reads) are out of scope in 1.0.0. Recipes not yet written: read-level validation of candidate
   taxa pooled across samples (`MPROF-CONS-006`, `MPROF-VAL-001`) and the in silico controls (`MPROF-CTRL-003`,
   `MPROF-CTRL-004`), which wrap external simulators.
+- Routing format (pilot in `SCRNASEQ_GUIDELINES.md` 5.6.0): migrate the other guides, each added to `ROUTED` in
+  `tools/check_guides.py` when it passes. Rules without a bold headline at 2026-12-03: CODING 142, META_ANALYSIS 30,
+  SPATIAL 30, STATISTICS 24, RNASEQ_BULK 16, DECONVOLUTION 13, HPC 12, SEX_INFERENCE 12, SAMPLE_IDENTITY 9, AGENTIC 6,
+  MANUSCRIPT 4, MICROBIAL_PROFILING 3; 170 sections without a *Read when* line.
+- Routing format, then: write it as a rule in `CODING_GUIDELINES.md` §0 (extend `CODE-USE-008`, or a new rule) and
+  change the `AGENTS.md` template of §2 from reading whole guides to reading the generated core and the sections the
+  router selects, with stage checklists and a fresh-context review as backstops (`AGENTIC_GUIDELINES.md` §15).
+- `SCRNASEQ_GUIDELINES.md`: headlines that name a topic rather than a requirement (`SC-DES-004` *Single-donor
+  studies*, `SC-DES-006` *Cells or nuclei*, `SC-DATA-004` *Which layer each step reads*, `SC-CLUST-001` *Leiden*,
+  `SC-DE-002` *Pseudobulk procedure*): rewrite as requirements. Decide whether `SC-PC-006` and `SC-PC-007`
+  (rationale of `SC-PC-003` registered as rules) merge into `SC-PC-003`, which retires their identifiers (MAJOR).
 
 ## Tooling
 
+- `tools/build_core.py`: generate, from the guides a project adopts and its *Overrides*, the always-loaded core
+  (rules that apply to every task), the router (one row per section: guide, section, *Read when*) and the compact view
+  of each section (identifier, headline, *Deviate when*); CI checks that the generated files are current.
 - `tools/check_deviations.py`: read the `pipeline_deviations` block of `PROJECT_CONTEXT.md` (`CODE-PIPE-004`), check
   each typed return condition (`schema_accepts` against the `nextflow_schema.json` of a release, `first_release`,
   `pipeline_includes`, `issue_closed`) and list the deviations whose condition is met (`CODE-PIPE-005`); `manual`

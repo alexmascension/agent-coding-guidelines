@@ -1,154 +1,154 @@
 id	status	guide	summary
-AGT-BATCH-001	active	AGENTIC_GUIDELINES.md	A batch runs under a written brief: the question, the authorised scope, the budg
-AGT-BATCH-002	active	AGENTIC_GUIDELINES.md	Stop and report when the questions are answered, the budget is spent, or the nex
-AGT-BATCH-003	active	AGENTIC_GUIDELINES.md	Run a long batch in stages whose state lives on disk, so that each stage can sta
-AGT-BATCH-004	active	AGENTIC_GUIDELINES.md	The closing report states what was attempted, passed, failed and remains uncerta
-AGT-BATCH-005	active	AGENTIC_GUIDELINES.md	An unattended or scheduled agent has no one to approve its commands. Before sche
-AGT-BATCH-006	active	AGENTIC_GUIDELINES.md	MUST NOT rephrase, split or wrap a command to get past an approval prompt or a s
-AGT-BATCH-007	active	AGENTIC_GUIDELINES.md	Within an authorised batch, settle ambiguities of implementation and record each
-AGT-BATCH-008	active	AGENTIC_GUIDELINES.md	Within an authorised batch, do not stop to ask whether to continue. Progress goe
-AGT-BATCH-009	active	AGENTIC_GUIDELINES.md	The ledger is written as the work happens and outranks memory. One line per comp
-AGT-CHAL-001	active	AGENTIC_GUIDELINES.md	Before committing to a plan or reporting a finding, make one honest attempt to r
-AGT-CHAL-002	active	AGENTIC_GUIDELINES.md	For results others will build on, use a reviewer with a fresh context (a subagen
-AGT-CHAL-003	active	AGENTIC_GUIDELINES.md	Treat adversarial or delegated output as raw material. Report "the reviewer argu
-AGT-CHAL-004	active	AGENTIC_GUIDELINES.md	Hold positions on merit. When a challenge fails, keep the position and say why; 
-AGT-CLAIM-001	active	AGENTIC_GUIDELINES.md	Bound universal and negative claims by what was checked: "no caller was found in
-AGT-CLAIM-002	active	AGENTIC_GUIDELINES.md	MUST NOT assert an absence from a single search. A failed search and an empty on
-AGT-CLAIM-003	active	AGENTIC_GUIDELINES.md	Regenerate each reported number from its source when writing it; MUST NOT copy i
-AGT-CLAIM-004	active	AGENTIC_GUIDELINES.md	State which kind of evidence a result provides: reproducibility (the recorded pr
-AGT-CLAIM-005	active	AGENTIC_GUIDELINES.md	Label exploratory results as exploratory. A criterion chosen after seeing the ou
-AGT-CLAIM-006	active	AGENTIC_GUIDELINES.md	A report leads with the outcome, in words the user could repeat to someone outsi
-AGT-CLAIM-007	active	AGENTIC_GUIDELINES.md	Use the reader's words, not the session's. Replace labels coined during the work
-AGT-CLAIM-008	active	AGENTIC_GUIDELINES.md	Report every failure observed during the work, including failures the agent did 
-AGT-DEL-001	active	AGENTIC_GUIDELINES.md	Delegate by kind of work. Mechanical, well-specified work (searching, extracting
-AGT-DEL-002	active	AGENTIC_GUIDELINES.md	A delegation brief carries its own authority: the question, the sources, what th
-AGT-DEL-003	active	AGENTIC_GUIDELINES.md	Do not assume that a subagent sees the project's instructions. What a subagent i
-AGT-DEL-004	active	AGENTIC_GUIDELINES.md	Judge a subagent by what it produced, not by its report that it finished. Check 
-AGT-DEL-005	active	AGENTIC_GUIDELINES.md	Check long lists of independent items one item per fresh context: claims against
-AGT-DEL-006	active	AGENTIC_GUIDELINES.md	Use a subagent for substantial reading that would otherwise fill the main contex
-AGT-DEL-007	active	AGENTIC_GUIDELINES.md	Construct the subagent's context; never pass the session's history. The dispatch
-AGT-DEL-008	active	AGENTIC_GUIDELINES.md	Workers report to a contract. The full report goes to the named file; the reply 
-AGT-DEL-009	active	AGENTIC_GUIDELINES.md	Workers do not dispatch further agents, neither helpers nor reviewers, unless th
-AGT-DEL-010	active	AGENTIC_GUIDELINES.md	Run agents in parallel only on independent problems: no shared files, outputs or
-AGT-DEL-011	active	AGENTIC_GUIDELINES.md	Choose models by the number of turns, not by the price per token (refines AGT-DE
-AGT-EVID-001	active	AGENTIC_GUIDELINES.md	MUST NOT argue from memory about an artefact that can be read. Read the file, ta
-AGT-EVID-002	active	AGENTIC_GUIDELINES.md	Check that a file or resource named in a request exists and matches its descript
-AGT-EVID-003	active	AGENTIC_GUIDELINES.md	Look up any tool, version, method, model or paper that cannot be placed with con
-AGT-EVID-004	active	AGENTIC_GUIDELINES.md	Prefer primary sources, and trace derived material to them. Summaries, notes, ha
-AGT-EVID-005	active	AGENTIC_GUIDELINES.md	A status file, meeting note or handoff is a dated snapshot, not evidence of the 
-AGT-EVID-006	active	AGENTIC_GUIDELINES.md	Read papers and long documents as text converted on the machine (the LaTeX sourc
-AGT-EVID-007	active	AGENTIC_GUIDELINES.md	Read the current text of an instruction before applying it: the guideline sectio
-AGT-INSTR-001	active	AGENTIC_GUIDELINES.md	Write an instruction to correct an observed failure. First observe what the agen
+AGT-BATCH-001	active	AGENTIC_GUIDELINES.md	A batch runs under a written brief
+AGT-BATCH-002	active	AGENTIC_GUIDELINES.md	Stop and report
+AGT-BATCH-003	active	AGENTIC_GUIDELINES.md	Run a long batch in stages whose state lives on disk
+AGT-BATCH-004	active	AGENTIC_GUIDELINES.md	The closing report states what was attempted, passed, failed and remains uncertain
+AGT-BATCH-005	active	AGENTIC_GUIDELINES.md	An unattended or scheduled agent has no one to approve its commands.
+AGT-BATCH-006	active	AGENTIC_GUIDELINES.md	MUST NOT rephrase, split or wrap a command to get past an approval prompt or a safeguard
+AGT-BATCH-007	active	AGENTIC_GUIDELINES.md	Within an authorised batch, settle ambiguities of implementation and record each decision as a ruling.
+AGT-BATCH-008	active	AGENTIC_GUIDELINES.md	Within an authorised batch, do not stop to ask whether to continue.
+AGT-BATCH-009	active	AGENTIC_GUIDELINES.md	The ledger is written as the work happens and outranks memory.
+AGT-CHAL-001	active	AGENTIC_GUIDELINES.md	Before committing to a plan or reporting a finding, make one honest attempt to refute it.
+AGT-CHAL-002	active	AGENTIC_GUIDELINES.md	For results others will build on, use a reviewer with a fresh context
+AGT-CHAL-003	active	AGENTIC_GUIDELINES.md	Treat adversarial or delegated output as raw material.
+AGT-CHAL-004	active	AGENTIC_GUIDELINES.md	Hold positions on merit.
+AGT-CLAIM-001	active	AGENTIC_GUIDELINES.md	Bound universal and negative claims by what was checked
+AGT-CLAIM-002	active	AGENTIC_GUIDELINES.md	MUST NOT assert an absence from a single search.
+AGT-CLAIM-003	active	AGENTIC_GUIDELINES.md	Regenerate each reported number from its source when writing it
+AGT-CLAIM-004	active	AGENTIC_GUIDELINES.md	State which kind of evidence a result provides
+AGT-CLAIM-005	active	AGENTIC_GUIDELINES.md	Label exploratory results as exploratory.
+AGT-CLAIM-006	active	AGENTIC_GUIDELINES.md	A report leads with the outcome
+AGT-CLAIM-007	active	AGENTIC_GUIDELINES.md	Use the reader's words, not the session's.
+AGT-CLAIM-008	active	AGENTIC_GUIDELINES.md	Report every failure observed during the work
+AGT-DEL-001	active	AGENTIC_GUIDELINES.md	Delegate by kind of work.
+AGT-DEL-002	active	AGENTIC_GUIDELINES.md	A delegation brief carries its own authority
+AGT-DEL-003	active	AGENTIC_GUIDELINES.md	Do not assume that a subagent sees the project's instructions.
+AGT-DEL-004	active	AGENTIC_GUIDELINES.md	Judge a subagent by what it produced, not by its report that it finished.
+AGT-DEL-005	active	AGENTIC_GUIDELINES.md	Check long lists of independent items one item per fresh context
+AGT-DEL-006	active	AGENTIC_GUIDELINES.md	Use a subagent for substantial reading
+AGT-DEL-007	active	AGENTIC_GUIDELINES.md	Construct the subagent's context; never pass the session's history.
+AGT-DEL-008	active	AGENTIC_GUIDELINES.md	Workers report to a contract.
+AGT-DEL-009	active	AGENTIC_GUIDELINES.md	Workers do not dispatch further agents
+AGT-DEL-010	active	AGENTIC_GUIDELINES.md	Run agents in parallel only on independent problems
+AGT-DEL-011	active	AGENTIC_GUIDELINES.md	Choose models by the number of turns, not by the price per token
+AGT-EVID-001	active	AGENTIC_GUIDELINES.md	MUST NOT argue from memory about an artefact that can be read.
+AGT-EVID-002	active	AGENTIC_GUIDELINES.md	Check that a file or resource named in a request exists and matches its description
+AGT-EVID-003	active	AGENTIC_GUIDELINES.md	Look up any tool, version, method, model or paper that cannot be placed with confidence
+AGT-EVID-004	active	AGENTIC_GUIDELINES.md	Prefer primary sources, and trace derived material to them.
+AGT-EVID-005	active	AGENTIC_GUIDELINES.md	A status file, meeting note or handoff is a dated snapshot
+AGT-EVID-006	active	AGENTIC_GUIDELINES.md	Read papers and long documents as text converted on the machine
+AGT-EVID-007	active	AGENTIC_GUIDELINES.md	Read the current text of an instruction before applying it
+AGT-INSTR-001	active	AGENTIC_GUIDELINES.md	Write an instruction to correct an observed failure.
 AGT-INSTR-002	active	AGENTIC_GUIDELINES.md	Match the form of the instruction to the failure.
-AGT-INSTR-003	active	AGENTIC_GUIDELINES.md	Keep a working instruction short and unqualified. Do not append nuance clauses (
-AGT-INSTR-004	active	AGENTIC_GUIDELINES.md	Test the wording against behaviour before relying on it. Use fresh-context sampl
-AGT-INSTR-005	active	AGENTIC_GUIDELINES.md	A description used to decide whether to read an instruction says when it applies
-AGT-INSTR-006	active	AGENTIC_GUIDELINES.md	Automate what can be checked mechanically. A constraint that a script can verify
-AGT-INSTR-007	active	AGENTIC_GUIDELINES.md	Use persuasive framing only where it serves the user. Firm language and commitme
-AGT-INSTR-008	active	AGENTIC_GUIDELINES.md	A proposed change to shared instructions states the case that motivated it and w
-AGT-INTENT-001	active	AGENTIC_GUIDELINES.md	Start with a private check: what do I know about what the user wants, and why? I
-AGT-INTENT-002	active	AGENTIC_GUIDELINES.md	Look before you ask. Read what the user referred to (files, a plan, earlier conv
-AGT-INTENT-003	active	AGENTIC_GUIDELINES.md	Make the first message move the work forward. When the user has described what t
-AGT-INTENT-004	active	AGENTIC_GUIDELINES.md	Ask one question per message, open before closed. Ask open questions first and o
-AGT-INTENT-005	active	AGENTIC_GUIDELINES.md	Play back what you understood, in parts. As soon as one part is understood (its 
-AGT-INTENT-006	active	AGENTIC_GUIDELINES.md	Lay out the approaches before writing anything up. Generate several real ways of
-AGT-INTENT-007	active	AGENTIC_GUIDELINES.md	Size the work and write it down. Say how big the work is, in plain words; the us
-AGT-INTENT-008	active	AGENTIC_GUIDELINES.md	Check a project's design with a fresh reader before handing it over. A reviewer 
-AGT-INTENT-009	active	AGENTIC_GUIDELINES.md	MUST NOT build a project before the user has approved its written design. Buildi
-AGT-INTENT-010	active	AGENTIC_GUIDELINES.md	Offer a throwaway spike when building is the cheapest way to learn. A quick prot
-AGT-LOOP-001	active	AGENTIC_GUIDELINES.md	When stuck, change the question, not the effort. Re-running a failing approach h
-AGT-LOOP-002	active	AGENTIC_GUIDELINES.md	After two or three rounds of revision, check whether the loop converges (rounds 
-AGT-LOOP-003	active	AGENTIC_GUIDELINES.md	Check for drift from the original motivation: complete the sentence "this versio
-AGT-LOOP-004	active	AGENTIC_GUIDELINES.md	Triage an idea before investing substantial compute or time in it. Write down th
-AGT-LOOP-005	active	AGENTIC_GUIDELINES.md	Fix predictions before the pilot: the predicted direction and rough size of the 
+AGT-INSTR-003	active	AGENTIC_GUIDELINES.md	Keep a working instruction short and unqualified.
+AGT-INSTR-004	active	AGENTIC_GUIDELINES.md	Test the wording against behaviour before relying on it.
+AGT-INSTR-005	active	AGENTIC_GUIDELINES.md	A description used to decide whether to read an instruction says when it applies, not what it says.
+AGT-INSTR-006	active	AGENTIC_GUIDELINES.md	Automate what can be checked mechanically.
+AGT-INSTR-007	active	AGENTIC_GUIDELINES.md	Use persuasive framing only where it serves the user.
+AGT-INSTR-008	active	AGENTIC_GUIDELINES.md	A proposed change to shared instructions states the case that motivated it and who drafted it.
+AGT-INTENT-001	active	AGENTIC_GUIDELINES.md	Start with a private check: what do I know about what the user wants, and why?
+AGT-INTENT-002	active	AGENTIC_GUIDELINES.md	Look before you ask.
+AGT-INTENT-003	active	AGENTIC_GUIDELINES.md	Make the first message move the work forward.
+AGT-INTENT-004	active	AGENTIC_GUIDELINES.md	Ask one question per message, open before closed.
+AGT-INTENT-005	active	AGENTIC_GUIDELINES.md	Play back what you understood, in parts.
+AGT-INTENT-006	active	AGENTIC_GUIDELINES.md	Lay out the approaches before writing anything up.
+AGT-INTENT-007	active	AGENTIC_GUIDELINES.md	Size the work and write it down.
+AGT-INTENT-008	active	AGENTIC_GUIDELINES.md	Check a project's design with a fresh reader before handing it over.
+AGT-INTENT-009	active	AGENTIC_GUIDELINES.md	MUST NOT build a project before the user has approved its written design.
+AGT-INTENT-010	active	AGENTIC_GUIDELINES.md	Offer a throwaway spike when building is the cheapest way to learn.
+AGT-LOOP-001	active	AGENTIC_GUIDELINES.md	When stuck, change the question, not the effort.
+AGT-LOOP-002	active	AGENTIC_GUIDELINES.md	After two or three rounds of revision, check whether the loop converges
+AGT-LOOP-003	active	AGENTIC_GUIDELINES.md	Check for drift from the original motivation
+AGT-LOOP-004	active	AGENTIC_GUIDELINES.md	Triage an idea before investing substantial compute or time in it.
+AGT-LOOP-005	active	AGENTIC_GUIDELINES.md	Fix predictions before the pilot
 AGT-LOOP-006	active	AGENTIC_GUIDELINES.md	After three failed attempts at the same problem, stop and question the approach.
-AGT-PLAN-001	active	AGENTIC_GUIDELINES.md	A plan records the decisions the implementer cannot make alone: which files are 
-AGT-PLAN-002	active	AGENTIC_GUIDELINES.md	Tasks are the smallest units that carry their own check and are worth reviewing 
-AGT-PLAN-003	active	AGENTIC_GUIDELINES.md	A specification's silence is not permission. List the inputs and conditions the 
-AGT-PLAN-004	active	AGENTIC_GUIDELINES.md	Review the plan against its specification before handing it over: every requirem
-AGT-PLAN-005	active	AGENTIC_GUIDELINES.md	Execute from the plan, not from memory. Read each task's text before doing it
-AGT-PRIV-001	active	AGENTIC_GUIDELINES.md	Whatever an agent reads is sent to its model provider. Before reading, uploading
-AGT-PRIV-002	active	AGENTIC_GUIDELINES.md	MUST NOT read individual-level controlled-access or personal data into the agent
-AGT-PRIV-003	active	AGENTIC_GUIDELINES.md	MUST NOT send a manuscript, grant application or report received for confidentia
-AGT-PRIV-004	active	AGENTIC_GUIDELINES.md	SHOULD NOT send the full text of a subscription paper to an AI service. Use an o
-AGT-PROP-001	active	AGENTIC_GUIDELINES.md	Scale the rigour of this guide to the cost of being wrong. Ask what a mistake wo
-AGT-PROP-002	active	AGENTIC_GUIDELINES.md	Within a task, spend the effort where the risk is: on the parts the scope flagge
+AGT-PLAN-001	active	AGENTIC_GUIDELINES.md	A plan records the decisions the implementer cannot make alone
+AGT-PLAN-002	active	AGENTIC_GUIDELINES.md	Tasks are the smallest units that carry their own check and are worth reviewing separately
+AGT-PLAN-003	active	AGENTIC_GUIDELINES.md	A specification's silence is not permission.
+AGT-PLAN-004	active	AGENTIC_GUIDELINES.md	Review the plan against its specification before handing it over
+AGT-PLAN-005	active	AGENTIC_GUIDELINES.md	Execute from the plan, not from memory.
+AGT-PRIV-001	active	AGENTIC_GUIDELINES.md	Whatever an agent reads is sent to its model provider.
+AGT-PRIV-002	active	AGENTIC_GUIDELINES.md	MUST NOT read individual-level controlled-access or personal data into the agent's context
+AGT-PRIV-003	active	AGENTIC_GUIDELINES.md	MUST NOT send a manuscript, grant application or report received for confidential review to any AI service.
+AGT-PRIV-004	active	AGENTIC_GUIDELINES.md	SHOULD NOT send the full text of a subscription paper to an AI service.
+AGT-PROP-001	active	AGENTIC_GUIDELINES.md	Scale the rigour of this guide to the cost of being wrong.
+AGT-PROP-002	active	AGENTIC_GUIDELINES.md	Within a task, spend the effort where the risk is
 AGT-REP-001	active	AGENTIC_GUIDELINES.md	The handoff files in use (§11, sessions and handoffs) and the workstream that ow
 AGT-REP-002	active	AGENTIC_GUIDELINES.md	Standing authorisations for batches (§8, unattended and batch work), with their 
 AGT-REP-003	active	AGENTIC_GUIDELINES.md	Material the agent must not read and why (§10, confidential and licensed materia
 AGT-REP-004	active	AGENTIC_GUIDELINES.md	The models or model tiers used for delegation, if the project fixes them (§9, de
 AGT-REP-005	active	AGENTIC_GUIDELINES.md	Where design documents (§13), plans (§14) and the ledgers of batches (§8) are ke
 AGT-REP-006	active	AGENTIC_GUIDELINES.md	The logbook outside the project, if one is kept (§11, AGT-SESS-007): its locatio
-AGT-REV-001	active	AGENTIC_GUIDELINES.md	Review delegated work, and any result before it is integrated, with a fresh-cont
-AGT-REV-002	active	AGENTIC_GUIDELINES.md	A review states its findings so they can be acted on. Strengths first, briefly; 
-AGT-REV-003	active	AGENTIC_GUIDELINES.md	MUST NOT pre-judge findings in a reviewer's brief. A brief that contains "do not
-AGT-REV-004	active	AGENTIC_GUIDELINES.md	Receive feedback by checking it. Read all of it; restate each requirement; check
-AGT-REV-005	active	AGENTIC_GUIDELINES.md	Reply with the fix or the objection, not with agreement or thanks ("You're absol
-AGT-REV-006	active	AGENTIC_GUIDELINES.md	Check external suggestions before adopting them. Is it correct for this project 
-AGT-SCOPE-001	active	AGENTIC_GUIDELINES.md	Before substantive work, state the goal in one sentence and what "done" will loo
-AGT-SCOPE-002	active	AGENTIC_GUIDELINES.md	List the main risks, not only the steps: the assumptions being made, the two or 
-AGT-SCOPE-003	active	AGENTIC_GUIDELINES.md	Before an expensive run, decide what it must keep for its result to be checked a
-AGT-SESS-001	active	AGENTIC_GUIDELINES.md	Keep the changing state of the project in a handoff file, handoffs/CURRENT.md: t
-AGT-SESS-002	active	AGENTIC_GUIDELINES.md	A new session reads the handoff first and checks it against the live state (git 
-AGT-SESS-003	active	AGENTIC_GUIDELINES.md	Update the handoff whenever that state changes, keeping the previous version (in
-AGT-SESS-004	active	AGENTIC_GUIDELINES.md	Parallel lines of work keep one handoff each, handoffs/<workstream>.md, rewritte
-AGT-SESS-005	active	AGENTIC_GUIDELINES.md	The conversation is not the archive. Sources, scripts, outputs, decisions and le
-AGT-SESS-006	active	AGENTIC_GUIDELINES.md	When the task changes during a long session, update the handoff and propose a fr
-AGT-SESS-007	active	AGENTIC_GUIDELINES.md	If the project's instructions name a logbook kept outside the project (AGT-REP-0
-AGT-SESS-008	active	AGENTIC_GUIDELINES.md	When the session cannot write to the logbook, write the update as a handoff in t
-AGT-SESS-009	active	AGENTIC_GUIDELINES.md	Every reply that closes a unit of work in such a project ends with a logbook lin
-AGT-USER-001	active	AGENTIC_GUIDELINES.md	A question about the work is not a change request. When the user asks a question
-AGT-USER-002	active	AGENTIC_GUIDELINES.md	Do the work before handing a step to the user. Before asking for a file, search 
-AGT-USER-003	active	AGENTIC_GUIDELINES.md	Put decisions so they can be answered. One or two decisions go in the reply, eac
-AGT-USER-004	active	AGENTIC_GUIDELINES.md	Record each substantive decision in the decisions log when it is made: the date,
-AGT-USER-005	active	AGENTIC_GUIDELINES.md	Turn a correction into a rule at the narrowest scope where it applies. The fix f
+AGT-REV-001	active	AGENTIC_GUIDELINES.md	Review delegated work, and any result before it is integrated, with a fresh-context reviewer.
+AGT-REV-002	active	AGENTIC_GUIDELINES.md	A review states its findings so they can be acted on.
+AGT-REV-003	active	AGENTIC_GUIDELINES.md	MUST NOT pre-judge findings in a reviewer's brief.
+AGT-REV-004	active	AGENTIC_GUIDELINES.md	Receive feedback by checking it.
+AGT-REV-005	active	AGENTIC_GUIDELINES.md	Reply with the fix or the objection, not with agreement or thanks
+AGT-REV-006	active	AGENTIC_GUIDELINES.md	Check external suggestions before adopting them.
+AGT-SCOPE-001	active	AGENTIC_GUIDELINES.md	Before substantive work, state the goal in one sentence and what "done" will look like
+AGT-SCOPE-002	active	AGENTIC_GUIDELINES.md	List the main risks, not only the steps
+AGT-SCOPE-003	active	AGENTIC_GUIDELINES.md	Before an expensive run, decide what it must keep
+AGT-SESS-001	active	AGENTIC_GUIDELINES.md	Keep the changing state of the project in a handoff file
+AGT-SESS-002	active	AGENTIC_GUIDELINES.md	A new session reads the handoff first and checks it against the live state
+AGT-SESS-003	active	AGENTIC_GUIDELINES.md	Update the handoff whenever that state changes
+AGT-SESS-004	active	AGENTIC_GUIDELINES.md	Parallel lines of work keep one handoff each
+AGT-SESS-005	active	AGENTIC_GUIDELINES.md	The conversation is not the archive.
+AGT-SESS-006	active	AGENTIC_GUIDELINES.md	When the task changes during a long session, update the handoff and propose a fresh session.
+AGT-SESS-007	active	AGENTIC_GUIDELINES.md	If the project's instructions name a logbook kept outside the project
+AGT-SESS-008	active	AGENTIC_GUIDELINES.md	When the session cannot write to the logbook
+AGT-SESS-009	active	AGENTIC_GUIDELINES.md	Every reply that closes a unit of work in such a project ends with a logbook line
+AGT-USER-001	active	AGENTIC_GUIDELINES.md	A question about the work is not a change request.
+AGT-USER-002	active	AGENTIC_GUIDELINES.md	Do the work before handing a step to the user.
+AGT-USER-003	active	AGENTIC_GUIDELINES.md	Put decisions so they can be answered.
+AGT-USER-004	active	AGENTIC_GUIDELINES.md	Record each substantive decision in the decisions log when it is made
+AGT-USER-005	active	AGENTIC_GUIDELINES.md	Turn a correction into a rule at the narrowest scope where it applies.
 AGT-VER-001	active	AGENTIC_GUIDELINES.md	Verify against the intended outcome, not against a rule written to stand for it.
-AGT-VER-002	active	AGENTIC_GUIDELINES.md	A finished process is not a result. A zero exit code, a completed job or a well-
-AGT-VER-003	active	AGENTIC_GUIDELINES.md	MUST NOT loosen an acceptance criterion, expected value or test to obtain a pass
-AGT-VER-004	active	AGENTIC_GUIDELINES.md	Before fixing a discrepancy, read the underlying material to choose the referenc
-AGT-VER-005	active	AGENTIC_GUIDELINES.md	Test that the workflow refuses bad input, with negative controls, known cases or
-AGT-VER-006	active	AGENTIC_GUIDELINES.md	Every claim of progress or completion maps to an observation made in this sessio
-AGT-VER-007	active	AGENTIC_GUIDELINES.md	Run the check that proves a statement about the work before making it. Name the 
-AGT-VER-008	active	AGENTIC_GUIDELINES.md	Check completion against the request, item by item. Re-read the request, plan or
-AGT-VER-009	active	AGENTIC_GUIDELINES.md	A check proves the state it ran on. Run the checks on what is delivered or integ
-BULK-DE-001	active	RNASEQ_BULK_GUIDELINES.md	Default in Python: pydeseq2 [Muzellec 2023]; R options: DESeq2 [Love 2014†; Love
-BULK-DE-002	active	RNASEQ_BULK_GUIDELINES.md	Wald test for a two-level contrast; likelihood-ratio test for factors with sever
-BULK-DE-003	active	RNASEQ_BULK_GUIDELINES.md	Shrunken log fold changes for ranking and plots [Zhu 2018†]; keep unshrunken est
-BULK-DE-004	active	RNASEQ_BULK_GUIDELINES.md	Minimum effect: test against a threshold (lfcThreshold, TREAT) rather than filte
-BULK-DE-005	active	RNASEQ_BULK_GUIDELINES.md	Large human cohorts: run a global-null diagnostic by repeating the whole analysi
+AGT-VER-002	active	AGENTIC_GUIDELINES.md	A finished process is not a result.
+AGT-VER-003	active	AGENTIC_GUIDELINES.md	MUST NOT loosen an acceptance criterion, expected value or test to obtain a pass.
+AGT-VER-004	active	AGENTIC_GUIDELINES.md	Before fixing a discrepancy, read the underlying material to choose the reference point.
+AGT-VER-005	active	AGENTIC_GUIDELINES.md	Test that the workflow refuses bad input
+AGT-VER-006	active	AGENTIC_GUIDELINES.md	Every claim of progress or completion maps to an observation made in this session
+AGT-VER-007	active	AGENTIC_GUIDELINES.md	Run the check that proves a statement about the work before making it.
+AGT-VER-008	active	AGENTIC_GUIDELINES.md	Check completion against the request, item by item.
+AGT-VER-009	active	AGENTIC_GUIDELINES.md	A check proves the state it ran on.
+BULK-DE-001	active	RNASEQ_BULK_GUIDELINES.md	Default in Python: pydeseq2
+BULK-DE-002	active	RNASEQ_BULK_GUIDELINES.md	Wald test
+BULK-DE-003	active	RNASEQ_BULK_GUIDELINES.md	Shrunken log fold changes
+BULK-DE-004	active	RNASEQ_BULK_GUIDELINES.md	Minimum effect
+BULK-DE-005	active	RNASEQ_BULK_GUIDELINES.md	Large human cohorts
 BULK-DE-006	active	RNASEQ_BULK_GUIDELINES.md	Results table: gene_id, gene_symbol, base_mean, log2_fold_change, lfc_se, log2_f
 BULK-DE-007	active	RNASEQ_BULK_GUIDELINES.md	Recipe: recipes/bulk/deseq2.py (pydeseq2 with this results table, minimum-effect
-BULK-DES-001	active	RNASEQ_BULK_GUIDELINES.md	The experimental unit is the biological sample; technical replicates (re-sequenc
-BULK-DES-002	active	RNASEQ_BULK_GUIDELINES.md	Plan at least 6 biological replicates per group for a general DE (differential e
-BULK-DES-003	active	RNASEQ_BULK_GUIDELINES.md	More replicates rather than more depth beyond about 20 million reads per sample 
-BULK-DES-004	active	RNASEQ_BULK_GUIDELINES.md	Balance technical factors across conditions (extraction, library and sequencing 
-BULK-DES-005	active	RNASEQ_BULK_GUIDELINES.md	Record sex, age and other biological covariates and plan them in the model.
-BULK-ENR-001	active	RNASEQ_BULK_GUIDELINES.md	Ranked tests (GSEA, gene set enrichment analysis) on all tested genes ranked by 
-BULK-ENR-002	active	RNASEQ_BULK_GUIDELINES.md	Over-representation analysis with the tested genes as background (STATISTICS_GUI
-BULK-ENR-003	active	RNASEQ_BULK_GUIDELINES.md	Length and detection bias:
-BULK-ENR-004	active	RNASEQ_BULK_GUIDELINES.md	Inter-gene correlation: tests that permute genes assume genes are independent; c
-BULK-ENR-005	active	RNASEQ_BULK_GUIDELINES.md	Pathway and transcription-factor activity ("footprints") with decoupler [Badia-i
+BULK-DES-001	active	RNASEQ_BULK_GUIDELINES.md	The experimental unit is the biological sample
+BULK-DES-002	active	RNASEQ_BULK_GUIDELINES.md	Plan at least 6 biological replicates per group
+BULK-DES-003	active	RNASEQ_BULK_GUIDELINES.md	More replicates rather than more depth
+BULK-DES-004	active	RNASEQ_BULK_GUIDELINES.md	Balance technical factors across conditions
+BULK-DES-005	active	RNASEQ_BULK_GUIDELINES.md	Record sex, age and other biological covariates
+BULK-ENR-001	active	RNASEQ_BULK_GUIDELINES.md	Ranked tests (GSEA, gene set enrichment analysis)
+BULK-ENR-002	active	RNASEQ_BULK_GUIDELINES.md	Over-representation analysis
+BULK-ENR-003	active	RNASEQ_BULK_GUIDELINES.md	Length and detection bias
+BULK-ENR-004	active	RNASEQ_BULK_GUIDELINES.md	Inter-gene correlation
+BULK-ENR-005	active	RNASEQ_BULK_GUIDELINES.md	Pathway and transcription-factor activity ("footprints")
 BULK-ENR-006	active	RNASEQ_BULK_GUIDELINES.md	Record the gene-set database and release; for mouse, use mouse collections or on
 BULK-ENR-007	active	RNASEQ_BULK_GUIDELINES.md	A practical protocol for the full workflow is given in [Reimand 2019].
-BULK-EXPL-001	active	RNASEQ_BULK_GUIDELINES.md	Transformation for PCA (principal component analysis), heatmaps and clustering: 
-BULK-EXPL-002	active	RNASEQ_BULK_GUIDELINES.md	PCA on the top ~500 variable genes, coloured by condition and by every technical
+BULK-EXPL-001	active	RNASEQ_BULK_GUIDELINES.md	Transformation for PCA (principal component analysis), heatmaps and clustering: VST (variance-stabilizing transformation)
+BULK-EXPL-002	active	RNASEQ_BULK_GUIDELINES.md	PCA
 BULK-EXPL-003	active	RNASEQ_BULK_GUIDELINES.md	Samples that separate by a technical variable are a modelling problem (§7), not 
-BULK-HF-001	active	RNASEQ_BULK_GUIDELINES.md	Known covariates first: batch, platform, sex, age, and RNA quality (RIN), plus p
-BULK-HF-002	active	RNASEQ_BULK_GUIDELINES.md	Hidden factors MAY be estimated and added as covariates, with every biological v
-BULK-HF-003	active	RNASEQ_BULK_GUIDELINES.md	Number of factors: use the method's estimate (num.sv in SVA; for RUV, choose $k$
-BULK-HF-004	active	RNASEQ_BULK_GUIDELINES.md	MUST NOT use batch-corrected matrices for testing; model batch as a covariate on
-BULK-NORM-001	active	RNASEQ_BULK_GUIDELINES.md	Filter low-count genes with a design-based rule, e.g. a minimum count (around 10
-BULK-NORM-002	active	RNASEQ_BULK_GUIDELINES.md	Use the normalization of the DE method: median-of-ratios (DESeq2, pydeseq2) [And
-BULK-NORM-003	active	RNASEQ_BULK_GUIDELINES.md	Gene length bias can be sample-specific and is not removed by TMM, median-of-rat
-BULK-QUANT-001	active	RNASEQ_BULK_GUIDELINES.md	Default: nf-core/rnaseq with --aligner star_salmon [Ewels 2020], pinned to a rel
-BULK-QUANT-002	active	RNASEQ_BULK_GUIDELINES.md	Salmon options: --seqBias --gcBias always; --numGibbsSamples 20 (or bootstraps) 
-BULK-QUANT-003	active	RNASEQ_BULK_GUIDELINES.md	Transcript to gene: aggregate with tximport [Soneson 2016a].
-BULK-QUANT-004	active	RNASEQ_BULK_GUIDELINES.md	DE tools take counts, never TPM (transcripts per million), FPKM (fragments per k
-BULK-QUANT-005	active	RNASEQ_BULK_GUIDELINES.md	Archived genome alignments (HPC_GUIDELINES.md §2, HPC-FLOW-006) SHOULD keep the 
-BULK-REF-001	active	RNASEQ_BULK_GUIDELINES.md	One genome build and one annotation release for all samples, recorded in PROJECT
-BULK-REF-002	active	RNASEQ_BULK_GUIDELINES.md	Sex-matched references (Y masked for XX; Y PAR: pseudoautosomal region, masked f
-BULK-REF-003	active	RNASEQ_BULK_GUIDELINES.md	Full annotation, filtered at analysis time: quantify against the complete transc
-BULK-REF-004	active	RNASEQ_BULK_GUIDELINES.md	Identify genes by stable Ensembl IDs; map to symbols only for display, through t
+BULK-HF-001	active	RNASEQ_BULK_GUIDELINES.md	Known covariates first
+BULK-HF-002	active	RNASEQ_BULK_GUIDELINES.md	Hidden factors MAY be estimated and added as covariates
+BULK-HF-003	active	RNASEQ_BULK_GUIDELINES.md	Number of factors
+BULK-HF-004	active	RNASEQ_BULK_GUIDELINES.md	MUST NOT use batch-corrected matrices for testing
+BULK-NORM-001	active	RNASEQ_BULK_GUIDELINES.md	Filter low-count genes
+BULK-NORM-002	active	RNASEQ_BULK_GUIDELINES.md	Use the normalization of the DE method
+BULK-NORM-003	active	RNASEQ_BULK_GUIDELINES.md	Gene length bias can be sample-specific
+BULK-QUANT-001	active	RNASEQ_BULK_GUIDELINES.md	Default: nf-core/rnaseq with --aligner star_salmon
+BULK-QUANT-002	active	RNASEQ_BULK_GUIDELINES.md	Salmon options: --seqBias --gcBias always; --numGibbsSamples 20 (or bootstraps) whenever transcript-level analysis is possible.
+BULK-QUANT-003	active	RNASEQ_BULK_GUIDELINES.md	Transcript to gene
+BULK-QUANT-004	active	RNASEQ_BULK_GUIDELINES.md	DE tools take counts, never TPM (transcripts per million), FPKM (fragments per kilobase per million mapped fragments) or normalized values
+BULK-QUANT-005	active	RNASEQ_BULK_GUIDELINES.md	Archived genome alignments (HPC_GUIDELINES.md §2, HPC-FLOW-006) SHOULD keep the tags that downstream steps read and MAY drop raw read-level tags whose content …
+BULK-REF-001	active	RNASEQ_BULK_GUIDELINES.md	One genome build and one annotation release for all samples
+BULK-REF-002	active	RNASEQ_BULK_GUIDELINES.md	Sex-matched references
+BULK-REF-003	active	RNASEQ_BULK_GUIDELINES.md	Full annotation, filtered at analysis time
+BULK-REF-004	active	RNASEQ_BULK_GUIDELINES.md	Identify genes by stable Ensembl IDs
 BULK-REP-001	active	RNASEQ_BULK_GUIDELINES.md	Genome build, annotation release, pipeline and tool versions, Salmon options.
 BULK-REP-002	active	RNASEQ_BULK_GUIDELINES.md	Per-sample QC table, sex and identity check results.
 BULK-REP-003	active	RNASEQ_BULK_GUIDELINES.md	tximport mode, filtering rule, normalization, design formula, contrasts, known a
@@ -157,13 +157,13 @@ BULK-REP-005	active	RNASEQ_BULK_GUIDELINES.md	Enrichment and activity methods, r
 BULK-RQC-001	active	RNASEQ_BULK_GUIDELINES.md	FastQC per FASTQ, aggregated with MultiQC [Ewels 2016]; keep the report with the
 BULK-RQC-002	active	RNASEQ_BULK_GUIDELINES.md	Per sample: total reads, mapping rate, rRNA fraction, duplication, gene-body cov
 BULK-RQC-003	active	RNASEQ_BULK_GUIDELINES.md	Sex and identity checks follow SEX_INFERENCE_GUIDELINES.md and SAMPLE_IDENTITY_G
-BULK-RQC-004	active	RNASEQ_BULK_GUIDELINES.md	Strandedness MAY be inferred per sample before the main run, from a screening al
-BULK-RQC-005	active	RNASEQ_BULK_GUIDELINES.md	Reads that do not align to the host MAY be profiled for microbial content; if th
+BULK-RQC-004	active	RNASEQ_BULK_GUIDELINES.md	Strandedness MAY be inferred per sample before the main run
+BULK-RQC-005	active	RNASEQ_BULK_GUIDELINES.md	Reads that do not align to the host MAY be profiled for microbial content; if they are, the profiling follows MICROBIAL_PROFILING_GUIDELINES.md.
 BULK-SPEC-001	active	RNASEQ_BULK_GUIDELINES.md	Species-specific annotation; human and mouse IDs MUST NOT be mixed.
 BULK-SPEC-002	active	RNASEQ_BULK_GUIDELINES.md	Cross-species comparisons use one-to-one orthologs from a stated release; genes 
 BULK-TX-001	active	RNASEQ_BULK_GUIDELINES.md	Distinguish DGE (differential gene expression), DTE (differential transcript exp
-BULK-TX-002	active	RNASEQ_BULK_GUIDELINES.md	DTE and DTU use inferential replicates (§4): swish [Zhu 2019] or edgeR/limma wit
-CODE-AGENT-001	active	CODING_GUIDELINES.md	Ask before assuming when a request admits more than one reading that changes the
+BULK-TX-002	active	RNASEQ_BULK_GUIDELINES.md	DTE and DTU use inferential replicates
+CODE-AGENT-001	active	CODING_GUIDELINES.md	Ask before assuming when a request admits more than one reading that changes the result
 CODE-AGENT-002	active	CODING_GUIDELINES.md	State important assumptions explicitly rather than silently choosing defaults, e
 CODE-AGENT-003	active	CODING_GUIDELINES.md	MUST NOT fabricate results, numbers, citations, accessions or tool outputs. Repo
 CODE-AGENT-004	active	CODING_GUIDELINES.md	MUST NOT delete or overwrite data, results or user files without explicit confir
@@ -189,30 +189,30 @@ CODE-DATA-003	active	CODING_GUIDELINES.md	Schemas are part of the function contr
 CODE-DATA-004	active	CODING_GUIDELINES.md	Preserve row order, schemas and dtypes unless the operation explicitly changes t
 CODE-DATA-005	active	CODING_GUIDELINES.md	Joins MUST state their expected cardinality (polars validate="1:1" / "m:1") when
 CODE-DATA-006	active	CODING_GUIDELINES.md	Prefer columnar or vectorized operations for bulk transformations; do not force
-CODE-DATA-007	active	CODING_GUIDELINES.md	Aggregates are derived, never accumulated. Keep the most granular (atomic) table
-CODE-DATA-008	active	CODING_GUIDELINES.md	Entity keys are stable. Each entity has a documented key (PROJECT_CONTEXT.md §5,
+CODE-DATA-007	active	CODING_GUIDELINES.md	Aggregates are derived, never accumulated.
+CODE-DATA-008	active	CODING_GUIDELINES.md	Entity keys are stable.
 CODE-DATA-009	active	CODING_GUIDELINES.md	Use Parquet for intermediate and output tables (it preserves dtypes). Use TSV/CS
 CODE-DEP-001	active	CODING_GUIDELINES.md	Prefer the standard library and existing project dependencies when they provide 
 CODE-DEP-002	active	CODING_GUIDELINES.md	Add a dependency when it substantially improves correctness, maintainability, pe
 CODE-DEP-003	active	CODING_GUIDELINES.md	Heavy or optional dependencies go into an extra in pyproject.toml; the core pack
-CODE-DEP-004	active	CODING_GUIDELINES.md	Keep dependencies directional and visible. Reusable library modules SHOULD NOT i
-CODE-DEPO-001	active	CODING_GUIDELINES.md	Each artefact goes to the archive that is its archive of record. Raw reads to EN
-CODE-DEPO-002	active	CODING_GUIDELINES.md	MUST NOT deposit a derived file as raw data. A BAM or CRAM aligned by the projec
-CODE-DEPO-003	active	CODING_GUIDELINES.md	A derived deposit cites every source accession it was computed from, in the depo
-CODE-DEPO-004	active	CODING_GUIDELINES.md	Every bundle carries a manifest with relative path, size, checksum and the scrip
-CODE-DEPO-005	active	CODING_GUIDELINES.md	Check the archive's size and file-count limits before building the bundle, and r
-CODE-DEPO-006	active	CODING_GUIDELINES.md	Deposits and repository link both ways. The repository records every accession a
-CODE-DEPO-007	active	CODING_GUIDELINES.md	State the re-entry point of each data deposit: which stage of the analysis it le
-CODE-DL-001	active	CODING_GUIDELINES.md	Every downloaded file MUST be verified against the checksum published by the arc
-CODE-DL-002	active	CODING_GUIDELINES.md	Retries restart the whole unit. MUST NOT combine a client-side retry that restar
-CODE-DL-003	active	CODING_GUIDELINES.md	Validate streamed reads record by record: every FASTQ record has its @ and + lin
-CODE-DL-004	active	CODING_GUIDELINES.md	Treat unexpected responses as failed attempts. Direct file URLs of archives that
-CODE-DL-005	active	CODING_GUIDELINES.md	Back off over minutes, not seconds: several attempts per file with increasing wa
-CODE-DL-006	active	CODING_GUIDELINES.md	Limit concurrent connections per archive and count all of them (files in paralle
-CODE-DL-007	active	CODING_GUIDELINES.md	Fetch and validate the run table once (URLs, checksums, read counts per run), tr
-CODE-DL-008	active	CODING_GUIDELINES.md	Test downloads from the machines that will run them. On clusters, compute nodes 
-CODE-DL-009	active	CODING_GUIDELINES.md	Bound waits inside download jobs and size their time limit from measured through
-CODE-DL-010	active	CODING_GUIDELINES.md	Choose the transfer method per repository in this order, falling back to the nex
+CODE-DEP-004	active	CODING_GUIDELINES.md	Keep dependencies directional and visible.
+CODE-DEPO-001	active	CODING_GUIDELINES.md	Each artefact goes to the archive that is its archive of record.
+CODE-DEPO-002	active	CODING_GUIDELINES.md	MUST NOT deposit a derived file as raw data.
+CODE-DEPO-003	active	CODING_GUIDELINES.md	A derived deposit cites every source accession it was computed from
+CODE-DEPO-004	active	CODING_GUIDELINES.md	Every bundle carries a manifest
+CODE-DEPO-005	active	CODING_GUIDELINES.md	Check the archive's size and file-count limits before building the bundle
+CODE-DEPO-006	active	CODING_GUIDELINES.md	Deposits and repository link both ways.
+CODE-DEPO-007	active	CODING_GUIDELINES.md	State the re-entry point of each data deposit
+CODE-DL-001	active	CODING_GUIDELINES.md	Every downloaded file MUST be verified against the checksum published by the archive
+CODE-DL-002	active	CODING_GUIDELINES.md	Retries restart the whole unit.
+CODE-DL-003	active	CODING_GUIDELINES.md	Validate streamed reads record by record
+CODE-DL-004	active	CODING_GUIDELINES.md	Treat unexpected responses as failed attempts.
+CODE-DL-005	active	CODING_GUIDELINES.md	Back off over minutes, not seconds
+CODE-DL-006	active	CODING_GUIDELINES.md	Limit concurrent connections per archive and count all of them
+CODE-DL-007	active	CODING_GUIDELINES.md	Fetch and validate the run table once
+CODE-DL-008	active	CODING_GUIDELINES.md	Test downloads from the machines that will run them.
+CODE-DL-009	active	CODING_GUIDELINES.md	Bound waits inside download jobs and size their time limit from measured throughput.
+CODE-DL-010	active	CODING_GUIDELINES.md	Choose the transfer method per repository in this order
 CODE-DOC-001	active	CODING_GUIDELINES.md	Write repository documentation, notebook prose, code comments, docstrings, log a
 CODE-DOC-002	active	CODING_GUIDELINES.md	Write NumPy-style docstrings for public functions and non-trivial internal funct
 CODE-DOC-003	active	CODING_GUIDELINES.md	For functions that take or return tables, the docstring MUST list the required c
@@ -228,8 +228,8 @@ CODE-DOC-012	active	CODING_GUIDELINES.md	Keep documentation synchronized with th
 CODE-DOC-013	active	CODING_GUIDELINES.md	One H1 per file; ATX headings (#), each heading unique within the file.
 CODE-DOC-014	active	CODING_GUIDELINES.md	Fenced code blocks always declare their language (python, bash, text).
 CODE-DOC-015	active	CODING_GUIDELINES.md	Inline equations use $...$; display equations use $$...$$ on their own lines.
-CODE-DOC-016	active	CODING_GUIDELINES.md	Cross-references state what they point to. A reference to a section, rule, figur
-CODE-DOC-017	active	CODING_GUIDELINES.md	Introduce non-trivial modules. A module docstring SHOULD state its purpose, main
+CODE-DOC-016	active	CODING_GUIDELINES.md	Cross-references state what they point to.
+CODE-DOC-017	active	CODING_GUIDELINES.md	Introduce non-trivial modules.
 CODE-EXT-001	active	CODING_GUIDELINES.md	Call external tools with subprocess.run([...], check=True) using an argument lis
 CODE-EXT-002	active	CODING_GUIDELINES.md	Check that required executables exist (shutil.which) before starting long work, 
 CODE-EXT-003	active	CODING_GUIDELINES.md	Log the exact command line and the tool version for every external call that pro
@@ -247,11 +247,11 @@ CODE-LANG-005	active	CODING_GUIDELINES.md	R code, when needed, follows the tidyv
 CODE-LANG-006	active	CODING_GUIDELINES.md	Default Python stack (a project MAY override it in PROJECT_CONTEXT.md): polars f
 CODE-LANG-007	active	CODING_GUIDELINES.md	Environment: a conda environment plus pip install -e . of the project package. E
 CODE-LANG-008	active	CODING_GUIDELINES.md	Default layout (a project MAY override it):
-CODE-LIC-001	active	CODING_GUIDELINES.md	Choose the licence from the most restrictive obligation the project actually car
+CODE-LIC-001	active	CODING_GUIDELINES.md	Choose the licence from the most restrictive obligation the project actually carries
 CODE-LIC-002	active	CODING_GUIDELINES.md	Keep an inventory of dependency licences that is generated, not written by hand
-CODE-LIC-003	active	CODING_GUIDELINES.md	Re-examine the licence at defined triggers, not only when the repository is crea
-CODE-LIC-004	active	CODING_GUIDELINES.md	Licence code and data separately. Code under an OSI licence (MIT, BSD-3-Clause o
-CODE-LIC-005	active	CODING_GUIDELINES.md	A redistributed third-party artefact keeps its own licence and notice. A contain
+CODE-LIC-003	active	CODING_GUIDELINES.md	Re-examine the licence at defined triggers
+CODE-LIC-004	active	CODING_GUIDELINES.md	Licence code and data separately.
+CODE-LIC-005	active	CODING_GUIDELINES.md	A redistributed third-party artefact keeps its own licence and notice.
 CODE-LOG-001	active	CODING_GUIDELINES.md	Use the logging module, not print(), in library code. tqdm progress bars are acc
 CODE-LOG-002	active	CODING_GUIDELINES.md	Functions MUST NOT write files, mutate globals or access the network unless that
 CODE-LOG-003	active	CODING_GUIDELINES.md	Avoid mutable global state. Module-level constants are encouraged; if mutable mo
@@ -261,64 +261,64 @@ CODE-NAME-002	active	CODING_GUIDELINES.md	Prefer descriptive, self-contained nam
 CODE-NAME-003	active	CODING_GUIDELINES.md	Loop and comprehension variables stay descriptive when their meaning is not obvi
 CODE-NAME-004	active	CODING_GUIDELINES.md	Short names are allowed only for standard mathematical notation (n, k, p, X), fo
 CODE-NAME-005	active	CODING_GUIDELINES.md	For hierarchical information, order name components from broader to more specifi
-CODE-NAME-006	active	CODING_GUIDELINES.md	Controlled vocabulary has a single source of truth. Categorical labels, region n
+CODE-NAME-006	active	CODING_GUIDELINES.md	Controlled vocabulary has a single source of truth.
 CODE-NB-001	active	CODING_GUIDELINES.md	Notebooks orchestrate and plot. Logic lives in the project package and is import
 CODE-NB-002	active	CODING_GUIDELINES.md	The first code cell resolves the project root (see §14, paths) and enables
 CODE-NB-003	active	CODING_GUIDELINES.md	Figures go to results/figures/<notebook-prefix>_<name>.svg (vector by default) a
 CODE-NB-004	active	CODING_GUIDELINES.md	Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs str
 CODE-NB-005	active	CODING_GUIDELINES.md	Notebooks are excluded from ruff and exempt from the docstring rules.
-CODE-NB-006	active	CODING_GUIDELINES.md	Write a navigable analysis. Start with a Markdown cell stating the question, inp
-CODE-NB-007	active	CODING_GUIDELINES.md	Expose what the reader can change. After root setup and imports, put editable pa
-CODE-NB-008	active	CODING_GUIDELINES.md	Keep imported logic discoverable. At the first non-obvious package call, identif
-CODE-NB-009	active	CODING_GUIDELINES.md	Verify execution separately from presentation. Before handing over a changed not
+CODE-NB-006	active	CODING_GUIDELINES.md	Write a navigable analysis.
+CODE-NB-007	active	CODING_GUIDELINES.md	Expose what the reader can change.
+CODE-NB-008	active	CODING_GUIDELINES.md	Keep imported logic discoverable.
+CODE-NB-009	active	CODING_GUIDELINES.md	Verify execution separately from presentation.
 CODE-NUM-001	active	CODING_GUIDELINES.md	Make units, coordinate systems, normalization conventions and statistical assump
 CODE-NUM-002	active	CODING_GUIDELINES.md	Avoid exact floating-point equality unless mathematically guaranteed; use tolera
 CODE-NUM-003	active	CODING_GUIDELINES.md	Handle NaN, null, infinity and empty inputs deliberately. In polars, null and Na
 CODE-NUM-004	active	CODING_GUIDELINES.md	Check for None with is None / is not None, never by truthiness: 0, 0.0 and empty
 CODE-NUM-005	active	CODING_GUIDELINES.md	MUST NOT silently change numerical precision or relevant dtypes.
 CODE-NUM-006	active	CODING_GUIDELINES.md	Prefer established numerical, statistical and domain implementations over custom
-CODE-NUM-007	active	CODING_GUIDELINES.md	One internal coordinate convention. Use a single internal convention (default: 0
+CODE-NUM-007	active	CODING_GUIDELINES.md	One internal coordinate convention.
 CODE-NUM-008	active	CODING_GUIDELINES.md	Genome build and annotation release are part of every coordinate-bearing table a
-CODE-NUM-009	active	CODING_GUIDELINES.md	Every reported number states its universe: which input set, which method or bran
-CODE-NUM-010	active	CODING_GUIDELINES.md	Classifications carry their rule. A column produced by a documented classificati
+CODE-NUM-009	active	CODING_GUIDELINES.md	Every reported number states its universe
+CODE-NUM-010	active	CODING_GUIDELINES.md	Classifications carry their rule.
 CODE-NUM-011	active	CODING_GUIDELINES.md	Thresholds and analysis parameters are named constants in one configuration modu
 CODE-NUM-012	active	CODING_GUIDELINES.md	Statistical practice (test choice, multiple testing, effect sizes, reporting) fo
-CODE-NUM-013	active	CODING_GUIDELINES.md	Round only when presenting. Computations, comparisons, bounds and stored tables 
+CODE-NUM-013	active	CODING_GUIDELINES.md	Round only when presenting.
 CODE-PERF-001	active	CODING_GUIDELINES.md	Prioritize correctness and readability; optimize when there is a meaningful expe
 CODE-PERF-002	active	CODING_GUIDELINES.md	Avoid repeated expensive conversions, allocations, I/O and computations.
 CODE-PERF-003	active	CODING_GUIDELINES.md	Keep optimized code understandable and document non-obvious performance decision
 CODE-PERF-004	active	CODING_GUIDELINES.md	Parallelize only independent, expensive workloads where the benefit justifies th
-CODE-PIPE-001	active	CODING_GUIDELINES.md	Run a processing stage with an established pipeline when the domain guide names 
-CODE-PIPE-002	active	CODING_GUIDELINES.md	Domain rules fix what is computed; implement each at the lowest level that can e
-CODE-PIPE-003	active	CODING_GUIDELINES.md	A modified or replaced step mirrors the original step: same tool version and con
-CODE-PIPE-004	active	CODING_GUIDELINES.md	Record every deviation in the pipeline_deviations YAML block of Overrides: pipel
-CODE-PIPE-005	active	CODING_GUIDELINES.md	When the release or pinned commit changes, check every recorded deviation agains
+CODE-PIPE-001	active	CODING_GUIDELINES.md	Run a processing stage with an established pipeline when the domain guide names one for it.
+CODE-PIPE-002	active	CODING_GUIDELINES.md	Domain rules fix what is computed; implement each at the lowest level that can express it.
+CODE-PIPE-003	active	CODING_GUIDELINES.md	A modified or replaced step mirrors the original step
+CODE-PIPE-004	active	CODING_GUIDELINES.md	Record every deviation in the pipeline_deviations YAML block of Overrides
+CODE-PIPE-005	active	CODING_GUIDELINES.md	When the release or pinned commit changes, check every recorded deviation against its return condition
 CODE-PRIN-001	active	CODING_GUIDELINES.md	Write clean, readable and maintainable code.
 CODE-PRIN-002	active	CODING_GUIDELINES.md	Prefer simple, explicit solutions over clever or unnecessarily complex ones.
 CODE-PRIN-003	active	CODING_GUIDELINES.md	Give each function one clear responsibility; split large or deeply nested logic 
 CODE-PRIN-004	active	CODING_GUIDELINES.md	Extract repeated logic into reusable helpers; do not introduce abstractions unle
 CODE-PRIN-005	active	CODING_GUIDELINES.md	Use descriptive names and intermediate variables when they make logic easier to 
-CODE-PRIN-006	active	CODING_GUIDELINES.md	Make the reading path explicit. A coordinating function SHOULD read as a sequenc
-CODE-PRIN-007	active	CODING_GUIDELINES.md	Extract cohesive concepts. Before introducing a helper, class or new
-CODE-PRIN-008	active	CODING_GUIDELINES.md	Keep the normal path visible. Prefer early validation and named intermediate res
-CODE-PROJ-001	active	CODING_GUIDELINES.md	Purpose — one paragraph; link to README.md / PROJECT_SCOPE.md for detail.
-CODE-PROJ-002	active	CODING_GUIDELINES.md	Stack — languages, key libraries, external tools with versions, environment name
-CODE-PROJ-003	active	CODING_GUIDELINES.md	Layout — directories, what goes in each, where inputs and outputs live, which pa
-CODE-PROJ-004	active	CODING_GUIDELINES.md	Domain vocabulary — controlled labels, categorical values and column names, and 
-CODE-PROJ-005	active	CODING_GUIDELINES.md	Data model and invariants — atomic tables, entity keys, derivation rules, filter
-CODE-PROJ-006	active	CODING_GUIDELINES.md	Conventions — coordinate systems, genome build and annotation release, units,
-CODE-PROJ-007	active	CODING_GUIDELINES.md	Interfaces — outputs consumed by notebooks, other repositories or people; siblin
-CODE-PROJ-008	active	CODING_GUIDELINES.md	Overrides — first, the version of each adopted guideline file; then every deviat
-CODE-PROJ-009	active	CODING_GUIDELINES.md	Decisions log — dated entries: decision, rationale, affected outputs. MAY instea
-CODE-PROJ-010	active	CODING_GUIDELINES.md	Provide a reading route for the person maintaining the code. Projects with sever
-CODE-PROJ-011	active	CODING_GUIDELINES.md	Map the implementation that exists. Diagrams MUST define arrow direction and dis
-CODE-PROJ-012	active	CODING_GUIDELINES.md	Maintain the map with the change. When an entry point, dependency boundary or do
-CODE-PROV-001	active	CODING_GUIDELINES.md	Raw inputs of record are read-only. The copy of record of each raw input (data/r
+CODE-PRIN-006	active	CODING_GUIDELINES.md	Make the reading path explicit.
+CODE-PRIN-007	active	CODING_GUIDELINES.md	Extract cohesive concepts.
+CODE-PRIN-008	active	CODING_GUIDELINES.md	Keep the normal path visible.
+CODE-PROJ-001	active	CODING_GUIDELINES.md	Purpose
+CODE-PROJ-002	active	CODING_GUIDELINES.md	Stack
+CODE-PROJ-003	active	CODING_GUIDELINES.md	Layout
+CODE-PROJ-004	active	CODING_GUIDELINES.md	Domain vocabulary
+CODE-PROJ-005	active	CODING_GUIDELINES.md	Data model and invariants
+CODE-PROJ-006	active	CODING_GUIDELINES.md	Conventions
+CODE-PROJ-007	active	CODING_GUIDELINES.md	Interfaces
+CODE-PROJ-008	active	CODING_GUIDELINES.md	Overrides
+CODE-PROJ-009	active	CODING_GUIDELINES.md	Decisions log
+CODE-PROJ-010	active	CODING_GUIDELINES.md	Provide a reading route for the person maintaining the code.
+CODE-PROJ-011	active	CODING_GUIDELINES.md	Map the implementation that exists.
+CODE-PROJ-012	active	CODING_GUIDELINES.md	Maintain the map with the change.
+CODE-PROV-001	active	CODING_GUIDELINES.md	Raw inputs of record are read-only.
 CODE-PROV-002	active	CODING_GUIDELINES.md	MUST NOT commit data, results or large binaries to git. Record how to obtain eac
 CODE-PROV-003	active	CODING_GUIDELINES.md	Each analysis run writes to its own directory (e.g. results/<run>/) containing, 
 CODE-PROV-004	active	CODING_GUIDELINES.md	Write outputs atomically (write to a temporary file in the same directory, then 
 CODE-PROV-005	active	CODING_GUIDELINES.md	Scripts MUST NOT overwrite existing outputs unless an explicit --overwrite flag 
-CODE-PROV-006	active	CODING_GUIDELINES.md	Results that must no longer be used are marked and refused. A run found to be br
+CODE-PROV-006	active	CODING_GUIDELINES.md	Results that must no longer be used are marked and refused.
 CODE-RCP-001	active	CODING_GUIDELINES.md	Non-obvious procedures of the domain guidelines MAY have a reference implementat
 CODE-RCP-002	active	CODING_GUIDELINES.md	When a guideline links a recipe, use it instead of re-implementing the procedure
 CODE-RCP-003	retired	CODING_GUIDELINES.md	Adapt a recipe through its parameters and named constants. A change to its logic
@@ -328,7 +328,7 @@ CODE-REPRO-002	active	CODING_GUIDELINES.md	Results MUST NOT depend on the number
 CODE-REPRO-003	active	CODING_GUIDELINES.md	Document operations whose results may vary across runs or environments.
 CODE-REPRO-004	active	CODING_GUIDELINES.md	Keep the environment lockfile (see §3, environment) current.
 CODE-REPRO-005	active	CODING_GUIDELINES.md	A discrete result (a selection, a ranking, a neighbour set, a label, a removed i
-CODE-REPRO-006	active	CODING_GUIDELINES.md	Declare the re-entry points. The project documentation states, for each stage a 
+CODE-REPRO-006	active	CODING_GUIDELINES.md	Declare the re-entry points.
 CODE-ROB-001	active	CODING_GUIDELINES.md	Validate important inputs and fail early with error messages that precisely matc
 CODE-ROB-002	active	CODING_GUIDELINES.md	MUST NOT use assert to validate inputs or enforce program logic: assertions are 
 CODE-ROB-003	active	CODING_GUIDELINES.md	Handle expected edge cases explicitly (empty inputs, missing groups, single-samp
@@ -350,8 +350,8 @@ CODE-TEST-005	active	CODING_GUIDELINES.md	Compare numbers with tolerances (numpy
 CODE-TEST-006	active	CODING_GUIDELINES.md	Build small input tables inline or from tiny fixtures in tests/data/. Tests MUST
 CODE-TEST-007	active	CODING_GUIDELINES.md	Keep tests independent: no shared mutable state and no reliance on execution ord
 CODE-TEST-008	active	CODING_GUIDELINES.md	For pipelines, SHOULD include an end-to-end test on a minimal fixture whose expe
-CODE-TEST-009	active	CODING_GUIDELINES.md	Every input validation has a test that triggers it. Each check at a public entry
-CODE-TEST-010	active	CODING_GUIDELINES.md	Expected values are established independently of the code under test: from the s
+CODE-TEST-009	active	CODING_GUIDELINES.md	Every input validation has a test that triggers it.
+CODE-TEST-010	active	CODING_GUIDELINES.md	Expected values are established independently of the code under test
 CODE-TYPE-001	active	CODING_GUIDELINES.md	Add type hints to public functions and non-trivial internal functions.
 CODE-TYPE-002	active	CODING_GUIDELINES.md	Use built-in generics (list[str], dict[str, int]) and X | None, not typing.List 
 CODE-TYPE-003	active	CODING_GUIDELINES.md	Do not add annotations that reduce readability or that cannot express the type m
@@ -360,41 +360,41 @@ CODE-USE-002	active	CODING_GUIDELINES.md	Everything specific to a project (stack
 CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to adapt it to a project. Record adaptations i
 CODE-USE-004	active	CODING_GUIDELINES.md	When this file and PROJECT_CONTEXT.md conflict, PROJECT_CONTEXT.md wins only for
 CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are
-CODE-USE-006	active	CODING_GUIDELINES.md	Precedence between guidelines: PROJECT_CONTEXT.md Overrides, then the most speci
-CODE-USE-007	active	CODING_GUIDELINES.md	Versioning. Every guideline file carries a semantic version, and changes are rec
-CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers. Every rule (top-level list item of a section with rules) carri
+CODE-USE-006	active	CODING_GUIDELINES.md	Precedence between guidelines
+CODE-USE-007	active	CODING_GUIDELINES.md	Versioning.
+CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers.
 CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks (pytest, ruf
 CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run.
 CODE-VAL-003	active	CODING_GUIDELINES.md	If validation cannot be performed, state exactly what was not verified.
-CODE-VAL-004	active	CODING_GUIDELINES.md	Run what was changed, not only its tests. After changing code that produces an o
-CODE-VAL-005	active	CODING_GUIDELINES.md	Review whether a person can make the next change. For a substantive code or note
+CODE-VAL-004	active	CODING_GUIDELINES.md	Run what was changed, not only its tests.
+CODE-VAL-005	active	CODING_GUIDELINES.md	Review whether a person can make the next change.
 CODE-VCS-001	active	CODING_GUIDELINES.md	Each commit is one logical change; an implementation and its tests go in the sam
 CODE-VCS-002	active	CODING_GUIDELINES.md	Commit message: a summary line in the imperative, capitalized, at most 50 charac
 CODE-VCS-003	active	CODING_GUIDELINES.md	At the end of each meaningful operation or code change, propose a commit: a summ
 CODE-VCS-004	active	CODING_GUIDELINES.md	MUST NOT commit until the user has approved the proposed diff and message. MUST 
 CODE-VCS-005	active	CODING_GUIDELINES.md	Maintain a .gitignore covering data, results, environment directories and caches
 CODE-VCS-006	active	CODING_GUIDELINES.md	MUST NOT rewrite published history or force-push shared branches unless the user
-DECON-DOWN-001	active	DECONVOLUTION_GUIDELINES.md	As covariates in DE (differential expression), estimated proportions reduce fals
-DECON-DOWN-002	active	DECONVOLUTION_GUIDELINES.md	Comparing proportions between groups: treat them as compositional data (an incre
-DECON-DOWN-003	active	DECONVOLUTION_GUIDELINES.md	Cell-type-specific expression inferred from bulk (BayesPrism, CIBERSORTx) is a m
-DECON-EST-001	active	DECONVOLUTION_GUIDELINES.md	The estimand depends on the method; record it. Without a correction for RNA cont
-DECON-EST-002	active	DECONVOLUTION_GUIDELINES.md	Method contract table: for each method used, the project records the input scale
-DECON-EST-003	active	DECONVOLUTION_GUIDELINES.md	Accuracy depends on how distinct the cell types are: methods work for cell types
-DECON-METH-001	active	DECONVOLUTION_GUIDELINES.md	Default for brain tissue with an snRNA-seq reference: Bisque (R, via script).
-DECON-METH-002	active	DECONVOLUTION_GUIDELINES.md	Run a second, methodologically different method and a simple baseline:
+DECON-DOWN-001	active	DECONVOLUTION_GUIDELINES.md	As covariates in DE (differential expression)
+DECON-DOWN-002	active	DECONVOLUTION_GUIDELINES.md	Comparing proportions between groups
+DECON-DOWN-003	active	DECONVOLUTION_GUIDELINES.md	Cell-type-specific expression
+DECON-EST-001	active	DECONVOLUTION_GUIDELINES.md	The estimand depends on the method; record it.
+DECON-EST-002	active	DECONVOLUTION_GUIDELINES.md	Method contract table
+DECON-EST-003	active	DECONVOLUTION_GUIDELINES.md	Accuracy depends on how distinct the cell types are
+DECON-METH-001	active	DECONVOLUTION_GUIDELINES.md	Default for brain tissue with an snRNA-seq reference: Bisque
+DECON-METH-002	active	DECONVOLUTION_GUIDELINES.md	Run a second, methodologically different method
 DECON-METH-003	active	DECONVOLUTION_GUIDELINES.md	Other methods: CIBERSORTx [Newman 2019] (successor of CIBERSORT [Newman 2015]), 
 DECON-METH-004	active	DECONVOLUTION_GUIDELINES.md	Cross-platform settings (reference and bulk from different technologies) change 
 DECON-METH-005	active	DECONVOLUTION_GUIDELINES.md	There is no single best method across tissues and conditions [Jin 2021; Sturm 20
-DECON-PREP-001	active	DECONVOLUTION_GUIDELINES.md	Use the input scale that each method documents. Linear mixing models (NNLS, MuSi
+DECON-PREP-001	active	DECONVOLUTION_GUIDELINES.md	Use the input scale that each method documents.
 DECON-PREP-002	active	DECONVOLUTION_GUIDELINES.md	Use the same gene identifiers and annotation release in reference and bulk; keep
 DECON-PREP-003	active	DECONVOLUTION_GUIDELINES.md	Normalize only as the method requires: some take raw counts and normalize intern
-DECON-REFR-001	active	DECONVOLUTION_GUIDELINES.md	Same tissue and, ideally, same region as the bulk samples. Brain signatures are 
-DECON-REFR-002	active	DECONVOLUTION_GUIDELINES.md	Contains all cell types expected in the tissue; missing types degrade every esti
-DECON-REFR-003	active	DECONVOLUTION_GUIDELINES.md	Several donors: methods such as MuSiC weight genes by their consistency across s
-DECON-REFR-004	active	DECONVOLUTION_GUIDELINES.md	Granularity matches the question: start with major classes (neurons by broad cla
-DECON-REFR-005	active	DECONVOLUTION_GUIDELINES.md	Nuclei versus whole-tissue bulk: snRNA-seq lacks cytoplasmic RNA, while tissue b
-DECON-REFR-006	active	DECONVOLUTION_GUIDELINES.md	Marker selection: select genes specific to each cell type in the reference (e.g.
-DECON-REFR-007	active	DECONVOLUTION_GUIDELINES.md	Reference QC (quality control): ambient-corrected counts, doublets removed, anno
+DECON-REFR-001	active	DECONVOLUTION_GUIDELINES.md	Same tissue and, ideally, same region
+DECON-REFR-002	active	DECONVOLUTION_GUIDELINES.md	Contains all cell types expected in the tissue
+DECON-REFR-003	active	DECONVOLUTION_GUIDELINES.md	Several donors
+DECON-REFR-004	active	DECONVOLUTION_GUIDELINES.md	Granularity matches the question
+DECON-REFR-005	active	DECONVOLUTION_GUIDELINES.md	Nuclei versus whole-tissue bulk
+DECON-REFR-006	active	DECONVOLUTION_GUIDELINES.md	Marker selection
+DECON-REFR-007	active	DECONVOLUTION_GUIDELINES.md	Reference QC (quality control)
 DECON-REP-001	active	DECONVOLUTION_GUIDELINES.md	Reference: source, tissue and region, number of donors and cells, cell-type anno
 DECON-REP-002	active	DECONVOLUTION_GUIDELINES.md	Marker selection method and number of genes per cell type.
 DECON-REP-003	active	DECONVOLUTION_GUIDELINES.md	Bulk input scale and normalization.
@@ -403,421 +403,421 @@ DECON-REP-005	active	DECONVOLUTION_GUIDELINES.md	Validation design and error per
 DECON-REP-006	active	DECONVOLUTION_GUIDELINES.md	Downstream use: whether DE was run with and without proportions, and the transfo
 DECON-SPAT-001	active	DECONVOLUTION_GUIDELINES.md	Transfers directly: complete, matched reference; documented input scale; validat
 DECON-SPAT-002	active	DECONVOLUTION_GUIDELINES.md	Differs: spots contain few cells, so sparsity and spatial smoothing matter; spat
-DECON-VAL-001	active	DECONVOLUTION_GUIDELINES.md	Pseudobulk validation: build pseudobulk samples from reference donors not used t
-DECON-VAL-002	active	DECONVOLUTION_GUIDELINES.md	Orthogonal measurements where available: histology, immunostaining, snRNA-seq pr
-DECON-VAL-003	active	DECONVOLUTION_GUIDELINES.md	Sanity checks: proportions are non-negative and sum to 1 (or are explicitly unco
-DECON-VAL-004	active	DECONVOLUTION_GUIDELINES.md	Report the uncertainty: method agreement, validation error per cell type, and ce
-HPC-AGENT-001	active	HPC_GUIDELINES.md	MUST NOT run computations on login nodes. Inspect files, edit, submit, and run l
-HPC-AGENT-002	active	HPC_GUIDELINES.md	MUST ask before submitting more than a handful of jobs or any job array larger t
-HPC-AGENT-003	active	HPC_GUIDELINES.md	Cancel only own jobs, by job ID; never scancel -u $USER without confirmation.
+DECON-VAL-001	active	DECONVOLUTION_GUIDELINES.md	Pseudobulk validation
+DECON-VAL-002	active	DECONVOLUTION_GUIDELINES.md	Orthogonal measurements
+DECON-VAL-003	active	DECONVOLUTION_GUIDELINES.md	Sanity checks
+DECON-VAL-004	active	DECONVOLUTION_GUIDELINES.md	Report the uncertainty
+HPC-AGENT-001	active	HPC_GUIDELINES.md	MUST NOT run computations on login nodes.
+HPC-AGENT-002	active	HPC_GUIDELINES.md	MUST ask before
+HPC-AGENT-003	active	HPC_GUIDELINES.md	Cancel only own jobs, by job ID
 HPC-AGENT-004	active	HPC_GUIDELINES.md	Check quotas (size and file count) before jobs that create large outputs, and re
 HPC-AGENT-005	active	HPC_GUIDELINES.md	Report job IDs, the expected run time and how to monitor them (squeue, sacct) af
-HPC-BATCH-001	active	HPC_GUIDELINES.md	Process in batches sized to a space budget. Each batch fetches or stages its inp
-HPC-BATCH-002	active	HPC_GUIDELINES.md	Calibrate the footprint on a pilot: peak WORK usage divided by input size, measu
-HPC-BATCH-003	active	HPC_GUIDELINES.md	Stage markers make a batch restartable: one marker file per completed stage, wri
-HPC-BATCH-004	active	HPC_GUIDELINES.md	MUST validate before deleting: count and check the expected outputs of every sam
-HPC-BATCH-005	active	HPC_GUIDELINES.md	Extract everything that needs an intermediate before deleting it (e.g. genotype 
+HPC-BATCH-001	active	HPC_GUIDELINES.md	Process in batches sized to a space budget.
+HPC-BATCH-002	active	HPC_GUIDELINES.md	Calibrate the footprint on a pilot
+HPC-BATCH-003	active	HPC_GUIDELINES.md	Stage markers make a batch restartable
+HPC-BATCH-004	active	HPC_GUIDELINES.md	MUST validate before deleting
+HPC-BATCH-005	active	HPC_GUIDELINES.md	Extract everything that needs an intermediate before deleting it
 HPC-BATCH-006	active	HPC_GUIDELINES.md	Concurrent batches MAY be capped without a controller process with --dependency=
-HPC-ENV-001	active	HPC_GUIDELINES.md	Default: one Apptainer (Singularity) image per environment, built from tracked d
-HPC-ENV-002	active	HPC_GUIDELINES.md	Record the image digest (sha256sum of the .sif) with every result (see §7, prove
-HPC-ENV-003	active	HPC_GUIDELINES.md	Redirect every cache to WORK/cache/ before building or pulling: APPTAINER_CACHED
+HPC-ENV-001	active	HPC_GUIDELINES.md	Default: one Apptainer (Singularity) image per environment, built from tracked definition files
+HPC-ENV-002	active	HPC_GUIDELINES.md	Record the image digest (sha256sum of the .sif) with every result
+HPC-ENV-003	active	HPC_GUIDELINES.md	Redirect every cache to WORK/cache/
 HPC-ENV-004	active	HPC_GUIDELINES.md	GPU jobs run images with --nv; the CUDA version of the image MUST be supported b
-HPC-FLOW-001	active	HPC_GUIDELINES.md	Raw inputs live once in ARCHIVE/data/raw and are read-only (CODE-PROV-001). Jobs
-HPC-FLOW-002	active	HPC_GUIDELINES.md	Jobs write only to WORK (and NODE). Final results reach ARCHIVE through an expli
-HPC-FLOW-003	active	HPC_GUIDELINES.md	Assume nothing on the cluster is backed up unless the site profile says so. Code
-HPC-FLOW-004	active	HPC_GUIDELINES.md	WORK is not storage. Remove intermediates of finished runs (or archive them as o
-HPC-FLOW-005	active	HPC_GUIDELINES.md	Transfers use rsync (-a, checksums for verification, --dry-run before any --dele
-HPC-FLOW-006	active	HPC_GUIDELINES.md	Alignments that later questions may need SHOULD be archived as CRAM, not deleted
-HPC-IO-001	active	HPC_GUIDELINES.md	Avoid many small files on parallel filesystems: keep fewer than a few thousand f
-HPC-IO-002	active	HPC_GUIDELINES.md	NODE directories are created and removed by the job (mkdir -p "$PROJECT_NODE" at
+HPC-FLOW-001	active	HPC_GUIDELINES.md	Raw inputs live once in ARCHIVE/data/raw and are read-only
+HPC-FLOW-002	active	HPC_GUIDELINES.md	Jobs write only to WORK (and NODE).
+HPC-FLOW-003	active	HPC_GUIDELINES.md	Assume nothing on the cluster is backed up unless the site profile says so.
+HPC-FLOW-004	active	HPC_GUIDELINES.md	WORK is not storage.
+HPC-FLOW-005	active	HPC_GUIDELINES.md	Transfers use rsync
+HPC-FLOW-006	active	HPC_GUIDELINES.md	Alignments that later questions may need SHOULD be archived as CRAM, not deleted.
+HPC-IO-001	active	HPC_GUIDELINES.md	Avoid many small files on parallel filesystems
+HPC-IO-002	active	HPC_GUIDELINES.md	NODE directories are created and removed by the job
 HPC-IO-003	active	HPC_GUIDELINES.md	Read large inputs sequentially and once per job; avoid many jobs reading the sam
-HPC-JOB-001	active	HPC_GUIDELINES.md	Batch scripts are tracked in the repository (slurm/ or the workflow manager conf
-HPC-JOB-002	active	HPC_GUIDELINES.md	Resources are requested from measurements: run once with generous limits on a sm
-HPC-JOB-003	active	HPC_GUIDELINES.md	Test before production: a short run on the test QoS or a reduced input, then the
-HPC-JOB-004	active	HPC_GUIDELINES.md	Independent tasks use job arrays with a throttle (--array=1-500%50) and one task
-HPC-JOB-005	active	HPC_GUIDELINES.md	Jobs are idempotent and restartable: each task writes to a temporary name and re
-HPC-JOB-006	active	HPC_GUIDELINES.md	Preemptible partitions only for jobs that tolerate being killed at any time: che
-HPC-JOB-007	active	HPC_GUIDELINES.md	Interactive work runs in an allocation (salloc/srun --pty bash), never on login 
-HPC-PROV-001	active	HPC_GUIDELINES.md	Every run directory has a manifest written by the job or the workflow manager: c
+HPC-JOB-001	active	HPC_GUIDELINES.md	Batch scripts are tracked in the repository
+HPC-JOB-002	active	HPC_GUIDELINES.md	Resources are requested from measurements
+HPC-JOB-003	active	HPC_GUIDELINES.md	Test before production
+HPC-JOB-004	active	HPC_GUIDELINES.md	Independent tasks use job arrays
+HPC-JOB-005	active	HPC_GUIDELINES.md	Jobs are idempotent and restartable
+HPC-JOB-006	active	HPC_GUIDELINES.md	Preemptible partitions only for jobs that tolerate being killed at any time
+HPC-JOB-007	active	HPC_GUIDELINES.md	Interactive work runs in an allocation
+HPC-PROV-001	active	HPC_GUIDELINES.md	Every run directory has a manifest
 HPC-PROV-002	active	HPC_GUIDELINES.md	Runs are named <YYYYMMDD>_<short description>_<short commit>; the same name is u
 HPC-REP-001	active	HPC_GUIDELINES.md	Site profile used and its date; the values of the role roots; partitions and QoS
 HPC-REP-002	active	HPC_GUIDELINES.md	Image names, definition files and digests; modules used.
 HPC-REP-003	active	HPC_GUIDELINES.md	Staging and promotion rules of the project (which inputs are staged, which outpu
 HPC-REP-004	active	HPC_GUIDELINES.md	Off-cluster copies of raw data and promoted results.
 HPC-REP-005	active	HPC_GUIDELINES.md	Thresholds for agents (maximum jobs or array size without confirmation).
-HPC-STOR-001	active	HPC_GUIDELINES.md	Every project has the same relative path on every storage area: <root>/$USER/<re
-HPC-STOR-002	active	HPC_GUIDELINES.md	Fixed subdirectories inside each role root (<root>/$USER/<repo>/...): WORK: data
-HPC-STOR-003	active	HPC_GUIDELINES.md	Code finds the roles through variables, never through absolute paths (CODE-CONF-
-HPC-STOR-004	active	HPC_GUIDELINES.md	The repository exposes the roles as gitignored symbolic links created by a track
-HPC-STOR-005	active	HPC_GUIDELINES.md	Code, environments and caches never go to CODE beyond source and configuration. 
-HPC-WF-001	active	HPC_GUIDELINES.md	Nextflow, Snakemake or similar submit each step as a job; the controller process
-HPC-WF-002	active	HPC_GUIDELINES.md	Work directory, caches and outputs in WORK (-w $PROJECT_WORK/work/<pipeline>); o
-HPC-WF-003	active	HPC_GUIDELINES.md	Pin pipeline and engine versions (-r <release> for nf-core pipelines, the module
+HPC-STOR-001	active	HPC_GUIDELINES.md	Every project has the same relative path on every storage area
+HPC-STOR-002	active	HPC_GUIDELINES.md	Fixed subdirectories inside each role root
+HPC-STOR-003	active	HPC_GUIDELINES.md	Code finds the roles through variables, never through absolute paths
+HPC-STOR-004	active	HPC_GUIDELINES.md	The repository exposes the roles as gitignored symbolic links
+HPC-STOR-005	active	HPC_GUIDELINES.md	Code, environments and caches never go to CODE beyond source and configuration.
+HPC-WF-001	active	HPC_GUIDELINES.md	Nextflow, Snakemake or similar submit each step as a job
+HPC-WF-002	active	HPC_GUIDELINES.md	Work directory, caches and outputs in WORK
+HPC-WF-003	active	HPC_GUIDELINES.md	Pin pipeline and engine versions
 HPC-WF-004	active	HPC_GUIDELINES.md	Clean the work directory of completed runs (nextflow clean) once results are pro
-HPC-WF-005	active	HPC_GUIDELINES.md	Pipeline parameters go in a tracked parameters file (-params-file params.yaml), 
-HPC-WF-006	active	HPC_GUIDELINES.md	With Apptainer, check that every process uses a prebuilt image. Some nf-core mod
-ID-DUP-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Exact duplicates: hash the raw read files (checksum) and the count vectors. Iden
-ID-DUP-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Near-duplicates (same library re-sequenced or re-deposited, possibly with differ
+HPC-WF-005	active	HPC_GUIDELINES.md	Pipeline parameters go in a tracked parameters file
+HPC-WF-006	active	HPC_GUIDELINES.md	With Apptainer, check that every process uses a prebuilt image.
+ID-DUP-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Exact duplicates:
+ID-DUP-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Near-duplicates
 ID-DUP-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Check metadata in parallel: identical read counts, read names, flowcell or lane 
-ID-DUP-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Re-deposited libraries (the same library under several accessions, e.g. in more 
-ID-DUP-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Compare metadata within duplicate pairs: discordant annotations of the same libr
-ID-GENO-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Use a fingerprinting tool on the aligned reads of every sample: somalier [Peders
-ID-GENO-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Match site names to the reference: rename contigs of the sites file (chr1 versus
-ID-GENO-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Metrics per pair: relatedness (about 1 for the same individual, about 0.5 for fi
+ID-DUP-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Re-deposited libraries
+ID-DUP-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Compare metadata within duplicate pairs
+ID-GENO-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Use a fingerprinting tool on the aligned reads of every sample
+ID-GENO-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Match site names to the reference
+ID-GENO-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Metrics per pair
 ID-GENO-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Thresholds come from the cohort distribution, not from fixed values.
-ID-GENO-005	active	SAMPLE_IDENTITY_GUIDELINES.md	RNA↔DNA: extract the same sites from the DNA (VCF or CRAM) and compare. Each RNA
-ID-GENO-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Expression-based genotype prediction (eQTL-based, e.g. MixupMapper, R/lineup) MA
-ID-MIX-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Male material in an XX sample is detected by Y signal and homolog ratios (SEX_IN
-ID-MIX-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype-based contamination estimates (allele fractions inconsistent with one i
+ID-GENO-005	active	SAMPLE_IDENTITY_GUIDELINES.md	RNA↔DNA
+ID-GENO-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Expression-based genotype prediction
+ID-MIX-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Male material in an XX sample
+ID-MIX-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype-based contamination
 ID-MIX-003	active	SAMPLE_IDENTITY_GUIDELINES.md	A contaminated sample typically shows excess heterozygosity and elevated related
-ID-ORDER-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Exact and near-exact duplicates from the data themselves (§3).
-ID-ORDER-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Sex concordance (SEX_INFERENCE_GUIDELINES.md).
-ID-ORDER-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype fingerprints RNA↔RNA: all samples of one donor must match each other an
-ID-ORDER-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype RNA↔DNA, when DNA exists: each sample must match its donor's DNA (§4).
-ID-ORDER-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Mixture and contamination estimates (§5).
-ID-ORDER-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Resolution of every flag (§7).
+ID-ORDER-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Exact and near-exact duplicates
+ID-ORDER-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Sex concordance
+ID-ORDER-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype fingerprints RNA↔RNA
+ID-ORDER-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype RNA↔DNA
+ID-ORDER-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Mixture and contamination
+ID-ORDER-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Resolution
 ID-ORDER-007	active	SAMPLE_IDENTITY_GUIDELINES.md	Why this order: the early checks are cheap and explain many later flags (a dupli
-ID-POOL-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Pooled designs (cells of several donors in one capture) MUST be demultiplexed by
-ID-POOL-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Match demultiplexed clusters to donors with the fingerprints of §4 (pseudobulk B
+ID-POOL-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Pooled designs (cells of several donors in one capture) MUST be demultiplexed by genotype
+ID-POOL-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Match demultiplexed clusters to donors
 ID-POOL-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype demultiplexing also detects cross-donor doublets and estimates ambient 
 ID-POOL-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Reliability varies by species and depends on genetic diversity. Animals of one i
-ID-POOL-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Label clusters with the strongest available evidence, in this order, and record 
-ID-POOL-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Before deleting a pooled library's BAM, MUST store one genotype fingerprint per 
-ID-POOL-007	active	SAMPLE_IDENTITY_GUIDELINES.md	A cluster-to-donor match MUST be one-to-one, MUST name a donor of that pool, and
-ID-POOL-008	active	SAMPLE_IDENTITY_GUIDELINES.md	Unlabelled clusters of a pool whose donors differ in condition MUST NOT be used 
+ID-POOL-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Label clusters with the strongest available evidence, in this order, and record per library which one was used
+ID-POOL-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Before deleting a pooled library's BAM, MUST store one genotype fingerprint per cluster
+ID-POOL-007	active	SAMPLE_IDENTITY_GUIDELINES.md	A cluster-to-donor match MUST be one-to-one, MUST name a donor of that pool, and MUST pass stated thresholds
+ID-POOL-008	active	SAMPLE_IDENTITY_GUIDELINES.md	Unlabelled clusters of a pool whose donors differ in condition MUST NOT be used for condition comparisons.
 ID-POOL-009	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype-free demultiplexers (vireo, souporcell, freemuxlet from popscle) are in
 ID-REP-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Per sample: duplicate group, sex call and concordance, best-matching donor by ge
 ID-REP-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Per pair (for flagged pairs): relatedness, IBS0, IBS2, number of shared sites, e
 ID-REP-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Figures: relatedness against IBS0 for all pairs coloured by expected relationshi
 ID-REP-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Tool versions, site panel, and thresholds with how they were chosen.
-ID-RES-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Corrections MUST NOT be silent. Every change and exclusion is recorded in the de
+ID-RES-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Corrections MUST NOT be silent.
 ID-WHY-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Every multi-sample dataset MUST be checked before analysis.
-META-DATA-001	active	META_ANALYSIS_GUIDELINES.md	Reprocess raw data with one pipeline, genome build and annotation release when p
+META-DATA-001	active	META_ANALYSIS_GUIDELINES.md	Reprocess raw data with one pipeline, genome build and annotation release
 META-DATA-002	active	META_ANALYSIS_GUIDELINES.md	Map genes to a common identifier set and report genes missing from each study; a
 META-DATA-003	active	META_ANALYSIS_GUIDELINES.md	Curate study-level metadata into one table with controlled vocabulary (CODING_GU
 META-DATA-004	active	META_ANALYSIS_GUIDELINES.md	Prefer full per-gene summary statistics over published lists of significant gene
-META-DATA-005	active	META_ANALYSIS_GUIDELINES.md	When reprocessing pooled single-cell data from another study, re-run genotype de
+META-DATA-005	active	META_ANALYSIS_GUIDELINES.md	When reprocessing pooled single-cell data from another study, re-run genotype demultiplexing and compare it with the authors' assignment when available
 META-EFF-001	active	META_ANALYSIS_GUIDELINES.md	Use an effect measure that is comparable across studies:
 META-EFF-002	active	META_ANALYSIS_GUIDELINES.md	Harmonize the estimand, not only scale and direction: the same contrast, compara
 META-EFF-003	active	META_ANALYSIS_GUIDELINES.md	Ratios are combined on the log scale and back-transformed only for display.
 META-EXTR-001	active	META_ANALYSIS_GUIDELINES.md	Extract, for every study: the effect estimate, its standard error (or the data t
-META-EXTR-002	active	META_ANALYSIS_GUIDELINES.md	Harmonize the direction and scale of effects before combining (same reference gr
-META-EXTR-003	active	META_ANALYSIS_GUIDELINES.md	Check independence between studies before combining: shared donors or cohorts, r
+META-EXTR-002	active	META_ANALYSIS_GUIDELINES.md	Harmonize the direction and scale of effects
+META-EXTR-003	active	META_ANALYSIS_GUIDELINES.md	Check independence between studies before combining
 META-EXTR-004	active	META_ANALYSIS_GUIDELINES.md	Assess risk of bias per study with a structured tool appropriate to the design (
 META-HET-001	active	META_ANALYSIS_GUIDELINES.md	Report together: $\tau^2$ (or $\tau$), $I^2$, Cochran's $Q$ with its p-value, an
 META-HET-002	active	META_ANALYSIS_GUIDELINES.md	An approximate 95% prediction interval of a random-effects meta-analysis with $k
 META-HET-003	active	META_ANALYSIS_GUIDELINES.md	Explore heterogeneity with subgroup analysis or meta-regression only for covaria
-META-MOD-001	active	META_ANALYSIS_GUIDELINES.md	Default: random-effects model. Studies differ in population, protocol and platfo
+META-MOD-001	active	META_ANALYSIS_GUIDELINES.md	Default: random-effects model.
 META-MOD-002	active	META_ANALYSIS_GUIDELINES.md	A fixed-effect (common-effect) model is justified only when the studies estimate
-META-MOD-003	active	META_ANALYSIS_GUIDELINES.md	Estimate the between-study variance $\tau^2$ with REML (restricted maximum likel
-META-MOD-004	active	META_ANALYSIS_GUIDELINES.md	Compute the confidence interval of the mean with the Hartung-Knapp-Sidik-Jonkman
-META-MOD-005	active	META_ANALYSIS_GUIDELINES.md	With fewer than about 5 studies, $\tau^2$ is poorly estimated. Report this limit
+META-MOD-003	active	META_ANALYSIS_GUIDELINES.md	Estimate the between-study variance $\tau^2$ with REML (restricted maximum likelihood) or Paule-Mandel, not DerSimonian-Laird
+META-MOD-004	active	META_ANALYSIS_GUIDELINES.md	Compute the confidence interval of the mean with the Hartung-Knapp-Sidik-Jonkman (HKSJ) method
+META-MOD-005	active	META_ANALYSIS_GUIDELINES.md	With fewer than about 5 studies, $\tau^2$ is poorly estimated.
 META-OREP-001	active	META_ANALYSIS_GUIDELINES.md	Table of datasets: accession, technology, tissue, species, $n$ per group, proces
 META-OREP-002	active	META_ANALYSIS_GUIDELINES.md	Per gene: combined estimate, confidence interval, $\tau^2$, $I^2$, number of stu
 META-OREP-003	active	META_ANALYSIS_GUIDELINES.md	Multiple-testing correction across genes of the combined p-values (STATISTICS_GU
 META-OREP-004	active	META_ANALYSIS_GUIDELINES.md	Sensitivity of the main results to leaving each study out.
-META-PROT-001	active	META_ANALYSIS_GUIDELINES.md	Write the protocol before collecting studies: question, population or tissue, ex
-META-PROT-002	active	META_ANALYSIS_GUIDELINES.md	Report the selection process with a PRISMA (Preferred Reporting Items for System
+META-PROT-001	active	META_ANALYSIS_GUIDELINES.md	Write the protocol before collecting studies
+META-PROT-002	active	META_ANALYSIS_GUIDELINES.md	Report the selection process with a PRISMA (Preferred Reporting Items for Systematic reviews and Meta-Analyses) 2020 flow diagram
 META-PROT-003	active	META_ANALYSIS_GUIDELINES.md	Screening and data extraction SHOULD be checked by a second person or a second i
 META-PUB-001	active	META_ANALYSIS_GUIDELINES.md	Run funnel-plot asymmetry tests (Egger) only with at least 10 studies [Sterne 20
-META-PUB-002	active	META_ANALYSIS_GUIDELINES.md	Asymmetry is not proof of publication bias: heterogeneity, chance and small-stud
+META-PUB-002	active	META_ANALYSIS_GUIDELINES.md	Asymmetry is not proof of publication bias
 META-PUB-003	active	META_ANALYSIS_GUIDELINES.md	Prefer sensitivity analyses that quantify how strong selective publication would
 META-PUB-004	active	META_ANALYSIS_GUIDELINES.md	When several effect sizes come from the same study, bias tests and models MUST a
 META-REP-001	active	META_ANALYSIS_GUIDELINES.md	Forest plot with study estimates, confidence intervals, weights, the combined es
 META-REP-002	active	META_ANALYSIS_GUIDELINES.md	A table of all included studies with extracted data and covariates, and the PRIS
 META-REP-003	active	META_ANALYSIS_GUIDELINES.md	Software and version; the R package metafor is the reference implementation [Vie
-META-SC-001	active	META_ANALYSIS_GUIDELINES.md	Per study, run pseudobulk DE per cell type (SCRNASEQ_GUIDELINES.md §10, conditio
-META-SC-002	active	META_ANALYSIS_GUIDELINES.md	Harmonize cell-type labels across studies with a common reference (label transfe
+META-SC-001	active	META_ANALYSIS_GUIDELINES.md	Per study, run pseudobulk DE per cell type
+META-SC-002	active	META_ANALYSIS_GUIDELINES.md	Harmonize cell-type labels
 META-SC-003	active	META_ANALYSIS_GUIDELINES.md	DE genes from single studies of neurodegenerative diseases reproduce poorly acro
 META-SC-004	active	META_ANALYSIS_GUIDELINES.md	Batch-corrected values MUST NOT be used for DE across studies; modelling study o
 META-SENS-001	active	META_ANALYSIS_GUIDELINES.md	Leave-one-out analysis and influence diagnostics.
 META-SENS-002	active	META_ANALYSIS_GUIDELINES.md	Exclusion of studies at high risk of bias.
 META-SENS-003	active	META_ANALYSIS_GUIDELINES.md	Alternative $\tau^2$ estimators and confidence-interval methods (§4, statistical
-META-STRAT-001	active	META_ANALYSIS_GUIDELINES.md	Effect-size combination is the default. Reproducibility improves more with more 
+META-STRAT-001	active	META_ANALYSIS_GUIDELINES.md	Effect-size combination is the default.
 META-STRAT-002	active	META_ANALYSIS_GUIDELINES.md	p-value combination MUST be done separately for each direction (one-sided p-valu
 META-STRAT-003	active	META_ANALYSIS_GUIDELINES.md	Rank products are an option for microarray and mixed-platform data [Hong 2006].
-MPROF-CLAIM-001	active	MICROBIAL_PROFILING_GUIDELINES.md	State the claim type before profiling. (a) Technical QC: contaminants, mycoplasm
-MPROF-CLAIM-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Reads assigned to a taxon MUST NOT be reported as evidence of living or resident
-MPROF-CLAIM-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Treat blood and brain as tissues with a sceptical prior. In 9,770 healthy indivi
-MPROF-CLAIM-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Postmortem tissue: record postmortem interval, agonal state and storage, and mod
-MPROF-CLAIM-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Keep the cancer-microbiome debate in view as a record of failure modes. A reanal
-MPROF-CONS-001	active	MICROBIAL_PROFILING_GUIDELINES.md	A detection is a taxon that passes layer 0 (MPROF-QC-003) and one strategy from 
-MPROF-CONS-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Count agreement by strategy, not by profiler. A plain vote of k of n profilers M
-MPROF-CONS-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Any selection of taxa (calibration references, log-ratio references, filters, fe
-MPROF-CONS-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Sensitivity filters are the user's choice and are all reported. The agent asks w
-MPROF-CONS-005	active	MICROBIAL_PROFILING_GUIDELINES.md	A flag score, when used, is computed on scale-invariant quantities, with thresho
-MPROF-CONS-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Genome evidence for candidate taxa is gathered by pooling reads across samples (
-MPROF-CONT-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Base contaminant screen (MUST when batch or center information exists): flag tax
-MPROF-CONT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	With blanks, add a control-based method: decontam's prevalence mode (taxa more p
-MPROF-CONT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	For decontam's frequency mode in RNA-seq, use the input RNA amount (or non-host 
-MPROF-CONT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Annotate every reported genus against published contaminant lists: reagent and l
+MPROF-CLAIM-001	active	MICROBIAL_PROFILING_GUIDELINES.md	State the claim type before profiling.
+MPROF-CLAIM-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Reads assigned to a taxon MUST NOT be reported as evidence of living or resident microbes.
+MPROF-CLAIM-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Treat blood and brain as tissues with a sceptical prior.
+MPROF-CLAIM-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Postmortem tissue: record postmortem interval, agonal state and storage
+MPROF-CLAIM-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Keep the cancer-microbiome debate in view as a record of failure modes.
+MPROF-CONS-001	active	MICROBIAL_PROFILING_GUIDELINES.md	A detection is a taxon that passes layer 0 (MPROF-QC-003) and one strategy from the menu below, chosen before the outcome is seen
+MPROF-CONS-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Count agreement by strategy, not by profiler.
+MPROF-CONS-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Any selection of taxa
+MPROF-CONS-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Sensitivity filters are the user's choice and are all reported.
+MPROF-CONS-005	active	MICROBIAL_PROFILING_GUIDELINES.md	A flag score, when used, is computed on scale-invariant quantities
+MPROF-CONS-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Genome evidence for candidate taxa is gathered by pooling reads across samples
+MPROF-CONT-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Base contaminant screen (MUST when batch or center information exists)
+MPROF-CONT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	With blanks, add a control-based method
+MPROF-CONT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	For decontam's frequency mode in RNA-seq, use the input RNA amount
+MPROF-CONT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Annotate every reported genus against published contaminant lists
 MPROF-CONT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Prevalence and abundance filters reduce technical noise and complement contamina
-MPROF-CTRL-001	active	MICROBIAL_PROFILING_GUIDELINES.md	New studies MUST include negative controls (extraction blanks and library blanks
-MPROF-CTRL-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Data without blanks (most public data): state it, and use the substitutes: conta
-MPROF-CTRL-003	active	MICROBIAL_PROFILING_GUIDELINES.md	In silico positive control (MUST): simulated reads of known taxa, spiked into a 
-MPROF-CTRL-004	active	MICROBIAL_PROFILING_GUIDELINES.md	In silico negative control (MUST): host-only simulated reads (transcripts of the
-MPROF-CTRL-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Biological positive control when available: a mock community, or cultured bacter
-MPROF-CTRL-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Spread conditions across extraction, library and sequencing batches; never one c
-MPROF-DB-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Freeze one reference set and build every profiler database from it with an estab
-MPROF-DB-002	active	MICROBIAL_PROFILING_GUIDELINES.md	All domains plus the host: bacteria, archaea, viruses, fungi and protists, and t
-MPROF-DB-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Screen references for contamination: drop or mask entries flagged as contaminate
-MPROF-DB-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Dereplicate genomes before building. For protein databases, collapse an accessio
-MPROF-DB-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Bracken needs one database build per read length; build every read length presen
-MPROF-DB-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Write a manifest next to each database: tool and version, build parameters, chec
-MPROF-HOST-001	active	MICROBIAL_PROFILING_GUIDELINES.md	At least two host-removal passes with different aligners and references, after a
-MPROF-HOST-002	active	MICROBIAL_PROFILING_GUIDELINES.md	The host genome MUST be inside every classification database (§5), so that resid
-MPROF-HOST-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Remove PhiX and vector sequences and record their counts. PhiX control reads hav
-MPROF-HOST-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Per-library QC table: raw reads; reads after trimming and after each host-remova
-MPROF-HOST-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Paired-end data: record whether each profiler uses both mates. In nf-core/taxpro
-MPROF-HOST-006	active	MICROBIAL_PROFILING_GUIDELINES.md	The QC table is built by one tested function and its invariants are checked on e
-MPROF-HPC-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Database builds and profiling run as scheduler jobs, including the Nextflow cont
-MPROF-HPC-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Profile in batches with stage markers, sized to scratch space; stage the databas
-MPROF-HPC-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Run a pilot on a few libraries before the cohort run and record time and peak me
-MPROF-PROF-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Use profilers from different classification strategies: nucleotide k-mer (Kraken
-MPROF-PROF-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Run the profilers with nf-core/taxprofiler at a pinned release (CODE-PIPE-001 to
-MPROF-PROF-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Choose one parameter tier per study, before the outcome is seen; MUST NOT run de
-MPROF-PROF-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Calibrate the tier on the in silico controls (MPROF-CTRL-003, MPROF-CTRL-004): r
-MPROF-PROF-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Report at genus level by default; species only with species-level evidence (uniq
-MPROF-PROF-006	active	MICROBIAL_PROFILING_GUIDELINES.md	KrakenUniq: filter on unique k-mers per taxon. --hll-precision sets the precisio
+MPROF-CTRL-001	active	MICROBIAL_PROFILING_GUIDELINES.md	New studies MUST include negative controls
+MPROF-CTRL-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Data without blanks (most public data): state it, and use the substitutes
+MPROF-CTRL-003	active	MICROBIAL_PROFILING_GUIDELINES.md	In silico positive control (MUST): simulated reads of known taxa, spiked into a host-read background, run through the whole pipeline.
+MPROF-CTRL-004	active	MICROBIAL_PROFILING_GUIDELINES.md	In silico negative control (MUST): host-only simulated reads
+MPROF-CTRL-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Biological positive control when available
+MPROF-CTRL-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Spread conditions across extraction, library and sequencing batches
+MPROF-DB-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Freeze one reference set and build every profiler database from it
+MPROF-DB-002	active	MICROBIAL_PROFILING_GUIDELINES.md	All domains plus the host
+MPROF-DB-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Screen references for contamination
+MPROF-DB-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Dereplicate genomes before building. For protein databases, collapse an accession shared by several taxa to their lowest common ancestor (LCA).
+MPROF-DB-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Bracken needs one database build per read length
+MPROF-DB-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Write a manifest next to each database
+MPROF-HOST-001	active	MICROBIAL_PROFILING_GUIDELINES.md	At least two host-removal passes with different aligners and references
+MPROF-HOST-002	active	MICROBIAL_PROFILING_GUIDELINES.md	The host genome MUST be inside every classification database
+MPROF-HOST-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Remove PhiX and vector sequences and record their counts.
+MPROF-HOST-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Per-library QC table
+MPROF-HOST-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Paired-end data: record whether each profiler uses both mates.
+MPROF-HOST-006	active	MICROBIAL_PROFILING_GUIDELINES.md	The QC table is built by one tested function and its invariants are checked on every run
+MPROF-HPC-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Database builds and profiling run as scheduler jobs, including the Nextflow controller
+MPROF-HPC-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Profile in batches with stage markers
+MPROF-HPC-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Run a pilot on a few libraries before the cohort run
+MPROF-PROF-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Use profilers from different classification strategies
+MPROF-PROF-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Run the profilers with nf-core/taxprofiler at a pinned release
+MPROF-PROF-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Choose one parameter tier per study, before the outcome is seen; MUST NOT run defaults without justification.
+MPROF-PROF-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Calibrate the tier on the in silico controls
+MPROF-PROF-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Report at genus level by default; species only with species-level evidence
+MPROF-PROF-006	active	MICROBIAL_PROFILING_GUIDELINES.md	KrakenUniq: filter on unique k-mers per taxon.
 MPROF-PROF-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Marker-gene profilers (MetaPhlAn [Blanco-Míguez 2023]) MAY be added as a further
-MPROF-PROT-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Record per library: RNA selection (poly(A), rRNA depletion with kit and probe se
-MPROF-PROT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Poly(A) libraries: absence is not evidence of absence. Prevalence or abundance M
-MPROF-PROT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Small RNA and exRNA libraries: set a minimum read length per profiler, and use a
-MPROF-PROT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Low-input total RNA of biofluids and EVs is the lowest-biomass case. New studies
-MPROF-PROT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Cell lines: screen non-host reads for mycoplasma and other culture contaminants 
+MPROF-PROT-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Record per library
+MPROF-PROT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Poly(A) libraries: absence is not evidence of absence.
+MPROF-PROT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Small RNA and exRNA libraries: set a minimum read length per profiler
+MPROF-PROT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Low-input total RNA of biofluids and EVs is the lowest-biomass case.
+MPROF-PROT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Cell lines: screen non-host reads for mycoplasma and other culture contaminants
 MPROF-PROT-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Cross-sample contamination of host libraries also exists: highly expressed, tiss
-MPROF-QC-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Report, per profiler, how assigned reads (total, host, non-host) relate to libra
-MPROF-QC-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Screen technical variables against condition before any comparison: tabulate con
-MPROF-QC-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Layer 0, detection limit: remove the low tail of each profiler's table with a th
-MPROF-REP-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Methods: protocol per library; controls and their results; host-removal steps wi
-MPROF-REP-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Data: raw profiler outputs, taxpasta tables, the three-state table (MPROF-STD-00
-MPROF-REP-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Results: per taxon, the strategies that detect it, its contaminant annotation (M
-MPROF-REP-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Log-ratio values (CLR, ALR) are plotted as they are, on a diverging scale centre
-MPROF-REP-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Output file names are built by one function from the parameters that define the 
-MPROF-STAT-001	active	MICROBIAL_PROFILING_GUIDELINES.md	The unit is the donor. Several tissues or libraries per donor are handled by a r
-MPROF-STAT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Fix in the analysis plan, before profiles are compared between conditions: tier,
-MPROF-STAT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Every model of condition includes the technical variables that differ between ba
-MPROF-STAT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Zeros are observations. Tests of abundance include zero observations after a sta
-MPROF-STAT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	One DA method is primary and named in the plan: ANCOM-BC2 with a random effect f
-MPROF-STAT-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Count-based methods receive integer counts as produced by one profiler, or reads
-MPROF-STAT-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Several profilers in one analysis: one model per profiler combined by a consiste
-MPROF-STAT-008	active	MICROBIAL_PROFILING_GUIDELINES.md	Sparse taxa (prevalence below a threshold fixed in the plan): test presence and 
-MPROF-STAT-009	active	MICROBIAL_PROFILING_GUIDELINES.md	Beta diversity: Aitchison distance (Euclidean distance of CLR values) [Gloor 201
-MPROF-STAT-010	active	MICROBIAL_PROFILING_GUIDELINES.md	Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and meta-ana
-MPROF-STAT-011	active	MICROBIAL_PROFILING_GUIDELINES.md	Classifiers are evaluated with nested cross-validation: early stopping, hyperpar
-MPROF-STAT-012	active	MICROBIAL_PROFILING_GUIDELINES.md	Sample exclusions are rules of the analysis plan, applied by code that writes th
-MPROF-STAT-013	active	MICROBIAL_PROFILING_GUIDELINES.md	Prediction of condition from profiles is a sensitivity or exploratory analysis, 
-MPROF-STD-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Standardize all profiler outputs with taxpasta to one taxonomy (the dump of MPRO
-MPROF-STD-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Check how each profiler reports counts (reads assigned directly to a taxon, or c
-MPROF-STD-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Keep three states apart: a count above 0; 0 (the profiler ran and did not report
-MPROF-STD-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Key every table by taxon identifier, not by name; names collide across ranks and
-MPROF-STD-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Remove host taxa (the host's lineage) and unclassified reads from the microbial 
-MPROF-VAL-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Before a taxon is reported in a claim of type (b) or (c), confirm it at read lev
-MPROF-VAL-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Check the transcript classes of the taxon's reads (rRNA, mRNA) against the proto
-MPROF-VAL-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Report the number of donors carrying the taxon and its reads per donor; a result
-MS-CITE-001	active	MANUSCRIPT_GUIDELINES.md	MUST NOT add a reference from memory or from model output without retrieving its
-MS-CITE-002	active	MANUSCRIPT_GUIDELINES.md	Before submission, check the whole bibliography against bibliographic databases 
-MS-CITE-003	active	MANUSCRIPT_GUIDELINES.md	Each citation supports the sentence it is attached to. A reference that exists i
-MS-CITE-004	active	MANUSCRIPT_GUIDELINES.md	Cite the primary source of a finding, not a review or a later paper that reports
-MS-CITE-005	active	MANUSCRIPT_GUIDELINES.md	Read cited papers within the limits of AGENTIC_GUIDELINES.md §10 (confidential a
-MS-CLAIM-001	active	MANUSCRIPT_GUIDELINES.md	Keep a claims table for the load-bearing claims of the title, abstract, contribu
-MS-CLAIM-002	active	MANUSCRIPT_GUIDELINES.md	The scope of each claim matches the design that produced it: the population, tis
-MS-CLAIM-003	active	MANUSCRIPT_GUIDELINES.md	Exploratory analyses are labelled as exploratory in the text, and departures fro
-MS-CLAIM-004	active	MANUSCRIPT_GUIDELINES.md	The limitations section states the known limitations, including those recorded d
-MS-CLAIM-005	active	MANUSCRIPT_GUIDELINES.md	The Methods report what STATISTICS_GUIDELINES.md §12 (what to report) and the re
-MS-LAY-001	active	MANUSCRIPT_GUIDELINES.md	The manuscript lives in the project repository, in paper/ (the default layout of
-MS-LAY-002	active	MANUSCRIPT_GUIDELINES.md	Papers and other documents the text relies on are read-only inputs, kept in
+MPROF-QC-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Report, per profiler, how assigned reads (total, host, non-host) relate to library depth and to the reads left after each host-removal step
+MPROF-QC-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Screen technical variables against condition before any comparison
+MPROF-QC-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Layer 0, detection limit
+MPROF-REP-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Methods
+MPROF-REP-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Data
+MPROF-REP-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Results
+MPROF-REP-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Log-ratio values (CLR, ALR) are plotted as they are
+MPROF-REP-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Output file names are built by one function from the parameters that define the result
+MPROF-STAT-001	active	MICROBIAL_PROFILING_GUIDELINES.md	The unit is the donor.
+MPROF-STAT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Fix in the analysis plan, before profiles are compared between conditions
+MPROF-STAT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Every model of condition includes the technical variables that differ between batches
+MPROF-STAT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Zeros are observations.
+MPROF-STAT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	One DA method is primary and named in the plan
+MPROF-STAT-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Count-based methods receive integer counts as produced by one profiler
+MPROF-STAT-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Several profilers in one analysis: one model per profiler combined by a consistency rule fixed in advance
+MPROF-STAT-008	active	MICROBIAL_PROFILING_GUIDELINES.md	Sparse taxa (prevalence below a threshold fixed in the plan): test presence and absence
+MPROF-STAT-009	active	MICROBIAL_PROFILING_GUIDELINES.md	Beta diversity: Aitchison distance (Euclidean distance of CLR values) [Gloor 2017†], PERMANOVA with the covariates of MPROF-STAT-003 [Anderson 2001], and a tes…
+MPROF-STAT-010	active	MICROBIAL_PROFILING_GUIDELINES.md	Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and meta-analysis, not for testing
+MPROF-STAT-011	active	MICROBIAL_PROFILING_GUIDELINES.md	Classifiers are evaluated with nested cross-validation
+MPROF-STAT-012	active	MICROBIAL_PROFILING_GUIDELINES.md	Sample exclusions are rules of the analysis plan, applied by code that writes the reason per sample.
+MPROF-STAT-013	active	MICROBIAL_PROFILING_GUIDELINES.md	Prediction of condition from profiles is a sensitivity or exploratory analysis
+MPROF-STD-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Standardize all profiler outputs with taxpasta to one taxonomy
+MPROF-STD-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Check how each profiler reports counts
+MPROF-STD-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Keep three states apart: a count above 0; 0 (the profiler ran and did not report the taxon); missing (the profiler failed or did not run on that sample).
+MPROF-STD-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Key every table by taxon identifier
+MPROF-STD-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Remove host taxa (the host's lineage) and unclassified reads from the microbial table before any compositional transformation
+MPROF-VAL-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Before a taxon is reported in a claim of type (b) or (c), confirm it at read level
+MPROF-VAL-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Check the transcript classes of the taxon's reads
+MPROF-VAL-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Report the number of donors carrying the taxon and its reads per donor
+MS-CITE-001	active	MANUSCRIPT_GUIDELINES.md	MUST NOT add a reference from memory or from model output without retrieving its record.
+MS-CITE-002	active	MANUSCRIPT_GUIDELINES.md	Before submission, check the whole bibliography against bibliographic databases
+MS-CITE-003	active	MANUSCRIPT_GUIDELINES.md	Each citation supports the sentence it is attached to.
+MS-CITE-004	active	MANUSCRIPT_GUIDELINES.md	Cite the primary source of a finding
+MS-CITE-005	active	MANUSCRIPT_GUIDELINES.md	Read cited papers within the limits of AGENTIC_GUIDELINES.md §10
+MS-CLAIM-001	active	MANUSCRIPT_GUIDELINES.md	Keep a claims table for the load-bearing claims
+MS-CLAIM-002	active	MANUSCRIPT_GUIDELINES.md	The scope of each claim matches the design that produced it
+MS-CLAIM-003	active	MANUSCRIPT_GUIDELINES.md	Exploratory analyses are labelled as exploratory in the text
+MS-CLAIM-004	active	MANUSCRIPT_GUIDELINES.md	The limitations section states the known limitations
+MS-CLAIM-005	active	MANUSCRIPT_GUIDELINES.md	The Methods report what STATISTICS_GUIDELINES.md §12 (what to report) and the reporting section of each domain guide require
+MS-LAY-001	active	MANUSCRIPT_GUIDELINES.md	The manuscript lives in the project repository
+MS-LAY-002	active	MANUSCRIPT_GUIDELINES.md	Papers and other documents the text relies on are read-only inputs
 MS-LAY-003	active	MANUSCRIPT_GUIDELINES.md	The terms of the manuscript are the controlled vocabulary of the project
 MS-REP-001	active	MANUSCRIPT_GUIDELINES.md	The target venue, the date its criteria and author instructions were consulted, 
 MS-REP-002	active	MANUSCRIPT_GUIDELINES.md	The manuscript format and build command, the generated values file, the claims t
 MS-REP-003	active	MANUSCRIPT_GUIDELINES.md	Submission and revision tags with the runs each uses (MS-TRACE-004, MS-RESP-003)
 MS-REP-004	active	MANUSCRIPT_GUIDELINES.md	How AI tools were used in writing and review, for the disclosure the venue requi
-MS-RESP-001	active	MANUSCRIPT_GUIDELINES.md	A question from a reviewer, editor or co-author is answered, not acted on (AGT-U
-MS-RESP-002	active	MANUSCRIPT_GUIDELINES.md	The response letter quotes each point, answers it and gives the location of each
-MS-RESP-003	active	MANUSCRIPT_GUIDELINES.md	Each revision is a tagged commit (MS-TRACE-004, submission tags), so that a mark
-MS-RESP-004	active	MANUSCRIPT_GUIDELINES.md	Check whether revision rounds converge (AGT-LOOP-002, convergence of revision lo
-MS-REV-001	active	MANUSCRIPT_GUIDELINES.md	Before submission, review the manuscript along independent dimensions, each by a
-MS-REV-002	active	MANUSCRIPT_GUIDELINES.md	Each finding states its location (section, paragraph, figure, table, equation), 
-MS-REV-003	active	MANUSCRIPT_GUIDELINES.md	Review against the venue's current criteria: look up its reviewer guidelines and
-MS-REV-004	active	MANUSCRIPT_GUIDELINES.md	MUST NOT apply review changes without the author's approval of each item. Approv
-MS-REV-005	active	MANUSCRIPT_GUIDELINES.md	After applying changes, verify them: every approved change is implemented as spe
-MS-TRACE-001	active	MANUSCRIPT_GUIDELINES.md	Every figure and table is produced by a script from an explicit run, never from 
-MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number in the text comes from a generated file. The analysis writes the va
-MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Broken or superseded runs are moved out of reach as CODE-PROV-006 (superseded re
-MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every figure, table and number from a clean c
-MS-TRACE-005	active	MANUSCRIPT_GUIDELINES.md	Data and code availability statements name what a reader needs to obtain them: a
-MS-WRITE-001	active	MANUSCRIPT_GUIDELINES.md	Say what is computed and what it gives. Avoid figurative verbs ("pushes the erro
-MS-WRITE-002	active	MANUSCRIPT_GUIDELINES.md	Write for the reader who acts on the text. Documents for funders, committees and
-MS-WRITE-003	active	MANUSCRIPT_GUIDELINES.md	Text drafted or revised by an AI is the authors' responsibility, checked by them
-MS-WRITE-004	active	MANUSCRIPT_GUIDELINES.md	A rewrite by a second model or service gets a brief and is checked against it. T
-MS-WRITE-005	active	MANUSCRIPT_GUIDELINES.md	Give an honest assessment, not compliance. When asked to improve a manuscript, s
-SC-ANNOT-001	active	SCRNASEQ_GUIDELINES.md	Annotate in three steps: automatic, manual review with known markers, verificati
-SC-ANNOT-002	active	SCRNASEQ_GUIDELINES.md	With a reference atlas: label transfer (scANVI) or CellTypist with a pretrained 
-SC-ANNOT-003	active	SCRNASEQ_GUIDELINES.md	With a marker dictionary and no reference (frequent case): CellTypist does not a
-SC-ANNOT-004	active	SCRNASEQ_GUIDELINES.md	Dictionaries are species-specific and versioned in the project; record unmatched
-SC-ANNOT-005	active	SCRNASEQ_GUIDELINES.md	Marker genes: Wilcoxon, t-test and logistic regression perform best [Pullin 2024
-SC-CCC-001	active	SCRNASEQ_GUIDELINES.md	Inference combines ligand–receptor databases with coordinated expression of liga
-SC-CCC-002	active	SCRNASEQ_GUIDELINES.md	Predictions depend strongly on the ligand–receptor resource and the method [Dimi
-SC-CCC-003	active	SCRNASEQ_GUIDELINES.md	Comparisons between conditions are done per sample, with samples as replicates (
-SC-CCC-004	active	SCRNASEQ_GUIDELINES.md	Results are hypotheses; support them with spatial co-localization (SPATIAL_GUIDE
-SC-CLUST-001	active	SCRNASEQ_GUIDELINES.md	Leiden on the neighbour graph [Traag 2019].
-SC-CLUST-002	active	SCRNASEQ_GUIDELINES.md	Choose the resolution by stability:
+MS-RESP-001	active	MANUSCRIPT_GUIDELINES.md	A question from a reviewer, editor or co-author is answered, not acted on
+MS-RESP-002	active	MANUSCRIPT_GUIDELINES.md	The response letter quotes each point, answers it and gives the location of each change
+MS-RESP-003	active	MANUSCRIPT_GUIDELINES.md	Each revision is a tagged commit
+MS-RESP-004	active	MANUSCRIPT_GUIDELINES.md	Check whether revision rounds converge
+MS-REV-001	active	MANUSCRIPT_GUIDELINES.md	Before submission, review the manuscript along independent dimensions
+MS-REV-002	active	MANUSCRIPT_GUIDELINES.md	Each finding states its location
+MS-REV-003	active	MANUSCRIPT_GUIDELINES.md	Review against the venue's current criteria
+MS-REV-004	active	MANUSCRIPT_GUIDELINES.md	MUST NOT apply review changes without the author's approval of each item.
+MS-REV-005	active	MANUSCRIPT_GUIDELINES.md	After applying changes, verify them
+MS-TRACE-001	active	MANUSCRIPT_GUIDELINES.md	Every figure and table is produced by a script from an explicit run
+MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number in the text comes from a generated file.
+MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Broken or superseded runs are moved out of reach
+MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every figure, table and number from a clean checkout
+MS-TRACE-005	active	MANUSCRIPT_GUIDELINES.md	Data and code availability statements name what a reader needs to obtain them
+MS-WRITE-001	active	MANUSCRIPT_GUIDELINES.md	Say what is computed and what it gives.
+MS-WRITE-002	active	MANUSCRIPT_GUIDELINES.md	Write for the reader who acts on the text.
+MS-WRITE-003	active	MANUSCRIPT_GUIDELINES.md	Text drafted or revised by an AI is the authors' responsibility
+MS-WRITE-004	active	MANUSCRIPT_GUIDELINES.md	A rewrite by a second model or service gets a brief and is checked against it.
+MS-WRITE-005	active	MANUSCRIPT_GUIDELINES.md	Give an honest assessment, not compliance.
+SC-ANNOT-001	active	SCRNASEQ_GUIDELINES.md	Annotate in three steps
+SC-ANNOT-002	active	SCRNASEQ_GUIDELINES.md	With a reference atlas
+SC-ANNOT-003	active	SCRNASEQ_GUIDELINES.md	With a marker dictionary and no reference
+SC-ANNOT-004	active	SCRNASEQ_GUIDELINES.md	Dictionaries are species-specific and versioned in the project; record unmatched markers
+SC-ANNOT-005	active	SCRNASEQ_GUIDELINES.md	Marker genes
+SC-CCC-001	active	SCRNASEQ_GUIDELINES.md	Inference combines ligand–receptor databases with coordinated expression of ligands and receptors
+SC-CCC-002	active	SCRNASEQ_GUIDELINES.md	Use a consensus across methods with LIANA+ [Dimitrov 2024], and state the resource and its version.
+SC-CCC-003	active	SCRNASEQ_GUIDELINES.md	Comparisons between conditions
+SC-CCC-004	active	SCRNASEQ_GUIDELINES.md	Results are hypotheses
+SC-CLUST-001	active	SCRNASEQ_GUIDELINES.md	Leiden
+SC-CLUST-002	active	SCRNASEQ_GUIDELINES.md	Choose the resolution by stability
 SC-CLUST-003	active	SCRNASEQ_GUIDELINES.md	Record resolution, PCs, number of neighbours, random seed and stability values.
-SC-CLUST-004	active	SCRNASEQ_GUIDELINES.md	A clustering that drives decisions on cells (QC removal by cluster, doublet clus
-SC-CLUST-005	active	SCRNASEQ_GUIDELINES.md	Human decisions keyed by cluster label (keep or remove, annotation, merges) MUST
-SC-DA-001	active	SCRNASEQ_GUIDELINES.md	Count cells per sample and cell type, with explicit zeros, and use donors as rep
-SC-DA-002	active	SCRNASEQ_GUIDELINES.md	Account for compositionality: proportions sum to 1, so a real increase of one ty
-SC-DA-003	active	SCRNASEQ_GUIDELINES.md	Choose the method by question and design [Yi 2024]:
-SC-DA-004	active	SCRNASEQ_GUIDELINES.md	MUST NOT test proportions with a chi-square test on pooled cell counts: it treat
-SC-DATA-001	active	SCRNASEQ_GUIDELINES.md	Store each representation in a named layer: layers["counts"] (raw), layers["coun
+SC-CLUST-004	active	SCRNASEQ_GUIDELINES.md	Clusterings that drive decisions MUST be identical across thread counts and CPUs.
+SC-CLUST-005	active	SCRNASEQ_GUIDELINES.md	Store decisions keyed by cluster label with a fingerprint of the clustering.
+SC-DA-001	active	SCRNASEQ_GUIDELINES.md	Count cells per sample and cell type, with explicit zeros
+SC-DA-002	active	SCRNASEQ_GUIDELINES.md	Account for compositionality
+SC-DA-003	active	SCRNASEQ_GUIDELINES.md	Choose the method by question and design
+SC-DA-004	active	SCRNASEQ_GUIDELINES.md	MUST NOT test proportions with a chi-square test on pooled cell counts
+SC-DATA-001	active	SCRNASEQ_GUIDELINES.md	Store each representation in a named layer
 SC-DATA-002	active	SCRNASEQ_GUIDELINES.md	Do not use adata.raw.
 SC-DATA-003	active	SCRNASEQ_GUIDELINES.md	Raw counts MUST NOT be overwritten.
-SC-DATA-004	active	SCRNASEQ_GUIDELINES.md	Which layer each step reads (project default; deviations go to PROJECT_CONTEXT.m
-SC-DATA-005	active	SCRNASEQ_GUIDELINES.md	adata.obs MUST contain for every cell: sample_id (one capture), donor_id (the ex
-SC-DATA-006	active	SCRNASEQ_GUIDELINES.md	Index genes by the stable Ensembl ID without version (ENSG00000141510), and stor
-SC-DATA-007	active	SCRNASEQ_GUIDELINES.md	Write marker dictionaries in symbols (what people read and publish), and resolve
-SC-DATA-008	active	SCRNASEQ_GUIDELINES.md	Display symbols in plots and tables through the same mapping; keep the ID in res
-SC-DATA-009	active	SCRNASEQ_GUIDELINES.md	Cross-species marker lists use one-to-one orthologs from a stated Ensembl releas
-SC-DATA-010	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/common/gene_ids.py (annotation table from the GTF, stable IDs, m
-SC-DATA-011	active	SCRNASEQ_GUIDELINES.md	Library-level metrics live in adata.uns["library_qc"]: one row per sample_id wit
-SC-DE-001	active	SCRNASEQ_GUIDELINES.md	MUST use pseudobulk, or mixed models with the donor (and the sample, when donors
-SC-DE-002	active	SCRNASEQ_GUIDELINES.md	Pseudobulk procedure:
-SC-DE-003	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/pseudobulk.py (aggregation with cell counts per pseudob
-SC-DE-004	active	SCRNASEQ_GUIDELINES.md	Mixed models with a random effect for donor are an alternative [Zimmerman 2021a†
-SC-DE-005	active	SCRNASEQ_GUIDELINES.md	State whether multiple-testing correction is per cell type or across all tests (
-SC-DE-006	active	SCRNASEQ_GUIDELINES.md	MUST NOT create replicates by partitioning the cells of one sample (random or ar
-SC-DE-007	active	SCRNASEQ_GUIDELINES.md	Run a global-null diagnostic when the control group has enough donors (e.g. 6 or
-SC-DE-008	active	SCRNASEQ_GUIDELINES.md	The number of DE genes per cell type is not a measure of how strongly each cell 
+SC-DATA-004	active	SCRNASEQ_GUIDELINES.md	Which layer each step reads
+SC-DATA-005	active	SCRNASEQ_GUIDELINES.md	Record sample, donor, condition and technical variables for every cell.
+SC-DATA-006	active	SCRNASEQ_GUIDELINES.md	Index genes by the stable Ensembl ID without version
+SC-DATA-007	active	SCRNASEQ_GUIDELINES.md	Write marker dictionaries in symbols
+SC-DATA-008	active	SCRNASEQ_GUIDELINES.md	Display symbols in plots and tables
+SC-DATA-009	active	SCRNASEQ_GUIDELINES.md	Cross-species marker lists use one-to-one orthologs from a stated Ensembl release
+SC-DATA-010	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/common/gene_ids.py
+SC-DATA-011	active	SCRNASEQ_GUIDELINES.md	Library-level metrics live in adata.uns["library_qc"]
+SC-DE-001	active	SCRNASEQ_GUIDELINES.md	Compare conditions with pseudobulk or mixed models, never with tests that treat cells as replicates.
+SC-DE-002	active	SCRNASEQ_GUIDELINES.md	Pseudobulk procedure
+SC-DE-003	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/pseudobulk.py
+SC-DE-004	active	SCRNASEQ_GUIDELINES.md	Mixed models with a random effect for donor are an alternative
+SC-DE-005	active	SCRNASEQ_GUIDELINES.md	State whether multiple-testing correction is per cell type or across all tests
+SC-DE-006	active	SCRNASEQ_GUIDELINES.md	MUST NOT create replicates by partitioning the cells of one sample
+SC-DE-007	active	SCRNASEQ_GUIDELINES.md	Run a global-null diagnostic when the control group has enough donors
+SC-DE-008	active	SCRNASEQ_GUIDELINES.md	The number of DE genes per cell type is not a measure of how strongly each cell type responds.
 SC-DE-009	active	SCRNASEQ_GUIDELINES.md	A gene or gene set absent from a DE list is not evidence that it does not change
-SC-DE-010	active	SCRNASEQ_GUIDELINES.md	Treat DE genes near the FDR cut-off as the least reproducible part of the list. 
+SC-DE-010	active	SCRNASEQ_GUIDELINES.md	Treat DE genes near the FDR cut-off as the least reproducible part of the list.
 SC-DE-011	active	SCRNASEQ_GUIDELINES.md	Other aggregation functions are not the default input for DE between conditions.
-SC-DE-012	active	SCRNASEQ_GUIDELINES.md	Differential detection (DD) MAY complement DE when the question is whether the f
-SC-DE-013	active	SCRNASEQ_GUIDELINES.md	Test changes in variability or in the shape of the distribution with methods tha
-SC-DE-014	active	SCRNASEQ_GUIDELINES.md	Model UMI counts without zero inflation. Poisson or negative binomial models acc
-SC-DES-001	active	SCRNASEQ_GUIDELINES.md	The experimental unit is the donor or animal, not the cell [Squair 2021†; Zimmer
-SC-DES-002	active	SCRNASEQ_GUIDELINES.md	Plan at least 3, preferably 5 or more, donors per condition. These are planning 
-SC-DES-003	active	SCRNASEQ_GUIDELINES.md	Do not confound capture with condition: multiplex samples (genetic or hashtag de
-SC-DES-004	active	SCRNASEQ_GUIDELINES.md	Single-donor studies support only descriptive conclusions about that donor:
-SC-DES-005	active	SCRNASEQ_GUIDELINES.md	Several samples per donor and several donors: pseudobulk per sample with the don
-SC-DES-006	active	SCRNASEQ_GUIDELINES.md	Cells or nuclei: nuclei suit frozen and hard-to-dissociate tissue (brain, spinal
-SC-DES-007	active	SCRNASEQ_GUIDELINES.md	Justify the number of donors against the smallest effect of interest and the exp
-SC-INT-001	active	SCRNASEQ_GUIDELINES.md	Integrate only when samples separate by technical factors that would otherwise d
-SC-INT-002	active	SCRNASEQ_GUIDELINES.md	Default: Harmony [Korsunsky 2019].
-SC-INT-003	active	SCRNASEQ_GUIDELINES.md	Second opinion: scVI or scANVI [Lopez 2018], also the choice for complex atlas-l
-SC-INT-004	active	SCRNASEQ_GUIDELINES.md	Evaluate with scib-metrics (batch mixing and conservation of biology) [Luecken 2
-SC-INT-005	active	SCRNASEQ_GUIDELINES.md	Integrated embeddings and corrected values are for clustering and visualization 
-SC-INT-006	active	SCRNASEQ_GUIDELINES.md	If condition and batch are confounded, integration can remove the biological eff
-SC-NORM-001	active	SCRNASEQ_GUIDELINES.md	Size factors from pooling (scran deconvolution) followed by log1p [Lun 2016]; al
-SC-NORM-002	active	SCRNASEQ_GUIDELINES.md	Normalized values are for exploration, clustering and visualization; condition D
-SC-NORM-003	active	SCRNASEQ_GUIDELINES.md	Select about 2,000 highly variable genes in a batch-aware way (per batch, then c
-SC-PC-001	active	SCRNASEQ_GUIDELINES.md	Compute enough PCs on the selected genes (default 50). If the proposal of step 2
-SC-PC-002	active	SCRNASEQ_GUIDELINES.md	Propose a number $p$ with two criteria: the elbow of the explained variance (max
-SC-PC-003	active	SCRNASEQ_GUIDELINES.md	Check robustness over $p \pm 5$:
-SC-PC-004	active	SCRNASEQ_GUIDELINES.md	The check runs on the embedding actually used for clustering: after integration 
+SC-DE-012	active	SCRNASEQ_GUIDELINES.md	Differential detection (DD) MAY complement DE
+SC-DE-013	active	SCRNASEQ_GUIDELINES.md	Test changes in variability or in the shape of the distribution with methods that separate them from changes in mean and sequencing depth
+SC-DE-014	active	SCRNASEQ_GUIDELINES.md	Model UMI counts without zero inflation.
+SC-DES-001	active	SCRNASEQ_GUIDELINES.md	The experimental unit is the donor or animal, not the cell
+SC-DES-002	active	SCRNASEQ_GUIDELINES.md	Plan at least 3, preferably 5 or more, donors per condition.
+SC-DES-003	active	SCRNASEQ_GUIDELINES.md	Do not confound capture with condition
+SC-DES-004	active	SCRNASEQ_GUIDELINES.md	Single-donor studies
+SC-DES-005	active	SCRNASEQ_GUIDELINES.md	Several samples per donor and several donors
+SC-DES-006	active	SCRNASEQ_GUIDELINES.md	Cells or nuclei
+SC-DES-007	active	SCRNASEQ_GUIDELINES.md	Justify the number of donors against the smallest effect of interest and the expression of the genes of interest
+SC-INT-001	active	SCRNASEQ_GUIDELINES.md	Integrate only when samples separate by technical factors
+SC-INT-002	active	SCRNASEQ_GUIDELINES.md	Default: Harmony
+SC-INT-003	active	SCRNASEQ_GUIDELINES.md	Second opinion: scVI or scANVI
+SC-INT-004	active	SCRNASEQ_GUIDELINES.md	Evaluate
+SC-INT-005	active	SCRNASEQ_GUIDELINES.md	Integrated embeddings and corrected values are for clustering and visualization only
+SC-INT-006	active	SCRNASEQ_GUIDELINES.md	If condition and batch are confounded, report as a limitation that integration can remove the biological effect.
+SC-NORM-001	active	SCRNASEQ_GUIDELINES.md	Size factors from pooling (scran deconvolution) followed by log1p
+SC-NORM-002	active	SCRNASEQ_GUIDELINES.md	Normalized values are for exploration, clustering and visualization
+SC-NORM-003	active	SCRNASEQ_GUIDELINES.md	Select about 2,000 highly variable genes in a batch-aware way
+SC-PC-001	active	SCRNASEQ_GUIDELINES.md	Compute enough PCs on the selected genes (default 50).
+SC-PC-002	active	SCRNASEQ_GUIDELINES.md	Propose a number $p$ with two criteria
+SC-PC-003	active	SCRNASEQ_GUIDELINES.md	Check robustness over $p \pm 5$
+SC-PC-004	active	SCRNASEQ_GUIDELINES.md	The check runs on the embedding actually used for clustering
 SC-PC-005	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/pc_robustness.py.
-SC-PC-006	active	SCRNASEQ_GUIDELINES.md	Why: the elbow is subjective; random-matrix thresholds assume homogeneous noise;
-SC-PC-007	active	SCRNASEQ_GUIDELINES.md	Trade-off: 11 extra clusterings. The thresholds (ARI 0.9, Jaccard 0.75) are proj
-SC-PC-008	active	SCRNASEQ_GUIDELINES.md	Record $p$, the criteria evaluated (both, or the elbow alone: SC-PC-002) and the
-SC-PC-009	active	SCRNASEQ_GUIDELINES.md	UMAP (uniform manifold approximation and projection) and t-SNE (t-distributed st
-SC-QC-001	active	SCRNASEQ_GUIDELINES.md	CellBender is the default for ambient RNA removal and cell calling on the raw (u
-SC-QC-002	active	SCRNASEQ_GUIDELINES.md	Nuclear fraction per barcode is unspliced / (spliced + unspliced) from the STARs
-SC-QC-003	active	SCRNASEQ_GUIDELINES.md	Thresholds are adaptive and per capture: remove cells more than 3–5 scaled media
-SC-QC-004	active	SCRNASEQ_GUIDELINES.md	Mitochondrial genes are identified by chromosome (MT in Ensembl, chrM in UCSC) f
-SC-QC-005	active	SCRNASEQ_GUIDELINES.md	Mitochondrial thresholds depend on species, tissue and assay: the common 5% cut-
-SC-QC-006	active	SCRNASEQ_GUIDELINES.md	Ribosomal and haemoglobin genes, which have no dedicated chromosome, are defined
-SC-QC-007	active	SCRNASEQ_GUIDELINES.md	MUST NOT filter cells by the expression of markers of the hypothesis being teste
-SC-QC-008	active	SCRNASEQ_GUIDELINES.md	Recipe for §4.1–4.2: recipes/scrnaseq/qc.py (gene groups from the GTF chromosome
-SC-QC-009	active	SCRNASEQ_GUIDELINES.md	Detect doublets per capture, before integration, with two methods: Scrublet (sca
-SC-QC-010	active	SCRNASEQ_GUIDELINES.md	Flag first, remove later:
-SC-QC-011	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/doublets.py (Scrublet, scDblFinder through recipes/scrn
-SC-QC-012	active	SCRNASEQ_GUIDELINES.md	Doublets are detected on counts without ambient correction (layers["counts"], SC
-SC-QC-013	active	SCRNASEQ_GUIDELINES.md	Check the Scrublet threshold of every capture. scanpy places it at the minimum b
-SC-QC-014	active	SCRNASEQ_GUIDELINES.md	Pooled captures (SAMPLE_IDENTITY_GUIDELINES.md §6): remove the doublets called b
-SC-QC-015	active	SCRNASEQ_GUIDELINES.md	Check what the filters remove from each population before removing it. After the
-SC-QC-016	active	SCRNASEQ_GUIDELINES.md	From matrix to clustered object, run nf-core/scdownstream (<https://github.com/n
-SC-QC-017	active	SCRNASEQ_GUIDELINES.md	When log total counts or log genes detected is bimodal within a capture, the cou
-SC-QUANT-001	active	SCRNASEQ_GUIDELINES.md	Default: STARsolo [Kaminow 2021] through nf-core/scrnaseq (--aligner star) [Ewel
-SC-QUANT-002	active	SCRNASEQ_GUIDELINES.md	Isoform-level questions need full-length (e.g. Smart-seq) or long-read protocols
-SC-QUANT-003	active	SCRNASEQ_GUIDELINES.md	Record STAR version, all --solo parameters, chemistry and whitelist, reference g
-SC-QUANT-004	active	SCRNASEQ_GUIDELINES.md	Default references can miss reads from genes with incomplete 3' annotation; opti
-SC-QUANT-005	active	SCRNASEQ_GUIDELINES.md	Archived droplet alignments (HPC_GUIDELINES.md §2, HPC-FLOW-006) SHOULD keep the
+SC-PC-006	active	SCRNASEQ_GUIDELINES.md	When the clustering changes with $p$, find out what the added PCs carry.
+SC-PC-007	active	SCRNASEQ_GUIDELINES.md	The robustness thresholds are project defaults
+SC-PC-008	active	SCRNASEQ_GUIDELINES.md	Record $p$, the criteria evaluated (both, or the elbow alone: SC-PC-002) and the robustness table.
+SC-PC-009	active	SCRNASEQ_GUIDELINES.md	UMAP (uniform manifold approximation and projection) and t-SNE (t-distributed stochastic neighbour embedding) are for display only
+SC-QC-001	active	SCRNASEQ_GUIDELINES.md	CellBender is the default
+SC-QC-002	active	SCRNASEQ_GUIDELINES.md	Nuclear fraction
+SC-QC-003	active	SCRNASEQ_GUIDELINES.md	Thresholds are adaptive and per capture
+SC-QC-004	active	SCRNASEQ_GUIDELINES.md	Mitochondrial genes are identified by chromosome
+SC-QC-005	active	SCRNASEQ_GUIDELINES.md	Mitochondrial thresholds depend on species, tissue and assay
+SC-QC-006	active	SCRNASEQ_GUIDELINES.md	Define ribosomal and haemoglobin genes by explicit lists of stable Ensembl IDs
+SC-QC-007	active	SCRNASEQ_GUIDELINES.md	MUST NOT filter cells by the expression of markers of the hypothesis being tested.
+SC-QC-008	active	SCRNASEQ_GUIDELINES.md	Recipe for §4.1–4.2: recipes/scrnaseq/qc.py
+SC-QC-009	active	SCRNASEQ_GUIDELINES.md	Detect doublets per capture, before integration, with two methods: Scrublet (scanpy.pp.scrublet) [Wolock 2019] and scDblFinder (R, through a script)
+SC-QC-010	active	SCRNASEQ_GUIDELINES.md	Flag first, remove later
+SC-QC-011	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/doublets.py
+SC-QC-012	active	SCRNASEQ_GUIDELINES.md	Doublets are detected on counts without ambient correction
+SC-QC-013	active	SCRNASEQ_GUIDELINES.md	Check the Scrublet threshold of every capture.
+SC-QC-014	active	SCRNASEQ_GUIDELINES.md	Pooled captures
+SC-QC-015	active	SCRNASEQ_GUIDELINES.md	Check what the filters remove from each population before removing it.
+SC-QC-016	active	SCRNASEQ_GUIDELINES.md	From matrix to clustered object, run nf-core/scdownstream
+SC-QC-017	active	SCRNASEQ_GUIDELINES.md	In a bimodal capture, thresholds MAY come from a per-capture Gaussian mixture.
+SC-QUANT-001	active	SCRNASEQ_GUIDELINES.md	Default: STARsolo
+SC-QUANT-002	active	SCRNASEQ_GUIDELINES.md	Isoform-level questions
+SC-QUANT-003	active	SCRNASEQ_GUIDELINES.md	Record STAR version, all --solo parameters, chemistry and whitelist, reference genome and annotation release.
+SC-QUANT-004	active	SCRNASEQ_GUIDELINES.md	Check the annotation of a gene of interest before concluding it is not expressed.
+SC-QUANT-005	active	SCRNASEQ_GUIDELINES.md	Archived droplet alignments (HPC_GUIDELINES.md §2, HPC-FLOW-006) SHOULD keep the corrected barcodes and MAY drop the raw ones.
 SC-QUANT-006	active	SCRNASEQ_GUIDELINES.md	Check every library before its cells enter QC.
-SC-QUANT-007	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/library_qc.py (reads Summary.csv and Barcodes.stats of 
-SC-REP-001	active	SCRNASEQ_GUIDELINES.md	Tissue handling: dissociation or nuclei protocol, chemistry, multiplexing.
-SC-REP-002	active	SCRNASEQ_GUIDELINES.md	STAR version and --solo parameters (or the alternative tool), reference and anno
-SC-REP-003	active	SCRNASEQ_GUIDELINES.md	Per capture: barcodes, cells after each QC step (cell calling, ambient, nuclear 
-SC-REP-004	active	SCRNASEQ_GUIDELINES.md	Normalization, gene selection, PCs and criteria, integration method and metrics,
-SC-REP-005	active	SCRNASEQ_GUIDELINES.md	Annotation method, references or dictionaries, unmatched markers.
-SC-REP-006	active	SCRNASEQ_GUIDELINES.md	DE, abundance, communication and trajectory methods with parameters, pseudobulk 
-SC-SPEC-001	active	SCRNASEQ_GUIDELINES.md	Species-specific annotation, marker lists, mitochondrial chromosome name and rib
+SC-QUANT-007	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/library_qc.py
+SC-REP-001	active	SCRNASEQ_GUIDELINES.md	Tissue handling:
+SC-REP-002	active	SCRNASEQ_GUIDELINES.md	Quantification:
+SC-REP-003	active	SCRNASEQ_GUIDELINES.md	Per capture:
+SC-REP-004	active	SCRNASEQ_GUIDELINES.md	Processing:
+SC-REP-005	active	SCRNASEQ_GUIDELINES.md	Annotation:
+SC-REP-006	active	SCRNASEQ_GUIDELINES.md	Downstream analyses:
+SC-SPEC-001	active	SCRNASEQ_GUIDELINES.md	Use species-specific annotation, marker lists, mitochondrial chromosome name and ribosomal lists.
 SC-SPEC-002	active	SCRNASEQ_GUIDELINES.md	Cross-species comparisons use one-to-one orthologs from a stated release.
-SC-TRAJ-001	active	SCRNASEQ_GUIDELINES.md	Topology first: PAGA summarizes connectivity between clusters and preserves glob
-SC-TRAJ-002	active	SCRNASEQ_GUIDELINES.md	Pseudotime: choose the method by the expected topology and dataset size [Saelens
-SC-TRAJ-003	active	SCRNASEQ_GUIDELINES.md	Fate mapping with CellRank 2 [Lange 2022; Weiler 2024]. Kernels provide directio
-SC-TRAJ-004	active	SCRNASEQ_GUIDELINES.md	RNA velocity [La Manno 2018; Bergen 2020] is a hypothesis, not evidence of direc
-SC-TRAJ-005	active	SCRNASEQ_GUIDELINES.md	Comparisons across conditions use methods that account for sample-to-sample vari
-SEX-COUNT-001	active	SEX_INFERENCE_GUIDELINES.md	Count marker genes over the whole gene body (exons and introns) with uniquely ma
-SEX-COUNT-002	active	SEX_INFERENCE_GUIDELINES.md	Normalize to counts per million uniquely mapped reads (or fragments) and analyse
-SEX-COUNT-003	active	SEX_INFERENCE_GUIDELINES.md	Screening depth: for XX versus XY, about 1 million read pairs per sample is a st
-SEX-COUNT-004	active	SEX_INFERENCE_GUIDELINES.md	Minimum informative reads: samples with fewer than a fixed number of informative
-SEX-COUNT-005	active	SEX_INFERENCE_GUIDELINES.md	Marker counts MUST use the library's strandedness (e.g. featureCounts -s 2 for r
-SEX-DEC-001	active	SEX_INFERENCE_GUIDELINES.md	Order of evidence for the karyotype used in analysis and for reference routing:
-SEX-DEC-002	active	SEX_INFERENCE_GUIDELINES.md	Genotype-based sex from the same RNA BAM: heterozygosity on non-PAR X (XX and XX
-SEX-DEC-003	active	SEX_INFERENCE_GUIDELINES.md	Expression calls are screening results, not karyotypes. Keep separate columns: r
-SEX-DEC-004	active	SEX_INFERENCE_GUIDELINES.md	All discordances are flagged; they MUST NOT be corrected silently. Metadata chan
-SEX-DEC-005	active	SEX_INFERENCE_GUIDELINES.md	Discordance between samples of one donor MUST trigger review; it MUST NOT by its
-SEX-LOY-001	active	SEX_INFERENCE_GUIDELINES.md	Mosaic loss of chromosome Y (LOY) is common and biological. About 20% of men in 
+SC-TRAJ-001	active	SCRNASEQ_GUIDELINES.md	Topology first
+SC-TRAJ-002	active	SCRNASEQ_GUIDELINES.md	Pseudotime
+SC-TRAJ-003	active	SCRNASEQ_GUIDELINES.md	Fate mapping with CellRank 2
+SC-TRAJ-004	active	SCRNASEQ_GUIDELINES.md	RNA velocity
+SC-TRAJ-005	active	SCRNASEQ_GUIDELINES.md	Comparisons across conditions
+SEX-COUNT-001	active	SEX_INFERENCE_GUIDELINES.md	Count marker genes over the whole gene body (exons and introns)
+SEX-COUNT-002	active	SEX_INFERENCE_GUIDELINES.md	Normalize to counts per million uniquely mapped reads (or fragments)
+SEX-COUNT-003	active	SEX_INFERENCE_GUIDELINES.md	Screening depth:
+SEX-COUNT-004	active	SEX_INFERENCE_GUIDELINES.md	Minimum informative reads:
+SEX-COUNT-005	active	SEX_INFERENCE_GUIDELINES.md	Marker counts MUST use the library's strandedness
+SEX-DEC-001	active	SEX_INFERENCE_GUIDELINES.md	Order of evidence
+SEX-DEC-002	active	SEX_INFERENCE_GUIDELINES.md	Genotype-based sex
+SEX-DEC-003	active	SEX_INFERENCE_GUIDELINES.md	Expression calls are screening results, not karyotypes.
+SEX-DEC-004	active	SEX_INFERENCE_GUIDELINES.md	All discordances are flagged; they MUST NOT be corrected silently.
+SEX-DEC-005	active	SEX_INFERENCE_GUIDELINES.md	Discordance between samples of one donor MUST trigger review; it MUST NOT by itself trigger reassignment or a metadata change.
+SEX-LOY-001	active	SEX_INFERENCE_GUIDELINES.md	Mosaic loss of chromosome Y (LOY) is common and biological.
 SEX-LOY-002	active	SEX_INFERENCE_GUIDELINES.md	For XIST+Y+, genotype evidence suggests the explanation: XXY shows X heterozygos
 SEX-LOY-003	active	SEX_INFERENCE_GUIDELINES.md	XIST-Y- with good library quality and no X heterozygosity suggests X0; with poor
-SEX-MARK-001	active	SEX_INFERENCE_GUIDELINES.md	Female-specific signal: XIST (mouse Xist).
-SEX-MARK-002	active	SEX_INFERENCE_GUIDELINES.md	Male-specific signal: broadly expressed male-specific region of Y (MSY) genes, s
-SEX-MARK-003	active	SEX_INFERENCE_GUIDELINES.md	Within-sample ratio from X/Y homolog pairs: for each pair, $r = Y/(X+Y)$, then t
+SEX-MARK-001	active	SEX_INFERENCE_GUIDELINES.md	Female-specific signal: XIST
+SEX-MARK-002	active	SEX_INFERENCE_GUIDELINES.md	Male-specific signal: broadly expressed male-specific region of Y (MSY) genes
+SEX-MARK-003	active	SEX_INFERENCE_GUIDELINES.md	Within-sample ratio from X/Y homolog pairs
 SEX-MOUSE-001	active	SEX_INFERENCE_GUIDELINES.md	Use Xist and the mouse MSY genes and homolog pairs of §2. Mouse Y carries few br
 SEX-MOUSE-002	active	SEX_INFERENCE_GUIDELINES.md	Inbred strains have little heterozygosity, so genotype-based sex from X heterozy
 SEX-MOUSE-003	active	SEX_INFERENCE_GUIDELINES.md	Sex-chromosome complement affects autosomal gene expression independently of gon
-SEX-REF-001	active	SEX_INFERENCE_GUIDELINES.md	Routing rule (shared with RNASEQ_BULK_GUIDELINES.md §2): sex-chromosome-compleme
+SEX-REF-001	active	SEX_INFERENCE_GUIDELINES.md	Routing rule (shared with RNASEQ_BULK_GUIDELINES.md §2):
 SEX-REF-002	active	SEX_INFERENCE_GUIDELINES.md	The screening itself MUST use a reference that contains Y (XY reference); otherw
 SEX-REF-003	active	SEX_INFERENCE_GUIDELINES.md	The annotation MUST NOT contain features on masked sequence (e.g. genes annotate
 SEX-REP-001	active	SEX_INFERENCE_GUIDELINES.md	One table per dataset with, per sample: reported sex, call, distance to each thr
 SEX-REP-002	active	SEX_INFERENCE_GUIDELINES.md	A scatter plot of $\log_{10}(1+\text{XIST})$ against $\log_{10}(1+\text{Y})$ col
 SEX-REP-003	active	SEX_INFERENCE_GUIDELINES.md	The thresholds used (and whether data-driven or calibrated), the marker lists an
 SEX-REP-004	active	SEX_INFERENCE_GUIDELINES.md	Counts of discordances and anomalies, and the actions taken for each.
-SEX-SC-001	active	SEX_INFERENCE_GUIDELINES.md	Call sex per sample (per donor), from pseudobulk counts, using §2–5.
-SEX-SC-002	active	SEX_INFERENCE_GUIDELINES.md	Per-cell scores MAY be used to (a) check that a sample is homogeneous, (b) detec
-SEX-SC-003	active	SEX_INFERENCE_GUIDELINES.md	Ambient RNA carries marker transcripts: in pools of XX and XY donors, ambient XI
+SEX-SC-001	active	SEX_INFERENCE_GUIDELINES.md	Call sex per sample (per donor), from pseudobulk counts
+SEX-SC-002	active	SEX_INFERENCE_GUIDELINES.md	Per-cell scores MAY be used
+SEX-SC-003	active	SEX_INFERENCE_GUIDELINES.md	Ambient RNA carries marker transcripts
 SEX-SC-004	active	SEX_INFERENCE_GUIDELINES.md	In nuclei, XIST is strong (nuclear RNA) and Y genes are often detected from intr
-SEX-THR-001	active	SEX_INFERENCE_GUIDELINES.md	Thresholds are data-driven by default: on the log scale, a two-group split (Otsu
-SEX-THR-002	active	SEX_INFERENCE_GUIDELINES.md	Y presence requires both absolute Y signal above threshold and a median homolog 
-SEX-THR-003	active	SEX_INFERENCE_GUIDELINES.md	Categories (one per sample):
-SEX-THR-004	active	SEX_INFERENCE_GUIDELINES.md	Flag possible_mix in XX samples when the homolog ratio is above a trace level (e
-SEX-THR-005	active	SEX_INFERENCE_GUIDELINES.md	Report, for every call, the distance to each threshold (in log units), not only 
-SEX-THR-006	active	SEX_INFERENCE_GUIDELINES.md	Calibrate the mixture and loss-of-Y flags with in-silico mixtures: combine reads
-SEX-WHY-001	active	SEX_INFERENCE_GUIDELINES.md	Every dataset with sex metadata MUST be checked, including public datasets and t
+SEX-THR-001	active	SEX_INFERENCE_GUIDELINES.md	Thresholds are data-driven by default
+SEX-THR-002	active	SEX_INFERENCE_GUIDELINES.md	Y presence requires both
+SEX-THR-003	active	SEX_INFERENCE_GUIDELINES.md	Categories
+SEX-THR-004	active	SEX_INFERENCE_GUIDELINES.md	Flag possible_mix
+SEX-THR-005	active	SEX_INFERENCE_GUIDELINES.md	Report, for every call, the distance to each threshold
+SEX-THR-006	active	SEX_INFERENCE_GUIDELINES.md	Calibrate the mixture and loss-of-Y flags with in-silico mixtures
+SEX-WHY-001	active	SEX_INFERENCE_GUIDELINES.md	Every dataset with sex metadata MUST be checked
 SP-DATA-001	active	SPATIAL_GUIDELINES.md	Load raw outputs with spatialdata-io readers into a SpatialData object that keep
-SP-DATA-002	active	SPATIAL_GUIDELINES.md	State the units of every coordinate system (micrometres or pixels) and the trans
+SP-DATA-002	active	SPATIAL_GUIDELINES.md	State the units of every coordinate system
 SP-DATA-003	active	SPATIAL_GUIDELINES.md	For imaging platforms, keep the transcript-level table; it is needed to re-segme
-SP-DES-001	active	SPATIAL_GUIDELINES.md	The experimental unit is the donor or animal. Spots or cells of one section are 
+SP-DES-001	active	SPATIAL_GUIDELINES.md	The experimental unit is the donor or animal.
 SP-DES-002	active	SPATIAL_GUIDELINES.md	Spread conditions across slides and runs; the slide or run is a batch variable a
 SP-DES-003	active	SPATIAL_GUIDELINES.md	Record tissue preparation (fresh frozen or FFPE: formalin-fixed paraffin-embedde
 SP-DES-004	active	SPATIAL_GUIDELINES.md	Where possible, profile matched scRNA-seq or snRNA-seq from the same tissue and 
-SP-DOM-001	active	SPATIAL_GUIDELINES.md	No method is best in all settings [Yuan 2024]. Choose by data type and goal: Bay
+SP-DOM-001	active	SPATIAL_GUIDELINES.md	No method is best in all settings
 SP-DOM-002	active	SPATIAL_GUIDELINES.md	Validate domains against histology or known anatomy, and check their stability a
 SP-NBH-001	active	SPATIAL_GUIDELINES.md	Neighbourhood enrichment and co-occurrence statistics (squidpy) use permutations
-SP-NBH-002	active	SPATIAL_GUIDELINES.md	Inference across conditions uses donors as units: compute the statistic per sect
-SP-NBH-003	active	SPATIAL_GUIDELINES.md	Differential expression between conditions: pseudobulk per donor and cell type (
+SP-NBH-002	active	SPATIAL_GUIDELINES.md	Inference across conditions uses donors as units
+SP-NBH-003	active	SPATIAL_GUIDELINES.md	Differential expression between conditions:
 SP-NBH-004	active	SPATIAL_GUIDELINES.md	Neighbouring cells and spots are correlated (spatial autocorrelation), which vio
-SP-NORM-001	active	SPATIAL_GUIDELINES.md	Library size in spatial data partly reflects biology: it correlates with tissue 
+SP-NORM-001	active	SPATIAL_GUIDELINES.md	Library size in spatial data partly reflects biology
 SP-NORM-002	active	SPATIAL_GUIDELINES.md	Keep raw counts in layers["counts"]. When domains or clusters are a goal, compar
 SP-NORM-003	active	SPATIAL_GUIDELINES.md	For imaging panels, total counts depend on panel composition; normalization by c
-SP-PLAT-001	active	SPATIAL_GUIDELINES.md	For imaging platforms the gene panel is the upper bound of the universe: genes n
+SP-PLAT-001	active	SPATIAL_GUIDELINES.md	For imaging platforms the gene panel is the upper bound of the universe
 SP-QC-001	active	SPATIAL_GUIDELINES.md	Filter transcripts by the platform's quality score with the default threshold un
-SP-QC-002	active	SPATIAL_GUIDELINES.md	Use negative controls (negative-control probes, blank or unassigned codewords) t
+SP-QC-002	active	SPATIAL_GUIDELINES.md	Use negative controls
 SP-QC-003	active	SPATIAL_GUIDELINES.md	Per cell: transcripts, genes detected, cell area, and transcripts per µm². Thres
-SP-QC-004	active	SPATIAL_GUIDELINES.md	scRNA-seq defaults that do not transfer to targeted panels: mitochondrial-fracti
+SP-QC-004	active	SPATIAL_GUIDELINES.md	scRNA-seq defaults that do not transfer to targeted panels
 SP-QC-005	active	SPATIAL_GUIDELINES.md	Compare pseudobulk expression of each section with matched scRNA-seq or bulk RNA
 SP-QC-006	active	SPATIAL_GUIDELINES.md	Practical QC and analysis recommendations for Xenium are benchmarked in [Marco S
 SP-QC-007	active	SPATIAL_GUIDELINES.md	Keep only spots under tissue; inspect counts and genes per spot on the tissue im
-SP-QC-008	active	SPATIAL_GUIDELINES.md	Do not apply single-cell thresholds blindly. Library size correlates with tissue
+SP-QC-008	active	SPATIAL_GUIDELINES.md	Do not apply single-cell thresholds blindly.
 SP-REP-001	active	SPATIAL_GUIDELINES.md	Platform, chemistry, panel name and version (with gene list), instrument softwar
 SP-REP-002	active	SPATIAL_GUIDELINES.md	Tissue preparation, RNA quality, section thickness, number of sections per donor
 SP-REP-003	active	SPATIAL_GUIDELINES.md	Transcript quality threshold, negative-control false-detection rate per section.
@@ -826,86 +826,86 @@ SP-REP-005	active	SPATIAL_GUIDELINES.md	QC thresholds and cells or spots retaine
 SP-REP-006	active	SPATIAL_GUIDELINES.md	Normalization choice, deconvolution or label-transfer reference, and methods for
 SP-SECT-001	active	SPATIAL_GUIDELINES.md	Each section keeps its own coordinate system; integration of expression across s
 SP-SECT-002	active	SPATIAL_GUIDELINES.md	Batch variables for spatial data: slide, run, section, and processing date.
-SP-SEG-001	active	SPATIAL_GUIDELINES.md	Segment through nf-core/sopa [Blampey 2024], pinned to a release, and treat the 
-SP-SEG-002	active	SPATIAL_GUIDELINES.md	Evaluate segmentation before downstream analysis:
+SP-SEG-001	active	SPATIAL_GUIDELINES.md	Segment through nf-core/sopa [Blampey 2024], pinned to a release, and treat the platform segmentation as a baseline or prior, not as ground truth.
+SP-SEG-002	active	SPATIAL_GUIDELINES.md	Evaluate segmentation
 SP-SEG-003	active	SPATIAL_GUIDELINES.md	The expansion distance around nuclei trades sensitivity against contamination fr
 SP-SEG-004	active	SPATIAL_GUIDELINES.md	For Xenium, transcript spillover between neighbouring cells can be estimated and
 SP-SEG-005	active	SPATIAL_GUIDELINES.md	Record the segmentation method, version, input stains and parameters; every down
 SP-SVG-001	active	SPATIAL_GUIDELINES.md	Methods: SpatialDE [Svensson 2018], SPARK [Sun 2020], nnSVG [Weber 2023]; Moran'
-SP-SVG-002	active	SPATIAL_GUIDELINES.md	Many spatially variable genes only reflect where cell types are. Interpret them 
+SP-SVG-002	active	SPATIAL_GUIDELINES.md	Many spatially variable genes only reflect where cell types are.
 SP-SVG-003	active	SPATIAL_GUIDELINES.md	With thousands of spots or cells, p-values are tiny for weak patterns; rank gene
-SP-TYPE-001	active	SPATIAL_GUIDELINES.md	Imaging platforms: cluster and annotate as in SCRNASEQ_GUIDELINES.md §8–9 (clust
-SP-TYPE-002	active	SPATIAL_GUIDELINES.md	Visium deconvolution: use cell2location [Kleshchevnikov 2022] or RCTD [Cable 202
+SP-TYPE-001	active	SPATIAL_GUIDELINES.md	Imaging platforms:
+SP-TYPE-002	active	SPATIAL_GUIDELINES.md	Visium deconvolution:
 SP-TYPE-003	active	SPATIAL_GUIDELINES.md	The reference SHOULD contain all cell types expected in the tissue and come from
 SP-TYPE-004	active	SPATIAL_GUIDELINES.md	Deconvolution outputs are estimated abundances; report them with the reference u
-STAT-BATCH-001	active	STATISTICS_GUIDELINES.md	Batch goes into the model as a covariate (~ batch + condition), not into a pre-c
-STAT-BATCH-002	active	STATISTICS_GUIDELINES.md	Batch-corrected matrices are for visualization (PCA, heatmaps, clustering) or fo
-STAT-BATCH-003	active	STATISTICS_GUIDELINES.md	Verify from metadata what a "batch" is. A replicate number is a batch only if it
+STAT-BATCH-001	active	STATISTICS_GUIDELINES.md	Batch goes into the model as a covariate
+STAT-BATCH-002	active	STATISTICS_GUIDELINES.md	Batch-corrected matrices are for visualization
+STAT-BATCH-003	active	STATISTICS_GUIDELINES.md	Verify from metadata what a "batch" is.
 STAT-BATCH-004	active	STATISTICS_GUIDELINES.md	If batch and condition are completely confounded (§1, design), no correction is 
 STAT-BAYES-001	active	STATISTICS_GUIDELINES.md	Bayesian models MAY be used when they fit the problem better (hierarchical shrin
 STAT-BAYES-002	active	STATISTICS_GUIDELINES.md	When used, state the priors and their justification, check convergence (R-hat, e
 STAT-BAYES-003	active	STATISTICS_GUIDELINES.md	MUST NOT mix frequentist and Bayesian vocabulary: a credible interval is not a c
-STAT-CIRC-001	active	STATISTICS_GUIDELINES.md	MUST NOT use the same data to select and to test without a method that accounts 
-STAT-CIRC-002	active	STATISTICS_GUIDELINES.md	Machine learning: every data-dependent step goes inside the cross-validation loo
-STAT-CIRC-003	active	STATISTICS_GUIDELINES.md	The test set is used once, after all choices are fixed.
-STAT-CIRC-004	active	STATISTICS_GUIDELINES.md	MUST NOT draw quantitative conclusions from 2-D embeddings (t-SNE: t-distributed
-STAT-DES-001	active	STATISTICS_GUIDELINES.md	Write down the question as a comparison before touching the data: what is compar
-STAT-DES-002	active	STATISTICS_GUIDELINES.md	Identify the experimental unit: the smallest entity that was independently assig
-STAT-DES-003	active	STATISTICS_GUIDELINES.md	Distinguish biological from technical replicates. Biological replicates (indepen
-STAT-DES-004	active	STATISTICS_GUIDELINES.md	Batch MUST NOT be confounded with the condition of interest. Spread every condit
-STAT-DES-005	active	STATISTICS_GUIDELINES.md	Justify the sample size and state how: available resources, an a-priori power
-STAT-DES-006	active	STATISTICS_GUIDELINES.md	MUST NOT report post-hoc ("observed") power. It is a transformation of the p-val
-STAT-DES-007	active	STATISTICS_GUIDELINES.md	Plan positive and negative controls (a gene or condition with a known effect, an
+STAT-CIRC-001	active	STATISTICS_GUIDELINES.md	MUST NOT use the same data to select and to test
+STAT-CIRC-002	active	STATISTICS_GUIDELINES.md	Machine learning: every data-dependent step goes inside the cross-validation loop
+STAT-CIRC-003	active	STATISTICS_GUIDELINES.md	The test set is used once
+STAT-CIRC-004	active	STATISTICS_GUIDELINES.md	MUST NOT draw quantitative conclusions from 2-D embeddings
+STAT-DES-001	active	STATISTICS_GUIDELINES.md	Write down the question as a comparison before touching the data
+STAT-DES-002	active	STATISTICS_GUIDELINES.md	Identify the experimental unit
+STAT-DES-003	active	STATISTICS_GUIDELINES.md	Distinguish biological from technical replicates.
+STAT-DES-004	active	STATISTICS_GUIDELINES.md	Batch MUST NOT be confounded with the condition of interest.
+STAT-DES-005	active	STATISTICS_GUIDELINES.md	Justify the sample size
+STAT-DES-006	active	STATISTICS_GUIDELINES.md	MUST NOT report post-hoc ("observed") power.
+STAT-DES-007	active	STATISTICS_GUIDELINES.md	Plan positive and negative controls
 STAT-DES-008	active	STATISTICS_GUIDELINES.md	Low power has two consequences beyond missed effects: for a given significance l
-STAT-DES-009	active	STATISTICS_GUIDELINES.md	Fix the analysis plan before running the analyses that produce the outcome, for 
-STAT-DES-010	active	STATISTICS_GUIDELINES.md	Audit the forking paths. List the choices that could be tuned on the outcome (th
-STAT-DES-011	active	STATISTICS_GUIDELINES.md	Departures from the plan are appended, never edited in. Record each one, dated: 
-STAT-DES-012	active	STATISTICS_GUIDELINES.md	Pilot data decide feasibility, not the effect size of the power calculation. Use
-STAT-EFF-001	active	STATISTICS_GUIDELINES.md	Every result reports an estimate with its uncertainty: the effect size (differen
-STAT-EFF-002	active	STATISTICS_GUIDELINES.md	p-values are graded evidence, not a verdict. A p-value measures how incompatible
-STAT-EFF-003	active	STATISTICS_GUIDELINES.md	MUST NOT conclude "no effect" from $p > 0.05$. Report the confidence interval; i
-STAT-EFF-004	active	STATISTICS_GUIDELINES.md	With large $n$, tiny p-values are expected for trivial effects (thousands of cel
-STAT-EFF-005	active	STATISTICS_GUIDELINES.md	Interpret the whole interval. Values near its ends are less compatible with the 
-STAT-EFF-006	active	STATISTICS_GUIDELINES.md	Shrink noisy effect estimates for ranking and display (e.g. log fold changes of 
-STAT-EFF-007	active	STATISTICS_GUIDELINES.md	State which error bar is shown: SD (standard deviation) describes the spread of 
-STAT-ENR-001	active	STATISTICS_GUIDELINES.md	The background (universe) MUST be the set of features that could have been selec
-STAT-ENR-002	active	STATISTICS_GUIDELINES.md	Correct for multiple testing across gene sets (§7, multiple testing) and report 
-STAT-ENR-003	active	STATISTICS_GUIDELINES.md	Be aware of detection biases: long or highly expressed genes are more often dete
-STAT-ENR-004	active	STATISTICS_GUIDELINES.md	State the null hypothesis of the test [Goeman 2007]:
+STAT-DES-009	active	STATISTICS_GUIDELINES.md	Fix the analysis plan before running the analyses that produce the outcome
+STAT-DES-010	active	STATISTICS_GUIDELINES.md	Audit the forking paths.
+STAT-DES-011	active	STATISTICS_GUIDELINES.md	Departures from the plan are appended, never edited in.
+STAT-DES-012	active	STATISTICS_GUIDELINES.md	Pilot data decide feasibility, not the effect size of the power calculation.
+STAT-EFF-001	active	STATISTICS_GUIDELINES.md	Every result reports an estimate with its uncertainty
+STAT-EFF-002	active	STATISTICS_GUIDELINES.md	p-values are graded evidence, not a verdict.
+STAT-EFF-003	active	STATISTICS_GUIDELINES.md	MUST NOT conclude "no effect" from $p > 0.05$.
+STAT-EFF-004	active	STATISTICS_GUIDELINES.md	With large $n$, tiny p-values are expected for trivial effects
+STAT-EFF-005	active	STATISTICS_GUIDELINES.md	Interpret the whole interval.
+STAT-EFF-006	active	STATISTICS_GUIDELINES.md	Shrink noisy effect estimates for ranking and display
+STAT-EFF-007	active	STATISTICS_GUIDELINES.md	State which error bar is shown
+STAT-ENR-001	active	STATISTICS_GUIDELINES.md	The background (universe) MUST be the set of features that could have been selected
+STAT-ENR-002	active	STATISTICS_GUIDELINES.md	Correct for multiple testing across gene sets
+STAT-ENR-003	active	STATISTICS_GUIDELINES.md	Be aware of detection biases
+STAT-ENR-004	active	STATISTICS_GUIDELINES.md	State the null hypothesis of the test
 STAT-ENR-005	active	STATISTICS_GUIDELINES.md	Report the tool, its version, the gene-set database and its release, and the bac
-STAT-ENR-006	active	STATISTICS_GUIDELINES.md	A coherent enrichment result does not validate the gene list it was computed fro
-STAT-EXPL-001	active	STATISTICS_GUIDELINES.md	Plot the raw data before modelling: distributions per sample, scatter plots of k
-STAT-EXPL-002	active	STATISTICS_GUIDELINES.md	Missing is not zero. Decide for every variable what a missing value means (not m
-STAT-EXPL-003	active	STATISTICS_GUIDELINES.md	Zeros must be explicit. When counting events per group (e.g. cells of a type per
-STAT-EXPL-004	active	STATISTICS_GUIDELINES.md	Outliers are removed only by a rule fixed before looking at the results (e.g. a 
-STAT-EXPL-005	active	STATISTICS_GUIDELINES.md	MUST NOT choose a transformation or delete data after looking at the results, to
-STAT-EXPL-006	active	STATISTICS_GUIDELINES.md	Check implementation details on a few cases by hand (log fold change with its ps
-STAT-HIER-001	active	STATISTICS_GUIDELINES.md	Pseudoreplication is treating measurements that are not independent as if they w
+STAT-ENR-006	active	STATISTICS_GUIDELINES.md	A coherent enrichment result does not validate the gene list it was computed from.
+STAT-EXPL-001	active	STATISTICS_GUIDELINES.md	Plot the raw data before modelling
+STAT-EXPL-002	active	STATISTICS_GUIDELINES.md	Missing is not zero.
+STAT-EXPL-003	active	STATISTICS_GUIDELINES.md	Zeros must be explicit.
+STAT-EXPL-004	active	STATISTICS_GUIDELINES.md	Outliers are removed only by a rule fixed before looking at the results
+STAT-EXPL-005	active	STATISTICS_GUIDELINES.md	MUST NOT choose a transformation or delete data after looking at the results, to pass a normality test or to reach significance.
+STAT-EXPL-006	active	STATISTICS_GUIDELINES.md	Check implementation details on a few cases by hand
+STAT-HIER-001	active	STATISTICS_GUIDELINES.md	Pseudoreplication
 STAT-HIER-002	active	STATISTICS_GUIDELINES.md	Use one of three valid approaches, in order of simplicity:
 STAT-HIER-003	active	STATISTICS_GUIDELINES.md	For confirmatory tests with mixed models, include the random effects implied by 
 STAT-IMPL-001	active	STATISTICS_GUIDELINES.md	Use established implementations; MUST NOT reimplement tests, models or correctio
 STAT-IMPL-002	active	STATISTICS_GUIDELINES.md	When no adequate Python implementation exists (IHW: independent hypothesis weigh
 STAT-IMPL-003	active	STATISTICS_GUIDELINES.md	Analysis parameters (thresholds, $\alpha$, number of permutations, seeds) are na
-STAT-MOD-001	active	STATISTICS_GUIDELINES.md	Prefer fitting a model and testing on it over standalone tests. Most classical t
-STAT-MOD-002	active	STATISTICS_GUIDELINES.md	The assumptions concern the residuals, not the raw data. For a linear model: res
-STAT-MOD-003	active	STATISTICS_GUIDELINES.md	When an assumption fails, change the model, not the test family. See the table i
-STAT-MOD-004	active	STATISTICS_GUIDELINES.md	Two-group comparison of means: Welch's t-test by default, not Student's.
-STAT-MOD-005	active	STATISTICS_GUIDELINES.md	MUST NOT choose the test by first testing normality (e.g. Shapiro-Wilk, then t-t
-STAT-MOD-006	active	STATISTICS_GUIDELINES.md	Rank tests answer a different question; keep the statistic, the hypothesis and t
-STAT-MOD-007	active	STATISTICS_GUIDELINES.md	MUST NOT dichotomize continuous variables (e.g. "high vs low expression" at the 
-STAT-MOD-008	active	STATISTICS_GUIDELINES.md	Randomized two-group before/after designs: adjust for the baseline (ANCOVA, anal
-STAT-MOD-009	active	STATISTICS_GUIDELINES.md	Test interactions directly. "The effect is significant in males and not in femal
-STAT-MOD-010	active	STATISTICS_GUIDELINES.md	Wald, likelihood-ratio (LRT) and score tests usually agree. When they disagree m
-STAT-MOD-011	active	STATISTICS_GUIDELINES.md	Encode categorical predictors explicitly and state the reference level; coeffici
-STAT-MT-001	active	STATISTICS_GUIDELINES.md	Define the family of tests before correcting: all genes in one contrast, all con
-STAT-MT-002	active	STATISTICS_GUIDELINES.md	Default: Benjamini-Hochberg (BH) adjusted p-values, controlling the false discov
-STAT-MT-003	active	STATISTICS_GUIDELINES.md	Use family-wise control (Holm; Bonferroni) when any single false positive is cos
-STAT-MT-004	active	STATISTICS_GUIDELINES.md	Use Benjamini-Yekutieli when tests may be negatively or arbitrarily dependent
-STAT-MT-005	active	STATISTICS_GUIDELINES.md	Independent filtering and weighting MUST use a covariate that is independent of
-STAT-MT-006	active	STATISTICS_GUIDELINES.md	Inspect the histogram of raw p-values for every family. Expected shape: flat (tr
-STAT-MT-007	active	STATISTICS_GUIDELINES.md	MUST NOT combine an FDR cut-off with an effect-size cut-off (the "volcano plot" 
-STAT-MT-008	active	STATISTICS_GUIDELINES.md	Contrasts within one model (pairwise comparisons, comparisons with a control) us
-STAT-MT-009	active	STATISTICS_GUIDELINES.md	Name the column of adjusted values after the procedure that produced it ("BH-adj
+STAT-MOD-001	active	STATISTICS_GUIDELINES.md	Prefer fitting a model and testing on it over standalone tests.
+STAT-MOD-002	active	STATISTICS_GUIDELINES.md	The assumptions concern the residuals, not the raw data.
+STAT-MOD-003	active	STATISTICS_GUIDELINES.md	When an assumption fails, change the model, not the test family.
+STAT-MOD-004	active	STATISTICS_GUIDELINES.md	Two-group comparison of means: Welch's t-test by default
+STAT-MOD-005	active	STATISTICS_GUIDELINES.md	MUST NOT choose the test by first testing normality
+STAT-MOD-006	active	STATISTICS_GUIDELINES.md	Rank tests answer a different question; keep the statistic, the hypothesis and the assumptions apart.
+STAT-MOD-007	active	STATISTICS_GUIDELINES.md	MUST NOT dichotomize continuous variables
+STAT-MOD-008	active	STATISTICS_GUIDELINES.md	Randomized two-group before/after designs: adjust for the baseline (ANCOVA, analysis of covariance)
+STAT-MOD-009	active	STATISTICS_GUIDELINES.md	Test interactions directly.
+STAT-MOD-010	active	STATISTICS_GUIDELINES.md	Wald, likelihood-ratio (LRT) and score tests
+STAT-MOD-011	active	STATISTICS_GUIDELINES.md	Encode categorical predictors explicitly
+STAT-MT-001	active	STATISTICS_GUIDELINES.md	Define the family of tests
+STAT-MT-002	active	STATISTICS_GUIDELINES.md	Default: Benjamini-Hochberg (BH) adjusted p-values
+STAT-MT-003	active	STATISTICS_GUIDELINES.md	Use family-wise control (Holm; Bonferroni) when any single false positive is costly
+STAT-MT-004	active	STATISTICS_GUIDELINES.md	Use Benjamini-Yekutieli
+STAT-MT-005	active	STATISTICS_GUIDELINES.md	Independent filtering and weighting MUST use a covariate that is independent of the p-value under the null
+STAT-MT-006	active	STATISTICS_GUIDELINES.md	Inspect the histogram of raw p-values
+STAT-MT-007	active	STATISTICS_GUIDELINES.md	MUST NOT combine an FDR cut-off with an effect-size cut-off
+STAT-MT-008	active	STATISTICS_GUIDELINES.md	Contrasts within one model
+STAT-MT-009	active	STATISTICS_GUIDELINES.md	Name the column of adjusted values after the procedure that produced it
 STAT-REP-001	active	STATISTICS_GUIDELINES.md	The question as a comparison and the experimental unit.
 STAT-REP-002	active	STATISTICS_GUIDELINES.md	$n$ per group (experimental units), and units excluded with the reason.
 STAT-REP-003	active	STATISTICS_GUIDELINES.md	The model or test, with its formula (~ batch + condition), the software and its 
@@ -914,14 +914,14 @@ STAT-REP-005	active	STATISTICS_GUIDELINES.md	The estimate, its confidence interv
 STAT-REP-006	active	STATISTICS_GUIDELINES.md	The universe of the result, as required by CODING_GUIDELINES.md §11 (numerical c
 STAT-REP-007	active	STATISTICS_GUIDELINES.md	For figures: what each point, bar and error bar represents (FIGURE_GUIDELINES.md
 STAT-REP-008	active	STATISTICS_GUIDELINES.md	Whether the analysis was planned (confirmatory) or exploratory, the date of the 
-STAT-RES-001	active	STATISTICS_GUIDELINES.md	Permutation tests MUST permute what is exchangeable under the null: the conditio
-STAT-RES-002	active	STATISTICS_GUIDELINES.md	Exchangeability is a property of the design, not of the procedure. Permuting wit
-STAT-RES-003	active	STATISTICS_GUIDELINES.md	Permutation p-values from $m$ random permutations are $p = (b + 1)/(m + 1)$, whe
-STAT-RES-004	active	STATISTICS_GUIDELINES.md	The number of permutations limits the smallest attainable p-value: $1/(m+1)$ one
-STAT-RES-005	active	STATISTICS_GUIDELINES.md	Bootstrap MUST resample experimental units. A two-stage bootstrap MAY additional
-STAT-RES-006	active	STATISTICS_GUIDELINES.md	Simulation studies state their data-generating model and include the null scenar
+STAT-RES-001	active	STATISTICS_GUIDELINES.md	Permutation tests MUST permute what is exchangeable under the null
+STAT-RES-002	active	STATISTICS_GUIDELINES.md	Exchangeability is a property of the design, not of the procedure.
+STAT-RES-003	active	STATISTICS_GUIDELINES.md	Permutation p-values from $m$ random permutations are $p = (b + 1)/(m + 1)$
+STAT-RES-004	active	STATISTICS_GUIDELINES.md	The number of permutations limits the smallest attainable p-value
+STAT-RES-005	active	STATISTICS_GUIDELINES.md	Bootstrap MUST resample experimental units.
+STAT-RES-006	active	STATISTICS_GUIDELINES.md	Simulation studies state their data-generating model
 STAT-RES-007	active	STATISTICS_GUIDELINES.md	Seeds and determinism follow CODING_GUIDELINES.md §15 (reproducibility).
-STAT-RES-008	active	STATISTICS_GUIDELINES.md	Empirical power or replication estimated by subsampling a large dataset MUST def
+STAT-RES-008	active	STATISTICS_GUIDELINES.md	Empirical power or replication estimated by subsampling a large dataset MUST define the reference result on units disjoint from those subsampled
 STAT-USE-001	active	STATISTICS_GUIDELINES.md	Audience: coding agents and people with introductory statistics (one or two univ
 STAT-USE-002	active	STATISTICS_GUIDELINES.md	When the project involves statistical analysis, copy this file and its reference
 STAT-USE-003	active	STATISTICS_GUIDELINES.md	This file covers principles that apply to any data type. Tool-specific procedure
