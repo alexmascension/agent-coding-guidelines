@@ -52,3 +52,7 @@ would go; remove an item in the change that completes it.
   The next networked rebuild (`python -m recipes.common.build_gene_groups --overwrite`) writes the first snapshot under
   `build/gene_groups_sources/<date and time>`; archive it outside git (the HGNC response is about 19 MB, above the pre-commit
   size limit) and record where.
+- `recipes/bulk/deseq2.py`: set `PYDESEQ2_SHRINK_FIX` to the first `pydeseq2` release that contains commit
+  `09966e1` (PyDESeq2 PR #565, shrinkage on the replaced counts), widen the `bulk` pin in `pyproject.toml`
+  (now `<0.6`) after checking the changes since 0.5, and remove the correction in `shrink_lfc` once the pin
+  excludes releases without the fix (`RNASEQ_BULK_GUIDELINES.md` `BULK-DE-003`). Keep `shrinkage_problems`.

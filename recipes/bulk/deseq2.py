@@ -16,6 +16,8 @@ Procedure
    test). Returns unshrunken and shrunken log fold changes in the column names of the guide.
    Meta-analyses use the
    unshrunken estimates and their standard errors (``META_ANALYSIS_GUIDELINES.md``).
+   Shrinkage is fitted on the outlier-replaced counts for refitted genes (``shrink_lfc``), and the
+   shrunken estimates are checked against the unshrunken ones (``shrinkage_problems``).
 3. ``vst``: variance-stabilized matrix for exploration, ``use_design=False`` by default (QC).
 
 Input contract
@@ -33,13 +35,25 @@ gene-level offsets
 (import Salmon with ``lengthScaledTPM``); shrinkage only for a main-effect coefficient of the
 treatment-coded design,
 so designs with interactions involving the contrasted variable are rejected here.
+
+Shrinkage after outlier replacement
+-----------------------------------
+With at least ``min_replicates`` (7) samples per cell of the design, ``deseq2()`` replaces counts
+with a large Cook's distance and refits dispersions and log fold changes of those genes on the
+replaced counts, but keeps the original counts in ``dds.X``. ``pydeseq2`` 0.5 to 0.7.0 shrinks on
+``dds.X``, so a refitted gene pairs its outlier with a dispersion fitted without it, and the
+shrunken log fold change can be large and of opposite sign to the unshrunken one (DESeq2
+GitHub issue #136; fixed in PyDESeq2 by commit 09966e1, PR #565). ``shrink_lfc`` fits those genes
+on the replaced counts unless the installed ``pydeseq2`` already does (``PYDESEQ2_SHRINK_FIX``).
 """
 
 import logging
+from importlib.metadata import version as installed_version
 
 import numpy as np
 import pandas as pd
 import polars as pl
+from packaging.version import Version
 from pydeseq2.dds import DeseqDataSet
 from pydeseq2.ds import DeseqStats
 
@@ -47,6 +61,11 @@ logger = logging.getLogger(__name__)
 
 MIN_COUNT = 10
 INT64_LIMIT = 2.0**63  # smallest float that does not fit in int64
+# First pydeseq2 release that shrinks refitted genes on their replaced counts (scverse/PyDESeq2
+# commit 09966e1, PR #565). None while no release contains it: shrink_lfc then fits them itself.
+# TODO: set to that release once it is published (after 0.7.0) and widen the ``bulk`` pin.
+PYDESEQ2_SHRINK_FIX: str | None = None
+SHRINK_TOLERANCE = 0.01  # log2 units; shrinkage may not grow |LFC| or change its sign beyond this
 RESULT_COLUMNS = [
     "gene_id",
     "base_mean",
@@ -247,8 +266,7 @@ def run_deseq2(
     raw = stats.results_df.copy()
     shrunk = pd.Series(np.nan, index=raw.index)
     if shrink:
-        stats.lfc_shrink(coeff=coeff)
-        shrunk = stats.results_df["log2FoldChange"]
+        shrunk = shrink_lfc(stats, dds, coeff)
     results = pl.DataFrame(
         {
             "gene_id": raw.index.to_list(),
@@ -262,7 +280,116 @@ def run_deseq2(
             "contrast": f"{variable}_{tested}_vs_{reference}",
         }
     )
+    if shrink:
+        problems = shrinkage_problems(results, alpha)
+        if problems["sign_flips"] or problems["larger_magnitude"]:
+            logger.warning(
+                f"shrinkage check: {problems['sign_flips']} genes with a shrunken log fold change"
+                f" of opposite sign to the unshrunken one ({problems['sign_flips_significant']}"
+                f" with p_adjusted < {alpha}), {problems['larger_magnitude']} with a larger"
+                f" magnitude (tolerance {SHRINK_TOLERANCE}); do not rank or plot by"
+                " log2_fold_change_shrunk until explained (RNASEQ_BULK_GUIDELINES.md BULK-DE-003)"
+            )
     return results.select(RESULT_COLUMNS), dds
+
+
+def shrink_uses_replaced_counts() -> bool:
+    """Whether the installed ``pydeseq2`` shrinks refitted genes on their replaced counts."""
+    if PYDESEQ2_SHRINK_FIX is None:
+        return False
+    return Version(installed_version("pydeseq2")) >= Version(PYDESEQ2_SHRINK_FIX)
+
+
+def shrink_lfc(stats: DeseqStats, dds: DeseqDataSet, coeff: str) -> pd.Series:
+    """Shrunken log2 fold changes, fitted on the outlier-replaced counts for refitted genes.
+
+    When ``deseq2()`` refitted genes after replacing outliers and the installed ``pydeseq2`` does
+    not shrink on the replaced counts, the replaced counts of those genes are put in ``dds.X`` for
+    the duration of ``lfc_shrink`` and the original counts are restored afterwards. Genes whose
+    counts became all zero after replacement keep a log fold change of 0, as in ``summary()``.
+    Genes without refitting are fitted on their original counts, so results are unchanged when no
+    count was replaced.
+
+    Parameters
+    ----------
+    stats : DeseqStats
+        Statistics object after ``summary()``.
+    dds : DeseqDataSet
+        The fitted dataset of ``stats``.
+    coeff : str
+        Coefficient to shrink.
+
+    Returns
+    -------
+    pd.Series
+        Shrunken log2 fold changes indexed by gene.
+    """
+    refitted = dds.var.get("refitted", pd.Series(False, index=dds.var_names))
+    patch = bool(refitted.any()) and not shrink_uses_replaced_counts()
+    original = dds.X
+    if patch:
+        replaced = np.array(original, copy=True)
+        columns = dds.var_names.get_indexer(dds.counts_to_refit.var_names)
+        replaced[:, columns] = np.asarray(dds.counts_to_refit.X)
+        dds.X = replaced
+        logger.info(
+            f"shrinkage: {int(refitted.sum())} genes refitted after outlier replacement are shrunk"
+            " on their replaced counts"
+        )
+    try:
+        stats.lfc_shrink(coeff=coeff)
+    finally:
+        if patch:
+            dds.X = original
+    shrunk = stats.results_df["log2FoldChange"].copy()
+    if patch:
+        all_zero = [g for g in getattr(dds, "new_all_zeroes_genes", []) if g in shrunk.index]
+        shrunk.loc[all_zero] = 0.0
+    return shrunk
+
+
+def shrinkage_problems(
+    results: pl.DataFrame, alpha: float = 0.05, tolerance: float = SHRINK_TOLERANCE
+) -> dict[str, int]:
+    """Count genes whose shrunken log fold change contradicts the unshrunken estimate.
+
+    Shrinkage towards zero cannot change the sign of an estimate or increase its magnitude
+    (``STATISTICS_GUIDELINES.md`` STAT-EFF-006); either, beyond ``tolerance``, points to a fit on
+    different data than the test (e.g. original counts after outlier replacement) or a failed fit.
+
+    Parameters
+    ----------
+    results : pl.DataFrame
+        Table with ``log2_fold_change``, ``log2_fold_change_shrunk`` and ``p_adjusted``.
+    alpha : float
+        Level for counting significant genes.
+    tolerance : float
+        Absolute tolerance in log2 units.
+
+    Returns
+    -------
+    dict[str, int]
+        ``sign_flips`` (both estimates beyond ``tolerance`` from zero, opposite signs),
+        ``sign_flips_significant`` (of those, ``p_adjusted < alpha``) and ``larger_magnitude``
+        (``|shrunk| > |unshrunk| + tolerance``). Genes with a missing estimate are not counted.
+    """
+    table = results.select("log2_fold_change", "log2_fold_change_shrunk", "p_adjusted")
+    mle = table["log2_fold_change"].to_numpy().astype(float)
+    shrunk = table["log2_fold_change_shrunk"].to_numpy().astype(float)
+    padj = table["p_adjusted"].to_numpy().astype(float)
+    finite = np.isfinite(mle) & np.isfinite(shrunk)
+    flips = (
+        finite
+        & (np.abs(mle) > tolerance)
+        & (np.abs(shrunk) > tolerance)
+        & (np.sign(mle) != np.sign(shrunk))
+    )
+    larger = finite & (np.abs(shrunk) > np.abs(mle) + tolerance)
+    return {
+        "sign_flips": int(flips.sum()),
+        "sign_flips_significant": int((flips & (padj < alpha)).sum()),
+        "larger_magnitude": int(larger.sum()),
+    }
 
 
 def vst(dds: DeseqDataSet, use_design: bool = False) -> pd.DataFrame:

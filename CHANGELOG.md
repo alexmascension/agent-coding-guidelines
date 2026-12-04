@@ -7,6 +7,53 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (RNASEQ_BULK 3.7.0, STATISTICS 2.5.0, recipes 0.12.0)
+
+Shrunken log fold changes after outlier replacement (DESeq2 issue #136; PyDESeq2 PR #565). With at least 7 samples
+per cell of the design, DESeq2 and `pydeseq2` refit genes with outliers on replaced counts, but `apeglm` and `normal`
+shrinkage fit on the original counts: DESeq2 by default (`useReplaced = TRUE` from 1.55.1, Bioconductor devel; 1.54.0
+in Bioconductor 3.24 only documents it), `pydeseq2` up to 0.7.0 always (fixed on its main branch by commit `09966e1`,
+not yet released). The shrunken value of a refitted gene can then change sign.
+
+### RNASEQ_BULK_GUIDELINES.md [3.7.0]
+
+#### Added
+
+- `BULK-DE-003`: after outlier replacement, shrinkage MUST be fitted on the replaced counts; what to do in DESeq2
+  (`useReplaced = TRUE` from 1.55.1; `replaceCounts` or ashr before) and in `pydeseq2` (releases with commit `09966e1`,
+  or the recipe's correction before); the shrunken estimates are checked as in `STAT-EFF-006`, also with a fixed
+  version; disabling replacement as a trade-off (p-values of outlier genes become missing).
+
+#### Changed
+
+- `BULK-REP-004`: report the DE tool version, the shrinkage estimator and its version, whether outliers were
+  replaced, how many genes were refitted and whether shrinkage used the replaced counts.
+
+### STATISTICS_GUIDELINES.md [2.5.0]
+
+#### Added
+
+- `STAT-EFF-006`: check shrunken estimates against unshrunken ones; a change of sign or a larger magnitude beyond a
+  small tolerance MUST be explained before ranking or plotting, with the number of sign changes reported.
+
+### recipes/ [0.12.0]
+
+#### Fixed
+
+- `bulk/deseq2.py`: `run_deseq2` shrinks genes refitted after outlier replacement on their replaced counts
+  (`shrink_lfc`), unless the installed `pydeseq2` is at least `PYDESEQ2_SHRINK_FIX` (unset until a release contains
+  the upstream fix; `TODO.md`). With `pydeseq2` 0.5.4, in a simulation with 8 samples per group and one-sample spikes,
+  70 of 150 refitted genes changed sign before the fix and none after. Affects `scrnaseq/pseudobulk.py`, which calls
+  `run_deseq2`.
+
+#### Added
+
+- `bulk/deseq2.py`: `shrinkage_problems` counts sign changes (all and significant) and growth of the shrunken log
+  fold change beyond `SHRINK_TOLERANCE` (0.01 log2 units); `run_deseq2` logs a warning when any is found.
+- 3 tests in `tests/test_bulk_recipes.py`: no sign change or growth after replacement with the original counts
+  restored; the check on a hand-written table; the check reports the flips when the correction is turned off.
+- Dependency `packaging` (version gate).
+
 ## 2026-12-03 (DECONVOLUTION 2.1.0, HPC 1.6.0, SEX_INFERENCE 2.3.0, SAMPLE_IDENTITY 3.2.0, MANUSCRIPT 1.3.0, MICROBIAL_PROFILING 1.3.0)
 
 ### DECONVOLUTION_GUIDELINES.md [2.1.0]

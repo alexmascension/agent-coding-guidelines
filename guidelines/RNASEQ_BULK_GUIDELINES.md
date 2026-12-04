@@ -1,6 +1,6 @@
 # Bulk RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.6.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.7.0 (2026-12-04)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Conesa 2016]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Schurch 2016†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -251,6 +251,25 @@ or compare log fold changes, run a permuted-label check on a large cohort, or wr
   * When log fold changes from different DE tools are compared, shrink them with one common estimator (e.g. ashr, from
     each tool's estimate and standard error) so that differences reflect the tests, not the shrinkage
     [Crampton 2026†; Stephens 2016†].
+  * **After outlier replacement, shrinkage MUST be fitted on the replaced counts.** With at least 7 samples per cell
+    of the design (`minReplicatesForReplace`, `min_replicates`), DESeq2 and `pydeseq2` replace counts with a large
+    Cook's distance and refit the dispersions, log fold changes and tests of those genes on the replaced counts.
+    `apeglm` and `normal` shrinkage fit on the original counts by default in DESeq2 (up to 1.54, and later without
+    `useReplaced = TRUE`) and always in `pydeseq2` up to 0.7.0
+    (DESeq2 issue #136, <https://github.com/thelovelab/DESeq2/issues/136>; PyDESeq2 PR #565,
+    <https://github.com/scverse/PyDESeq2/pull/565>).
+    * *Why:* the outlier is paired with a dispersion fitted without it, so the shrunken log fold change of a refitted
+      gene can be large and of opposite sign to the test in the same row; in a simulation with 8 samples per group
+      and one-sample spikes, about half of the refitted genes changed sign, some with $p_{adj} < 0.05$.
+    * DESeq2 1.55.1 or later: `lfcShrink(..., useReplaced = TRUE)`. Earlier releases: shrink a copy with
+      `counts(dds) <- assay(dds, "replaceCounts")`, or use `type = "ashr"`, which shrinks the refit estimate and its
+      standard error.
+    * `pydeseq2`: releases that contain PyDESeq2 commit `09966e1` shrink on the replaced counts; earlier ones need the
+      replaced counts of `dds.counts_to_refit`, as `recipes/bulk/deseq2.py` (`shrink_lfc`) does. Record the version.
+    * Check the shrunken estimates against the unshrunken ones (`STATISTICS_GUIDELINES.md` §8, `STAT-EFF-006`);
+      the check also applies with a fixed version.
+    * *Trade-off:* disabling replacement (`minReplicatesForReplace = Inf`, `refit_cooks=False`) also removes the
+      mismatch, but Cook's filtering then sets the p-values of genes with an outlier to missing.
 * `BULK-DE-004` **Minimum effect**: test against a threshold (`lfcThreshold`, TREAT) rather than filtering by fold change afterwards
   [McCarthy 2009†; Ebrahimpoor 2021†].
 * `BULK-DE-005` **Large human cohorts**: run a global-null diagnostic by repeating the whole analysis with permuted condition
@@ -330,7 +349,9 @@ In addition to `STATISTICS_GUIDELINES.md` §12:
 2. `BULK-REP-002` **QC:** Per-sample QC table, sex and identity check results.
 3. `BULK-REP-003` **Counts and model:** tximport mode, filtering rule, normalization, design formula, contrasts, known
    and hidden factors with the method and number.
-4. `BULK-REP-004` **Differential expression:** DE tool, test, threshold test, shrinkage.
+4. `BULK-REP-004` **Differential expression:** DE tool and version, test, threshold test, shrinkage (estimator and
+   its version; whether outliers were replaced, how many genes were refitted and whether shrinkage used the replaced
+   counts, `BULK-DE-003`).
 5. `BULK-REP-005` **Enrichment:** Enrichment and activity methods, ranking statistic or background, resources and
    releases.
 
