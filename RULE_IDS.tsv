@@ -363,6 +363,7 @@ CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same reposit
 CODE-USE-006	active	CODING_GUIDELINES.md	Precedence between guidelines
 CODE-USE-007	active	CODING_GUIDELINES.md	Version each guideline file by whether overrides written against the previous version still apply, and record every change in CHANGELOG.md.
 CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers.
+CODE-USE-009	active	CODING_GUIDELINES.md	Write every guide in the routing format, and have agents read the tiers generated from it rather than whole guides.
 CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks
 CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run.
 CODE-VAL-003	active	CODING_GUIDELINES.md	If validation cannot be performed, state exactly what was not verified.

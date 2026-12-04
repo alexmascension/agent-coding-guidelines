@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.4.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.5.0 (2026-12-04)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
@@ -38,8 +38,8 @@ rule names a mechanism (subagents, scheduled runs, decision pages) that your age
 
 ## 1. Proportionality
 
-*Read when:* you start any task as an agent and decide how much checking, review and procedure it needs, or which parts
-of the task deserve the effort and which can be delegated.
+*Read when:* always; it sets how much checking, review and procedure a task needs, which parts of it deserve the
+effort and which can be delegated.
 
 * `AGT-PROP-001` **Scale the rigour of this guide to the cost of being wrong.** Ask what a mistake would cost the
   user: minutes (a reversible edit, a lookup) call for a light pass, one line per step or none; hours, compute,
@@ -82,6 +82,7 @@ act on a file named in a request; read a paper or PDF; or apply a guideline, bri
 * `AGT-EVID-001` **MUST NOT argue from memory about an artefact that can be read.** Read the file, table, log or
   source before drawing conclusions about it; when behaviour is the question, run the code rather than reading it.
   A recollection of what a file "probably contains" is a hypothesis.
+  * *Read when:* always.
 * `AGT-EVID-002` **Check that a file or resource named in a request exists and matches its description** before
   acting on it, and say so when it is missing or different.
 * `AGT-EVID-003` **Look up any tool, version, method, model or paper that cannot be placed with confidence**, and
@@ -110,6 +111,7 @@ act on a file named in a request; read a paper or PDF; or apply a guideline, bri
     equation.
 * `AGT-EVID-007` **Read the current text of an instruction before applying it**: the guideline section, the brief,
   the plan task or the skill, not the version remembered from earlier in the session or from another project.
+  * *Read when:* always.
   * *Why:* a remembered rule is a paraphrase of an older version, and the details that make it binding
     (thresholds, exceptions, exact values) are the first to be lost; guides are versioned and change.
 
@@ -151,6 +153,7 @@ code, a check fails or disagrees with a source, testing bad input, or claiming p
 * `AGT-VER-003` **MUST NOT loosen an acceptance criterion, expected value or test to obtain a pass.** If a check
   turns out to be defective, justify its repair from the requirements or from theory, keep the original verdict on
   record (decisions log), and validate the replacement on known cases before using it.
+  * *Read when:* always.
   * *Why:* a criterion adjusted after seeing the result measures nothing, and the original verdict is the evidence
     that the problem existed.
   * *Example:* a count that the source reports (the number of genes in a published table) is not changed to match
@@ -164,6 +167,7 @@ code, a check fails or disagrees with a source, testing bad input, or claiming p
 * `AGT-VER-006` **Every claim of progress or completion maps to an observation made in this session**: a command
   output, a test run, a file read. Anything else is reported as not verified (`CODE-VAL-002`, `CODE-VAL-003`,
   claims about validation). One clean run of an intermittent failure is not a fix; report it as intermittent.
+  * *Read when:* always.
 * `AGT-VER-007` **Run the check that proves a statement about the work before making it.** Name the command or
   observation that would show the claim, run it in full on the current state, read its whole output (exit status,
   number of failures, warnings), and only then state the claim, with the evidence. Words that announce success
