@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.4.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.0 (2026-12-03)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -13,14 +13,13 @@
 *Read when:* you start a project that involves statistical analysis, copy the guidelines into it, decide whether a task
 belongs to this guide or to an omics or figure guide, or resolve a conflict between rules.
 
-* `STAT-USE-001` **Written for coding agents and readers with introductory statistics; check the rationale of each rule,
-  not only the rule.** Audience: coding agents and people with introductory statistics (one or two university courses).
-  Each rule is followed by its rationale so the reasoning can be checked, not only followed: *Why* (mechanism),
-  *Trade-off* (cost) and *Deviate when* (justified exceptions).
 * `STAT-USE-002` **When the project involves statistical analysis, copy this file and its reference files verbatim**
   where `CODING_GUIDELINES.md` `CODE-USE-001` puts them: this file into `guidelines/`, `STATISTICS_REFERENCES.md` and
   `STATISTICS_REFERENCES.bib` into `guidelines/references/`. Project-specific deviations go in the *Overrides* section
   of `PROJECT_CONTEXT.md`, as described in `CODING_GUIDELINES.md` §0 (how to use the guidelines).
+  * *Note:* Audience: coding agents and people with introductory statistics (one or two university courses). Each rule
+    is followed by its rationale so the reasoning can be checked, not only followed: *Why* (mechanism), *Trade-off*
+    (cost) and *Deviate when* (justified exceptions).
 * `STAT-USE-003` **Follow tool-specific guides for sequencing procedures and the figure guide for figure design.** This
   file covers principles that apply to any data type. Tool-specific procedures for sequencing data (normalization,
   differential expression (DE) packages, single-cell workflows) belong in `RNASEQ_BULK_GUIDELINES.md`,
