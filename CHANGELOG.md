@@ -27,9 +27,9 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
   23,800 in all (`CODING_GUIDELINES.md` about 6,000, `SCRNASEQ_GUIDELINES.md` about 2,700). A project that adopts
   four guides (coding, agentic, statistics, single-cell) reads a router of about 4,200 tokens.
 - `tools/tests/test_build_core.py`: parsing, core marks of sections and rules (bullets and numbered steps; the core
-  rules of one section under one heading), the three
-  outputs, overrides and unknown identifiers, `--check`; on the real guides, every numbered section is parsed with its
-  *Read when* line and the rules found are exactly the active identifiers of `RULE_IDS.tsv`.
+  rules of one section under one heading), the three outputs, overrides and unknown identifiers, `--check`; on the
+  real guides, every numbered section is parsed with its *Read when* line and the rules found are exactly the active
+  identifiers of `RULE_IDS.tsv`.
 
 #### Changed
 
