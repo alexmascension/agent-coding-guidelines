@@ -7,6 +7,36 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (tools: reading tiers)
+
+### Repository
+
+#### Added
+
+- `tools/build_core.py`: step 2 of the reading plan in tiers (SCRNASEQ 5.6.0, *Note*). From the guides in
+  `guidelines/` and the *Overrides* of `PROJECT_CONTEXT.md` it writes to `guidelines/routing/`:
+  - `CORE.md`, the rules loaded before any work: whole sections whose *Read when* line starts with `always`, and
+    single rules whose first sub-item is `*Read when:* always.`;
+  - `ROUTER.md`, per guide one line per other section with its *Read when* line;
+  - `<GUIDE>.compact.md`, per section each rule's identifier, headline and *Deviate when*.
+
+  Rules cited in *Overrides* are marked in all three, and a cited identifier that no adopted guide holds (retired,
+  mistyped, or of a guide not adopted) is reported. `--check` writes nothing and fails when a generated file is
+  missing, stale or no longer produced, for a pre-commit hook or CI in the project. Standard library only.
+- Measured on the 13 guides of this repository (characters / 4): router about 10,300 tokens, compact views about
+  23,800 in all (`CODING_GUIDELINES.md` about 6,000, `SCRNASEQ_GUIDELINES.md` about 2,700). A project that adopts
+  four guides (coding, agentic, statistics, single-cell) reads a router of about 4,200 tokens.
+- `tools/tests/test_build_core.py`: parsing, core marks of sections and rules (bullets and numbered steps), the three
+  outputs, overrides and unknown identifiers, `--check`; on the real guides, every numbered section is parsed with its
+  *Read when* line and the rules found are exactly the active identifiers of `RULE_IDS.tsv`.
+
+#### Changed
+
+- `TODO.md`: the `tools/build_core.py` item is done; the routing item now says how the core is marked (no section or
+  rule is marked yet, so the generated core is empty until the rule of `CODING_GUIDELINES.md` §0 lands).
+- `README.md`, `CODE_MAP.md`: the tool; `.gitignore`: `guidelines/routing/`, which is generated in projects, not
+  here.
+
 ## 2026-12-04 (SCRNASEQ 6.0.1, SEX_INFERENCE 3.0.1)
 
 ### SCRNASEQ_GUIDELINES.md [6.0.1]
