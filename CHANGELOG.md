@@ -7,6 +7,49 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (MICROBIAL_PROFILING 2.0.1, recipes 0.13.0: read-level validation)
+
+### MICROBIAL_PROFILING_GUIDELINES.md [2.0.1]
+
+#### Changed
+
+- §16: a row for read-level validation pooled across samples (`recipes/microbial/validation.py`, on external
+  alignments and `samtools depth`). PATCH: no rule changes what it requires.
+
+### Recipes [0.13.0]
+
+#### Added
+
+- `microbial/validation.py` (`MPROF-CONS-006`, `MPROF-VAL-001`). The extraction of the reads, the competitive alignment
+  to the taxon's genomes, the host, vectors and related taxa, and `samtools` are external; the module docstring lists
+  the commands.
+  - `read_depth` and `pool_depth`: `samtools depth -a` tables summed over BAMs, all together or per group.
+  - `competitive_assignment`: per candidate, the reads whose primary alignment falls on its own genomes, the host,
+    vectors or other taxa, or that are ambiguous below a MAPQ, and the share on its own genomes.
+  - `coverage_evidence`, per genome:
+    - mean depth and breadth, against the breadth expected for that depth spread at random (`1 - exp(-depth)`);
+    - share of the depth on regions shared with the host, vectors or other taxa (a BED; `mask_from_bed`);
+    - share in the most covered window and Gini coefficient of window depths.
+  - `validate_taxa`: `confirmed`, `not_confirmed` with the failed criteria, or `insufficient_reads`, on the genome with
+    the most depth, with the thresholds recorded in the table. The defaults (50 reads, 80% on its own genomes, breadth
+    ratio 0.5, masked share 0.5, window share 0.25) are placeholders: the guide gives no numbers, and they are
+    calibrated on the in silico controls.
+- `tests/test_microbial_validation.py` (8 tests):
+  - parsing and pooling;
+  - competitive categories, unknown contigs and origins rejected;
+  - a genome covered throughout separated from a pile-up;
+  - BED coordinates against 1-based depth;
+  - confirmed, rejected for the right criteria, and too few reads;
+  - reads on expressed genes spread over the genome passing.
+- `recipes/README.md`: the row of read-level validation; the in silico controls stay external in their own row.
+
+### Repository
+
+#### Changed
+
+- `TODO.md`: read-level validation done; the in silico controls remain, and the validation thresholds wait for them.
+- `pyproject.toml`, `README.md`: recipes 0.13.0.
+
 ## 2026-12-04 (SCRNASEQ 6.1.0, recipes 0.12.0: mixture filter for bimodal captures)
 
 ### SCRNASEQ_GUIDELINES.md [6.1.0]
