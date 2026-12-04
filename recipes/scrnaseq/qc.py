@@ -1,7 +1,7 @@
 """Recipe: gene-group flags, nuclear fraction and adaptive per-capture cell filters.
 
 Guideline: ``SCRNASEQ_GUIDELINES.md`` §4.1 (cell calling, nuclear fraction) and §4.2 (cell-level
-filters, ``SC-QC-003``, ``SC-QC-015``).
+filters, ``SC-QC-003``, ``SC-QC-015``, ``SC-QC-017``).
 
 Procedure
 ---------
@@ -25,7 +25,12 @@ Procedure
      floor for its tissue and assay);
    * fraction of counts in the top 20 genes: both tails;
    * nuclear fraction: lower tail.
-5. ``flagged_fraction_by_cluster``: after the first clustering, the fraction of cells flagged by
+5. ``mixture_outlier_flags`` (``SC-QC-017``), for captures where log total counts or log genes
+   detected is bimodal: a per-capture Gaussian mixture on both metrics, its number of components
+   chosen by ICL, replaces the count and gene thresholds of step 4. Lower-tail cells are flagged
+   for removal; upper-tail cells are marked for review with the doublets, not removed.
+   ``plot_mixture_qc`` draws the per-capture histogram by component with the flagged cells.
+6. ``flagged_fraction_by_cluster``: after the first clustering, the fraction of cells flagged by
    each metric in each cluster, with the clusters that lose a much larger fraction than the others
    marked for inspection (``SC-QC-015``).
 
@@ -48,18 +53,27 @@ Policies that the caller sees in the report
 Defaults
 --------
 ``N_MADS_COUNTS = 5``, ``N_MADS_TOP20 = 5`` and ``N_MADS_MITO = 3`` are within the 3-5 range of the
-guide; projects state their own values. ``CLUSTER_INSPECT_RATIO = 2`` and
+guide; projects state their own values. ``N_SD_MIXTURE = 5``, ``MIXTURE_COMPONENTS = (1, 2, 3)``,
+``MIXTURE_N_INIT = 5``, ``MIXTURE_SEED = 0``, ``MIXTURE_MIN_WEIGHT = 0.05`` and
+``MIXTURE_MAX_SPREAD = 2`` follow ``SC-QC-017`` (one to three components, several
+initializations, a fixed seed, the weight and spread for a component to count as a population);
+``MIXTURE_MIN_CELLS = 100`` is a recipe default, below
+which a mixture of up to three full-covariance components is poorly determined.
+``CLUSTER_INSPECT_RATIO = 2`` and
 ``CLUSTER_INSPECT_MIN_DIFF = 0.05`` (a cluster is marked when its flagged fraction is at least
 twice the median across clusters and at least 5 points above it) are project defaults: the guide
 asks to inspect clusters that lose "a much larger fraction than the others" and gives no number.
 """
 
 import logging
+from dataclasses import dataclass
 
 import anndata as ad
 import numpy as np
 import polars as pl
 import scipy.sparse as sp
+from scipy.stats import chi2
+from sklearn.mixture import GaussianMixture
 
 from recipes.common.gene_groups import default_gene_group
 from recipes.common.gene_ids import MITOCHONDRIAL_CHROMOSOMES
@@ -79,6 +93,40 @@ MITO_LOGIT_EPS = (
 TOP_N_GENES = 20
 CLUSTER_INSPECT_RATIO = 2.0
 CLUSTER_INSPECT_MIN_DIFF = 0.05
+N_SD_MIXTURE = 5.0  # k of SC-QC-017, in SD units (comparable to N_MADS_COUNTS)
+MIXTURE_COMPONENTS = (1, 2, 3)
+MIXTURE_N_INIT = 5
+MIXTURE_SEED = 0
+MIXTURE_MIN_CELLS = 100  # below this many finite cells a capture is not evaluated
+MIXTURE_MIN_WEIGHT = 0.05  # SC-QC-017: lighter components are not populations
+MIXTURE_MAX_SPREAD = 2.0  # SC-QC-017: nor are components this many times broader than the heaviest
+MIXTURE_SELECTION_SCHEMA = {
+    "capture": pl.Utf8,
+    "n_components": pl.Int64,
+    "bic": pl.Float64,
+    "entropy": pl.Float64,
+    "icl": pl.Float64,
+    "selected": pl.Boolean,
+    "status": pl.Utf8,
+    "n_cells": pl.Int64,
+    "n_sd": pl.Float64,
+    "seed": pl.Int64,
+}
+MIXTURE_COMPONENT_SCHEMA = {
+    "capture": pl.Utf8,
+    "component": pl.Int64,
+    "weight": pl.Float64,
+    "mean_log1p_total_counts": pl.Float64,
+    "mean_log1p_n_genes": pl.Float64,
+    "n_assigned": pl.Int64,
+    "n_flagged_low": pl.Int64,
+    "n_flagged_high": pl.Int64,
+    "spread_ratio": pl.Float64,
+    "population": pl.Boolean,
+    "chi2_quantile": pl.Float64,
+    "n_sd": pl.Float64,
+    "seed": pl.Int64,
+}
 REPORT_SCHEMA = {
     "capture": pl.Utf8,
     "metric": pl.Utf8,
@@ -494,3 +542,312 @@ def flagged_fraction_by_cluster(
                     f"(median across clusters {median:.1%}); inspect before removing"
                 )
     return pl.DataFrame(rows, schema=CLUSTER_REPORT_SCHEMA)
+
+
+@dataclass
+class MixtureQC:
+    """Result of ``mixture_outlier_flags``.
+
+    ``selection``: one row per capture x number of components tried (schema
+    ``MIXTURE_SELECTION_SCHEMA``), with BIC, entropy of the posterior assignments, ICL and whether
+    that number was selected; captures not evaluated have one row with their status.
+    ``components``: one row per capture x component of the selected mixture (schema
+    ``MIXTURE_COMPONENT_SCHEMA``), components ordered by mean log genes detected (0 = lowest).
+    """
+
+    selection: pl.DataFrame
+    components: pl.DataFrame
+
+
+def _icl(model: GaussianMixture, x: np.ndarray) -> tuple[float, float, float]:
+    """Return BIC, entropy of the posterior assignments and ICL = BIC + 2 x entropy."""
+    bic = float(model.bic(x))
+    posterior = model.predict_proba(x)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        terms = np.where(posterior > 0, posterior * np.log(posterior), 0.0)
+    entropy = float(-terms.sum())
+    return bic, entropy, bic + 2 * entropy
+
+
+def _squared_mahalanobis(x: np.ndarray, mean: np.ndarray, covariance: np.ndarray) -> np.ndarray:
+    """Squared Mahalanobis distance of each row of ``x`` to a Gaussian component."""
+    centred = x - mean
+    return np.einsum("ij,ij->i", centred, np.linalg.solve(covariance, centred.T).T)
+
+
+def mixture_outlier_flags(
+    adata: ad.AnnData,
+    capture_key: str,
+    captures: list[str] | None = None,
+    n_sd: float = N_SD_MIXTURE,
+    n_components: tuple[int, ...] = MIXTURE_COMPONENTS,
+    n_init: int = MIXTURE_N_INIT,
+    seed: int = MIXTURE_SEED,
+    min_cells: int = MIXTURE_MIN_CELLS,
+    min_weight: float = MIXTURE_MIN_WEIGHT,
+    max_spread: float = MIXTURE_MAX_SPREAD,
+) -> MixtureQC:
+    """Flag count and gene outliers per capture with a Gaussian mixture (``SC-QC-017``, in place).
+
+    For captures where log total counts or log genes detected is bimodal (e.g. neuronal and glial
+    nuclei in brain snRNA-seq), this replaces the count and gene thresholds of
+    ``mad_outlier_flags``; the other filters (mitochondrial, nuclear fraction, top-20) still apply.
+    Per capture: fit a full-covariance mixture to (``log1p_total_counts``, ``log1p_n_genes``) for
+    each number in ``n_components``; select the number by ICL = BIC + 2 x entropy of the posterior
+    assignments [Biernacki 2000]. A component is not a population when its weight is below
+    ``min_weight`` (a cluster of low-quality cells or multiplets) or its spread is more than
+    ``max_spread`` times that of the heaviest component (a broad background over the outlying
+    cells); the cells of such a component are measured against the nearest population component.
+    The spread of a component is the geometric mean of its SDs, ``det(covariance) ** (1 / 4)``.
+    Flag a cell when its squared Mahalanobis distance to its own population component (or the
+    nearest one) exceeds ``n_sd**2`` *and* its log genes lie below the mean of the lowest
+    population component (lower tail) or above that of the highest (upper tail). Cells between the
+    modes are never flagged.
+
+    Writes to ``obs``:
+
+    * ``qc_mixture_component`` (component of the selected mixture, 0 = lowest mean log genes; -1
+      where not evaluated) and ``qc_mixture_d2`` (squared Mahalanobis distance; NaN where not
+      evaluated);
+    * ``qc_outlier_mixture``: lower tail (low-quality cells, to remove);
+    * ``qc_review_mixture_high``: upper tail, reviewed with the doublets (``SC-QC-010``) before
+      removal; not part of ``qc_fail``;
+    * ``qc_invalid_mixture``: non-finite metrics in an evaluated capture (excluded from the fit).
+
+    In each evaluated capture, ``qc_outlier_log1p_total_counts`` and ``qc_outlier_log1p_n_genes``
+    (from ``mad_outlier_flags``, if present) are set to False, and ``qc_outlier``, ``qc_invalid``
+    and ``qc_fail`` are recomputed from every ``qc_outlier_*`` and ``qc_invalid_*`` column.
+    Captures not evaluated keep their MAD flags.
+
+    Parameters
+    ----------
+    adata : ad.AnnData
+        Cells with the columns of ``qc_metrics``.
+    capture_key : str
+        ``obs`` column identifying the capture.
+    captures : list[str] | None
+        Captures to evaluate (those found bimodal); None evaluates every capture. When ICL selects
+        one component, the rule is a two-sided Mahalanobis threshold on that component.
+    n_sd : float
+        $k$ in SD units (comparable to the scaled MADs of ``SC-QC-003``); the report gives the
+        equivalent chi-square quantile with 2 degrees of freedom.
+    n_components : tuple[int, ...]
+        Numbers of components tried (guide: one to three).
+    n_init, seed : int
+        Initializations and seed of ``sklearn.mixture.GaussianMixture``.
+    min_cells : int
+        Captures with fewer finite cells are not evaluated (status
+        ``not_evaluated_too_few_cells``).
+    min_weight, max_spread : float
+        Minimum weight and maximum relative spread of a population component (project
+        parameters). Without them, a component placed on the low-quality cells (light and tight,
+        or heavier and broad) becomes the lowest population, none of its cells is below its mean,
+        and none is flagged.
+
+    Returns
+    -------
+    MixtureQC
+        Selection and component reports; ``n_sd``, the component grid and the seed are recorded
+        in them.
+
+    Raises
+    ------
+    ValueError
+        If a metric column of ``qc_metrics`` is absent, a capture in ``captures`` does not exist,
+        or ``n_components`` is empty or holds a number below 1, ``min_weight`` is not in
+        [0, 1/max(n_components)] (at least one component must reach it) or ``max_spread`` is
+        below 1.
+    """
+    metrics = ["log1p_total_counts", "log1p_n_genes"]
+    missing = [m for m in metrics if m not in adata.obs]
+    if missing:
+        raise ValueError(f"obs lacks {missing}; run qc_metrics first")
+    if not n_components or min(n_components) < 1:
+        raise ValueError(f"n_components must hold numbers >= 1, got {n_components}")
+    if not 0 <= min_weight <= 1 / max(n_components):
+        raise ValueError(f"min_weight must lie in [0, 1/{max(n_components)}], got {min_weight}")
+    if max_spread < 1:
+        raise ValueError(f"max_spread must be at least 1, got {max_spread}")
+    all_captures = adata.obs[capture_key].astype(str).to_numpy()
+    names = np.unique(all_captures)
+    if captures is not None:
+        unknown = sorted(set(map(str, captures)) - set(names))
+        if unknown:
+            raise ValueError(f"captures not in obs[{capture_key!r}]: {unknown}")
+        names = np.array(sorted(set(map(str, captures))))
+    values = adata.obs[metrics].to_numpy(dtype=float)
+    finite = np.isfinite(values).all(axis=1)
+    component = np.full(adata.n_obs, -1, dtype=int)
+    d2 = np.full(adata.n_obs, np.nan)
+    low = np.zeros(adata.n_obs, dtype=bool)
+    high = np.zeros(adata.n_obs, dtype=bool)
+    invalid = np.zeros(adata.n_obs, dtype=bool)
+    evaluated = np.zeros(adata.n_obs, dtype=bool)
+    quantile = float(chi2.cdf(n_sd**2, df=len(metrics)))
+    selection_rows, component_rows = [], []
+    for name in names:
+        in_capture = all_captures == name
+        usable = in_capture & finite
+        x = values[usable]
+        common = {"capture": name, "n_sd": float(n_sd), "seed": seed}
+        if x.shape[0] < max(min_cells, max(n_components)):
+            logger.warning(f"capture {name}: {x.shape[0]} finite cells; mixture not evaluated")
+            selection_rows.append(
+                {
+                    **common,
+                    "n_components": None,
+                    "bic": None,
+                    "entropy": None,
+                    "icl": None,
+                    "selected": False,
+                    "status": "not_evaluated_too_few_cells",
+                    "n_cells": int(in_capture.sum()),
+                }
+            )
+            continue
+        fits = []
+        for n in sorted(set(n_components)):
+            model = GaussianMixture(
+                n_components=n, covariance_type="full", n_init=n_init, random_state=seed
+            ).fit(x)
+            fits.append((n, model, *_icl(model, x)))
+        best = min(fits, key=lambda fit: fit[4])
+        for n, _, bic, entropy, icl in fits:
+            selection_rows.append(
+                {
+                    **common,
+                    "n_components": n,
+                    "bic": bic,
+                    "entropy": entropy,
+                    "icl": icl,
+                    "selected": n == best[0],
+                    "status": "evaluated",
+                    "n_cells": int(in_capture.sum()),
+                }
+            )
+        model = best[1]
+        order = np.argsort(model.means_[:, 1])  # by mean log genes
+        rank = np.empty_like(order)
+        rank[order] = np.arange(order.size)
+        assigned = model.predict(x)
+        spread = np.linalg.det(model.covariances_) ** (1 / (2 * len(metrics)))
+        spread_ratio = spread / spread[np.argmax(model.weights_)]
+        population = (model.weights_ >= min_weight) & (spread_ratio <= max_spread)
+        to_populations = np.column_stack(
+            [
+                _squared_mahalanobis(x, model.means_[k], model.covariances_[k])
+                for k in np.flatnonzero(population)
+            ]
+        )
+        distance = to_populations.min(axis=1)  # cells of a light component: nearest population
+        for column, k in enumerate(np.flatnonzero(population)):
+            members = assigned == k
+            distance[members] = to_populations[members, column]
+        lowest = model.means_[population, 1].min()
+        highest = model.means_[population, 1].max()
+        if not population.all():
+            logger.warning(
+                f"capture {name}: {int((~population).sum())} component(s) below weight "
+                f"{min_weight} or broader than {max_spread} x the heaviest treated as outlying "
+                "cells, not populations"
+            )
+        beyond = distance > n_sd**2
+        is_low = beyond & (x[:, 1] < lowest)
+        is_high = beyond & (x[:, 1] > highest)
+        component[usable] = rank[assigned]
+        d2[usable] = distance
+        low[usable] = is_low
+        high[usable] = is_high
+        invalid[in_capture & ~finite] = True
+        evaluated[in_capture] = True
+        for k in order:
+            members = assigned == k
+            component_rows.append(
+                {
+                    **common,
+                    "component": int(rank[k]),
+                    "weight": float(model.weights_[k]),
+                    "mean_log1p_total_counts": float(model.means_[k, 0]),
+                    "mean_log1p_n_genes": float(model.means_[k, 1]),
+                    "n_assigned": int(members.sum()),
+                    "n_flagged_low": int((is_low & members).sum()),
+                    "n_flagged_high": int((is_high & members).sum()),
+                    "spread_ratio": float(spread_ratio[k]),
+                    "population": bool(population[k]),
+                    "chi2_quantile": quantile,
+                }
+            )
+        logger.info(
+            f"capture {name}: {best[0]} component(s) by ICL; {int(is_low.sum())} cells in the "
+            f"lower tail, {int(is_high.sum())} in the upper tail (review with doublets)"
+        )
+
+    adata.obs["qc_mixture_component"] = component
+    adata.obs["qc_mixture_d2"] = d2
+    adata.obs["qc_outlier_mixture"] = low
+    adata.obs["qc_review_mixture_high"] = high
+    adata.obs["qc_invalid_mixture"] = invalid
+    for metric in metrics:
+        column = f"qc_outlier_{metric}"
+        if column in adata.obs:
+            adata.obs[column] = adata.obs[column].to_numpy(dtype=bool) & ~evaluated
+    outliers = [c for c in adata.obs.columns if c.startswith("qc_outlier_")]
+    invalids = [c for c in adata.obs.columns if c.startswith("qc_invalid_")]
+    adata.obs["qc_outlier"] = adata.obs[outliers].to_numpy(dtype=bool).any(axis=1)
+    adata.obs["qc_invalid"] = adata.obs[invalids].to_numpy(dtype=bool).any(axis=1)
+    adata.obs["qc_fail"] = adata.obs["qc_outlier"].to_numpy() | adata.obs["qc_invalid"].to_numpy()
+    return MixtureQC(
+        selection=pl.DataFrame(selection_rows, schema=MIXTURE_SELECTION_SCHEMA),
+        components=pl.DataFrame(component_rows, schema=MIXTURE_COMPONENT_SCHEMA),
+    )
+
+
+def plot_mixture_qc(adata: ad.AnnData, capture_key: str, capture: str, ax=None):
+    """Histogram of log genes detected in one capture, by mixture component, with flagged cells.
+
+    Reads the columns written by ``mixture_outlier_flags``. Cells of the lower tail are drawn as
+    a rug below the axis, those of the upper tail (to review with doublets) as a rug above it.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The axes drawn on (a new figure when ``ax`` is None).
+    """
+    import matplotlib.pyplot as plt
+
+    if ax is None:
+        _, ax = plt.subplots(figsize=(6, 3.5))
+    in_capture = adata.obs[capture_key].astype(str).to_numpy() == str(capture)
+    genes = adata.obs["log1p_n_genes"].to_numpy(dtype=float)[in_capture]
+    component = adata.obs["qc_mixture_component"].to_numpy()[in_capture]
+    if not (component >= 0).any():
+        raise ValueError(f"capture {capture!r} was not evaluated by mixture_outlier_flags")
+    finite = np.isfinite(genes)
+    bins = np.histogram_bin_edges(genes[finite], bins=60)
+    labels = sorted(set(component[component >= 0]))
+    ax.hist(
+        [genes[component == k] for k in labels],
+        bins=bins,
+        stacked=True,
+        label=[f"component {k}" for k in labels],
+    )
+    for column, y, colour, label in (
+        ("qc_outlier_mixture", -0.02, "black", "lower tail (remove)"),
+        ("qc_review_mixture_high", 1.02, "red", "upper tail (review)"),
+    ):
+        flagged = adata.obs[column].to_numpy(dtype=bool)[in_capture]
+        if flagged.any():
+            ax.plot(
+                genes[flagged],
+                np.full(int(flagged.sum()), y),
+                "|",
+                color=colour,
+                transform=ax.get_xaxis_transform(),
+                clip_on=False,
+                label=f"{label}: {int(flagged.sum())}",
+            )
+    ax.set_xlabel("log1p genes detected")
+    ax.set_ylabel("cells")
+    ax.set_title(f"{capture}: Gaussian mixture QC (SC-QC-017)")
+    ax.legend(fontsize="small")
+    return ax

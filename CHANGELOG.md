@@ -7,6 +7,63 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (SCRNASEQ 6.1.0, recipes 0.12.0: mixture filter for bimodal captures)
+
+### SCRNASEQ_GUIDELINES.md [6.1.0]
+
+#### Changed
+
+- `SC-QC-017`: a new step 3 decides which components are populations. A component whose weight is below a minimum
+  (default 5%), or whose spread (geometric mean of its SDs) is more than twice that of the heaviest component, models
+  outlying cells; its cells are measured against the nearest population component, and the outer tails are taken from
+  the population components. The report says which components are populations (step 6). Steps renumbered (4 to 6).
+  - *Why* (found while writing the recipe): the mixture can spend a component on the low-quality cells themselves,
+    either light and tight on a cluster of them or broad over them and the cells of the valley. That component then
+    becomes the lowest, no cell lies below its mean, and none is flagged. In simulated captures of glial and neuronal
+    nuclei with 60 low-quality cells (a cluster or a continuous tail, with and without cells in the valley; 3 seeds
+    each), none was flagged in any of the 12 cases. With the condition, 38 to 60 were flagged, and no cell of the two
+    populations.
+  - *Trade-off* added: a real population lighter than the minimum, or broader than twice the heaviest, is treated as
+    outlying (check `SC-QC-015`); with a third population between the modes, recall can fall to 2 of 60. The minimum
+    weight and the spread ratio join the project parameters.
+  - Recipe pointer added.
+  - MINOR: the rule gains a requirement; overrides of it still apply.
+- §16: a row for the cell filters of bimodal captures (`SC-QC-017`): the recipe, scikit-learn, and SampleQC as the R
+  alternative.
+
+### Recipes [0.12.0]
+
+#### Added
+
+- `scrnaseq/qc.py`:
+  - `mixture_outlier_flags` (`SC-QC-017`):
+    - per capture, a full-covariance Gaussian mixture on (log1p total counts, log1p genes detected) with one to three
+      components chosen by ICL = BIC + 2 × entropy;
+    - populations by minimum weight and spread;
+    - squared Mahalanobis distance to the own population component, flagged only in the outer tails:
+      `qc_outlier_mixture` (lower tail, in `qc_fail`) and `qc_review_mixture_high` (upper tail, for the doublet
+      review, not in `qc_fail`);
+    - in each evaluated capture, the MAD count and gene flags of `mad_outlier_flags` are cleared, and `qc_outlier`,
+      `qc_invalid` and `qc_fail` are recomputed;
+    - captures with fewer than 100 finite cells are not evaluated and keep their MAD flags;
+    - reports per capture: the selection (BIC, entropy and ICL per number of components) and the components (weight,
+      means, spread ratio, population, cells flagged, $\chi^2$ quantile of $k$).
+  - `plot_mixture_qc`: the per-capture histogram of log genes by component, with the flagged cells as rugs.
+- `tests/test_scrnaseq_mixture_qc.py` (12 tests): bimodal captures with low-quality cells as a cluster or a tail,
+  multiplets and cells in the valley; a light and a broad outlier component not taken as populations (without the
+  condition, none flagged); the MAD rule missing the low-quality cells of a bimodal capture; ICL choosing one component
+  where BIC splits a skewed mode; replacement of the MAD flags only in evaluated captures, other metrics kept;
+  selected captures; non-finite values; reproducibility and report fields; invalid arguments; the figure.
+- `recipes/README.md`: the row of `SC-QC-017`.
+
+### Repository
+
+#### Changed
+
+- `TODO.md`: the `SC-QC-017` recipe is done; a new item asks to test the filter on real captures, calibrate the two
+  parameters and consider a noise component for the case of three populations.
+- `pyproject.toml`, `README.md`: recipes 0.12.0.
+
 ## 2026-12-04 (CODING 4.8.0, AGENTIC 1.5.0: reading in tiers)
 
 ### CODING_GUIDELINES.md [4.8.0]
