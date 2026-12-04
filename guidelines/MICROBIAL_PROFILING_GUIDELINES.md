@@ -1,6 +1,6 @@
 # Microbial profiling of host RNA-seq leftovers: guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.1 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.2 (2026-12-04)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
@@ -668,7 +668,7 @@ applies this guide:
 | Knee-based detection limit, strategy-aware vote, compositional flag score | `recipes/microbial/detection.py` |
 | Synthetic panel split, dilution design, truth at a rank, scoring, choice of settings | `recipes/microbial/calibration.py` |
 | Read-level validation pooled across samples: competitive assignment, breadth against the expected breadth, masked share, window share | `recipes/microbial/validation.py`, on alignments and `samtools depth` (external) |
-| Read simulation | InSilicoSeq, ART, Polyester (external) |
+| Read simulation for the in silico controls: reads per source record, InSilicoSeq command and error model, spiking into host reads, truth read back from the FASTQ | `recipes/microbial/simulation.py` with InSilicoSeq (external); ART, Polyester (external) |
 | Contaminant annotation, batch-structured screen | `recipes/microbial/contaminants.py` |
 | Contaminant removal with blanks | decontam, SCRuB, microDecon (external) |
 | Differential abundance | ANCOM-BC2, LinDA, ALDEx2, MaAsLin2 (external, R) |
