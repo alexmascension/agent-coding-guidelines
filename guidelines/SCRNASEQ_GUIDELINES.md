@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.0.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.0.1 (2026-12-04)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -51,7 +51,7 @@ cell or library metadata; map gene IDs to symbols; write or load a marker dictio
     different data. Named layers make the content explicit.
   * *Deviate when:* a tool requires `.raw`; fill it immediately before the call with a named layer and record which.
 * `SC-DATA-003` **Raw counts MUST NOT be overwritten.**
-* `SC-DATA-004` **Which layer each step reads** (project default; deviations go to `PROJECT_CONTEXT.md`):
+* `SC-DATA-004` **Read the input of each step from the layer this table assigns to it** (project default; deviations go to `PROJECT_CONTEXT.md`):
 
   | Step | Input layer |
   |---|---|
@@ -122,7 +122,7 @@ confounding with condition, single-donor data, cells or nuclei, power for differ
   [Crampton 2026†].
 * `SC-DES-003` **Do not confound capture with condition**: multiplex samples (genetic or hashtag demultiplexing,
   `SAMPLE_IDENTITY_GUIDELINES.md` §6) or spread conditions across capture days.
-* `SC-DES-004` **Single-donor studies** support only descriptive conclusions about that donor:
+* `SC-DES-004` **From a single-donor study, draw only descriptive conclusions about that donor**:
   * comparisons between conditions within the donor (regions, treatments in vitro) use independent captures or
     dissociations as replicates; they measure technical and sampling variation, not biological variation;
   * pseudobulk per capture MAY be tested, and results are reported as valid for that donor only;
@@ -132,7 +132,7 @@ confounding with condition, single-donor data, cells or nuclei, power for differ
   when it varies between donors; or aggregate to the donor, only when each donor contributes to a single level of
   every compared factor (aggregating samples of different conditions or time points of one donor would remove the
   comparison).
-* `SC-DES-006` **Cells or nuclei**: nuclei suit frozen and hard-to-dissociate tissue (brain, spinal cord) and avoid dissociation
+* `SC-DES-006` **Prefer nuclei for frozen and hard-to-dissociate tissue (brain, spinal cord)**: nuclei avoid dissociation
   artefacts; enzymatic dissociation of brain induces ex vivo activation signatures in microglia and other glia
   [Marsh 2022].
   * *Trade-off:* nuclei lose cytoplasmic transcripts and have more ambient RNA.
@@ -591,7 +591,7 @@ cells that remain, and its layer from normalization (§5) onwards.
 
 *Read when:* you build a neighbour graph, run Leiden, choose a resolution, or store or apply decisions keyed by cluster labels.
 
-* `SC-CLUST-001` **Leiden** on the neighbour graph [Traag 2019].
+* `SC-CLUST-001` **Cluster with Leiden on the neighbour graph** [Traag 2019].
 * `SC-CLUST-002` **Choose the resolution by stability**:
   1. Run a grid of resolutions (e.g. 0.1 to 2.0 in steps of 0.1).
   2. For each resolution, subsample 80% of cells $N$ times and re-cluster (neighbour graph recomputed on the subsample
@@ -677,7 +677,7 @@ interpret DE genes, pick genes for validation, or test detection, variability or
     variance; it agreed best with matched bulk RNA-seq and its calls were confirmed in situ more often [Squair 2021†].
   * *Note:* more cells per donor make tests that treat cells as replicates worse, not better; more donors help. Human tissue varies more
     between donors than mouse models and is the most exposed [Squair 2021†].
-* `SC-DE-002` **Pseudobulk procedure**:
+* `SC-DE-002` **Build pseudobulk samples and test them as bulk RNA-seq, in these steps**:
   1. Sum raw counts per aggregation unit and cell type. The unit is the experimental unit of the comparison: the
      sample, or the donor only when each donor contributes to one level of every compared factor (§2). Sum the counts
      layer that `SC-DATA-004` selects for pseudobulk, never `X` after normalization or log-transformation (e.g.
