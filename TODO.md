@@ -27,9 +27,10 @@ would go; remove an item in the change that completes it.
   MUST/MUST NOT, threshold and superlative to the passage or figure of its source (audit §1.15).
 - `OMICS_REFERENCES.md` [Hennig 2007]: the note is empty; no abstract was accessible (CrossRef, Europe PMC).
 - `MICROBIAL_PROFILING_GUIDELINES.md`: long reads, non-host reads of host DNA sequencing, and virus discovery
-  (assembly of unmapped reads) are out of scope in 1.0.0. Recipe not yet written: the in silico controls
-  (`MPROF-CTRL-003`, `MPROF-CTRL-004`), which wrap external simulators. The thresholds of
-  `recipes/microbial/validation.py` are placeholders until calibrated on those controls.
+  (assembly of unmapped reads) are out of scope in 1.0.0. The thresholds of `recipes/microbial/validation.py` are
+  placeholders until calibrated on the in silico controls of a study (`recipes/microbial/simulation.py`). The
+  InSilicoSeq run of `recipes/tests/test_microbial_simulation.py` is skipped in CI: install InSilicoSeq in a job
+  (its own environment) to run it.
 - Routing format, after `CODE-USE-009`: test the tiers on real tasks (`AGT-INSTR-004`): which sections the router
   misses, and whether the core of CODING 4.8.0 and AGENTIC 1.5.0 is the right size; domain guides have no core marks
   yet (candidates: `SC-DATA-003`, `HPC_GUIDELINES.md` §8 on clusters).
