@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.6.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.7.0 (2026-12-04)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. MUST rules are hard constraints, reserved for conditions of validity that can be checked. SHOULD rules
@@ -37,12 +37,19 @@ conflict, cite a rule by its identifier, or edit, version or add a rule of a gui
   then the more general one, then this file. A conflict between domain guidelines that this order does not resolve
   is decided in *Overrides* and reported upstream. The adopted guidelines and their versions are listed at the start
   of *Overrides* (§2, required structure).
-* `CODE-USE-007` **Versioning.** Every guideline file carries a semantic version, and changes are recorded in
-  the repository `CHANGELOG.md`:
-  * MAJOR: a rule is removed (its identifier retired) or reversed (what it requires is inverted or substantially
-    changed), so existing overrides may no longer apply.
-  * MINOR: new rules, or sections reorganized or renumbered without changing rules (identifiers are kept).
+* `CODE-USE-007` **Version each guideline file by whether overrides written against the previous version still
+  apply, and record every change in `CHANGELOG.md`.** Every guideline file carries a semantic version:
+  * MAJOR: an override may no longer apply. A rule is removed (its identifier retired), or what it requires is
+    reversed or replaced, so that an override written against the previous text no longer describes a deviation from
+    it.
+  * MINOR: overrides still apply. New rules; a requirement added to a rule; the scope of a rule narrowed or widened;
+    sections reorganized or renumbered without changing rules (identifiers are kept).
   * PATCH: wording or clarifications that do not change what a rule requires.
+  * When the level does not follow plainly from the list, the changelog entry says why (e.g. "MINOR: the rule keeps
+    its scope and refines the counting option").
+  * *Why:* the version tells a project whether its *Overrides* need review. A requirement added to a rule, or a scope
+    narrowed or widened, changes what a project must do, so it is more than a PATCH; it leaves each override pointing
+    to the same rule and the same requirement it replaced, so it is less than a MAJOR.
 * `CODE-USE-008` **Rule identifiers.** Every rule (top-level list item of a section with rules) carries a stable
   identifier `PREFIX-TOPIC-NNN` written as inline code after its list marker, e.g. `SC-QC-004`: the prefix names
   the guide (`CODE`, `STAT`, `BULK`, `SC`, `SP`, `META`, `SEX`, `ID`, `DECON`, `HPC`, `AGT`, `MS`, `MPROF`), the topic names the section where the
