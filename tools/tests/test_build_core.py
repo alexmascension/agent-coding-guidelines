@@ -103,6 +103,7 @@ def test_writes_core_router_and_compact(tmp_path):
     assert "`EX-USE-001` **Read this guide whole.**" in core
     assert "* `EX-DATA-001` **Never overwrite raw data.**" in core
     assert "* `EX-STEP-001` **Run step one.**" in core  # numbered rule written as a bullet
+    assert "### EXAMPLE_GUIDELINES.md §2 Steps (core rules only)" in core
     assert "EX-DATA-002" not in core and "EX-STEP-002" not in core
     router = (out / "ROUTER.md").read_text()
     assert "§0" not in router  # a core section is not routed
@@ -183,3 +184,18 @@ def test_every_section_and_rule_of_the_real_guides_is_reachable():
         assert all(s.read_when for s in guide.sections)
         found |= {r.rule_id for s in guide.sections for r in s.rules if r.headline}
     assert found == active
+
+
+def test_core_rules_of_one_section_share_one_heading(tmp_path):
+    root = write_project(tmp_path)
+    path = root / "guidelines" / "EXAMPLE_GUIDELINES.md"
+    path.write_text(
+        GUIDE.replace(
+            "  * *Why:* types survive.", "  * *Read when:* always.\n  * *Why:* types survive."
+        ),
+        encoding="utf-8",
+    )
+    assert run(root) == 0
+    core = (root / "guidelines" / "routing" / "CORE.md").read_text()
+    assert core.count("### EXAMPLE_GUIDELINES.md §1 Data (core rules only)") == 1
+    assert core.index("`EX-DATA-001`") < core.index("`EX-DATA-002`")

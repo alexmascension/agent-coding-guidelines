@@ -195,12 +195,13 @@ def build(
                         )
                 body = text.split("\n", 1)[1].strip()
                 blocks.append(f"### {guide.name} §{section.number} {section.title}\n\n{body}")
-            else:
+            elif any(rule.core for rule in section.rules):
+                lines = []
                 for rule in (r for r in section.rules if r.core):
                     first = re.sub(r"^\d+\. ", "* ", rule.lines[0])
-                    lines = [first + mark(rule.rule_id, overrides)] + rule.lines[1:]
-                    title = f"### {guide.name} §{section.number} ({section.title})"
-                    blocks.append(title + "\n\n" + "\n".join(lines))
+                    lines += [first + mark(rule.rule_id, overrides)] + rule.lines[1:]
+                title = f"### {guide.name} §{section.number} {section.title} (core rules only)"
+                blocks.append(title + "\n\n" + "\n".join(lines))
         core_parts.extend(blocks)
     core_body = "\n\n".join(core_parts) if core_parts else "No rule or section is marked as core."
     lead = (
