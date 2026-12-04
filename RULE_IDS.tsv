@@ -361,7 +361,7 @@ CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to ad
 CODE-USE-004	active	CODING_GUIDELINES.md	When this file and PROJECT_CONTEXT.md conflict, PROJECT_CONTEXT.md wins only for rules it explicitly lists under Overrides.
 CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are copied alongside this file when relevant to the project
 CODE-USE-006	active	CODING_GUIDELINES.md	Precedence between guidelines
-CODE-USE-007	active	CODING_GUIDELINES.md	Versioning.
+CODE-USE-007	active	CODING_GUIDELINES.md	Version each guideline file by whether overrides written against the previous version still apply, and record every change in CHANGELOG.md.
 CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers.
 CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks
 CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run.
