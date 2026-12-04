@@ -10,8 +10,9 @@ import pytest
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
+from recipes.bulk import deseq2 as deseq2_module
 from recipes.bulk.counts_io import mean_gene_length, read_gene_table, to_integer_counts
-from recipes.bulk.deseq2 import filter_genes, run_deseq2, vst
+from recipes.bulk.deseq2 import filter_genes, run_deseq2, shrinkage_problems, vst
 from recipes.bulk.fdr_calibration import fdr_calibration
 from recipes.bulk.hidden_factors import k_sensitivity, residual_pcs
 from recipes.bulk.length_bias import lfc_length_trend, sample_length_slopes, slope_association
@@ -121,6 +122,71 @@ def test_run_deseq2_recovers_planted_genes_and_threshold_test():
     )
     assert (thresholded["p_adjusted"] < 0.05).sum() < len(found)
     assert vst(dds).shape == (counts.shape[0], len(genes))
+
+
+def simulate_outliers(seed=1, n_per_group=8, n_genes=600, n_outliers=60):
+    """Two groups of ``n_per_group`` (>= 7, so pydeseq2 replaces outliers) with one-sample spikes."""
+    rng = np.random.default_rng(seed)
+    mu = rng.lognormal(4, 1.2, n_genes)
+    lfc = rng.normal(0, 0.5, n_genes)
+    dispersion = 0.05 + 2 / mu
+    n = 2 * n_per_group
+    means = np.vstack([np.tile(mu, (n_per_group, 1)), np.tile(mu * 2**lfc, (n_per_group, 1))])
+    counts = rng.negative_binomial(1 / dispersion, 1 / (1 + means * dispersion))
+    for gene in rng.choice(n_genes, n_outliers, replace=False):
+        sample = rng.integers(0, n)
+        counts[sample, gene] = counts[sample, gene] * 30 + 500
+    index = [f"S{i}" for i in range(n)]
+    meta = pd.DataFrame(
+        {"condition": ["control"] * n_per_group + ["case"] * n_per_group}, index=index
+    )
+    columns = [f"ENSG{i:011d}" for i in range(n_genes)]
+    return pd.DataFrame(counts, index=index, columns=columns), meta
+
+
+def test_shrinkage_after_outlier_replacement_keeps_sign_and_shrinks(caplog):
+    # DESeq2 issue #136 / PyDESeq2 #565: shrinking refitted genes on their original counts flipped
+    # the sign of about half of them in this simulation (pydeseq2 0.5.4).
+    counts, meta = simulate_outliers()
+    with caplog.at_level("WARNING", logger="recipes.bulk.deseq2"):
+        results, dds = run_deseq2(counts, meta, "~condition", ("condition", "case", "control"))
+    refitted = dds.var["refitted"].to_numpy()
+    assert refitted.sum() >= 30
+    problems = shrinkage_problems(results)
+    assert problems == {"sign_flips": 0, "sign_flips_significant": 0, "larger_magnitude": 0}
+    assert "shrinkage check" not in caplog.text
+    assert np.array_equal(dds.X, counts.to_numpy())  # original counts restored after shrinking
+
+
+def test_shrinkage_check_reports_flips_and_growth(caplog):
+    results = pl.DataFrame(
+        {
+            "log2_fold_change": [1.0, -0.5, 0.3, 0.005, 2.0, None],
+            "log2_fold_change_shrunk": [-2.0, -0.4, 0.8, -0.004, 1.5, 1.0],
+            "p_adjusted": [0.01, 0.2, 0.5, 0.9, 0.001, None],
+        }
+    )
+    assert shrinkage_problems(results) == {
+        "sign_flips": 1,
+        "sign_flips_significant": 1,
+        "larger_magnitude": 2,
+    }
+
+
+def test_unpatched_shrinkage_is_caught_by_the_check(monkeypatch, caplog):
+    # Without the recipe's patch, pydeseq2 releases before the fix shrink on the original counts:
+    # the check must report it. Once the installed pydeseq2 has the fix, there is nothing to report.
+    fixed_upstream = deseq2_module.shrink_uses_replaced_counts()
+    monkeypatch.setattr(deseq2_module, "shrink_uses_replaced_counts", lambda: True)
+    counts, meta = simulate_outliers()
+    with caplog.at_level("WARNING", logger="recipes.bulk.deseq2"):
+        results, _ = run_deseq2(counts, meta, "~condition", ("condition", "case", "control"))
+    problems = shrinkage_problems(results)
+    if fixed_upstream:
+        assert problems["sign_flips"] == 0
+    else:
+        assert problems["sign_flips"] > 0
+        assert "shrinkage check" in caplog.text
 
 
 # --- FDR calibration

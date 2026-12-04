@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.4.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.5.0 (2026-12-04)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -383,6 +383,12 @@ effect, analyse very large samples, shrink noisy estimates such as log fold chan
   genes) with an established method, and say so [Zhu 2018; Stephens 2016].
   * *Trade-off:* shrunken estimates are biased towards zero; they are for ranking and display, while tests use the
     model's own estimates and standard errors.
+  * **Check the shrunken estimates against the unshrunken ones.** Shrinkage towards zero does not change the sign
+    of an estimate or increase its magnitude; an estimate that does so beyond a small numerical tolerance MUST be
+    explained before the shrunken values are ranked or plotted. Report how many changed sign, and how many of
+    those are significant.
+    * *Why:* it means the shrinkage was fitted on other data than the test, or did not converge; e.g. original
+      counts after outlier replacement (`RNASEQ_BULK_GUIDELINES.md` §8, `BULK-DE-003`).
 * `STAT-EFF-007` **State which error bar is shown**: SD (standard deviation) describes the spread of the data; SEM (standard error of the mean) and confidence
   intervals describe the precision of the mean. Always give $n$ next to it [Cumming 2007].
   * *Why:* the SEM shrinks with $n$ while the SD does not, so the same data look more or less variable depending on
