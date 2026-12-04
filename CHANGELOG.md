@@ -7,6 +7,40 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (SCRNASEQ 6.0.1, SEX_INFERENCE 3.0.1)
+
+### SCRNASEQ_GUIDELINES.md [6.0.1]
+
+#### Changed
+
+- Headlines that named a topic now state the requirement of the rule; the rest of each rule is unchanged except where
+  noted. PATCH: no rule changes what it requires.
+  - `SC-DATA-004` *Which layer each step reads* → *Read the input of each step from the layer this table assigns to
+    it*.
+  - `SC-DES-004` *Single-donor studies* → *From a single-donor study, draw only descriptive conclusions about that
+    donor* (the sentence it opened).
+  - `SC-DES-006` *Cells or nuclei* → *Prefer nuclei for frozen and hard-to-dissociate tissue (brain, spinal cord)*;
+    the sentence that followed now reads "nuclei avoid dissociation artefacts", since the headline carries the rest.
+    The default with the force of SHOULD and its *Deviate when* are unchanged.
+  - `SC-CLUST-001` *Leiden* → *Cluster with Leiden on the neighbour graph*.
+  - `SC-DE-002` *Pseudobulk procedure* → *Build pseudobulk samples and test them as bulk RNA-seq, in these steps*.
+
+### SEX_INFERENCE_GUIDELINES.md [3.0.1]
+
+#### Changed
+
+- `SEX-THR-003`: headline *Categories* (one per sample) → *Assign each sample one call from these categories, with the
+  action of its row*. PATCH: the table and its *Action* column are unchanged.
+
+### Repository
+
+#### Changed
+
+- `RULE_IDS.tsv`: summaries of the six rules regenerated.
+- `TODO.md`: the six headlines are done; the item now records the remaining short headlines found on 2026-12-04
+  (177 with four words or fewer, 116 outside report checklists, the `PROJECT_CONTEXT.md` structure and ordered lists)
+  for a later audit.
+
 ## 2026-12-04 (CODING 4.7.0)
 
 ### CODING_GUIDELINES.md [4.7.0]
