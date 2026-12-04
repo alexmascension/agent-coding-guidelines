@@ -1,9 +1,10 @@
 r"""Generate the reading tiers of a project's guidelines: core, router and compact views.
 
-Run from the root of a project that adopted the guides (or of this repository)::
+Run from the root of a project that adopted the guides, where it is copied verbatim to
+``guidelines/build_core.py`` (``CODING_GUIDELINES.md``, ``CODE-USE-009``), or of this repository::
 
-    python tools/build_core.py [--guides guidelines] [--context PROJECT_CONTEXT.md]
-                               [--out guidelines/routing] [--check]
+    python guidelines/build_core.py [--guides guidelines] [--context PROJECT_CONTEXT.md]
+                                    [--out guidelines/routing] [--check]
 
 Reads every ``*_GUIDELINES.md`` in ``--guides`` (the adopted guides, in the routing format) and the
 *Overrides* section of ``--context`` when that file exists, and writes to ``--out``:
@@ -297,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
             if p.name not in files and p.read_text(encoding="utf-8").startswith(GENERATED)
         ]
         for name in stale:
-            print(f"{args.out / name}: missing or stale; run tools/build_core.py")
+            print(f"{args.out / name}: missing or stale; run build_core.py")
         for name in extra:
             print(f"{args.out / name}: no longer generated; remove it")
         return 1 if stale or extra else 0
