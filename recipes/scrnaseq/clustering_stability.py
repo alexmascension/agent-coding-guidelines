@@ -30,6 +30,7 @@ Typical use
 """
 
 import logging
+from typing import Literal
 
 import numpy as np
 import polars as pl
@@ -71,6 +72,7 @@ def clustering_stability(
     frac: float = SUBSAMPLE_FRACTION,
     n_iter: int | None = None,
     seed: int = 0,
+    knn: Literal["approximate", "tree"] = "approximate",
 ) -> pl.DataFrame:
     """Subsampling stability of Leiden clusters for each resolution.
 
@@ -90,6 +92,9 @@ def clustering_stability(
         Iterations per resolution; ``None`` uses ``default_n_iter``.
     seed : int
         Master seed; iteration ``i`` uses ``seed + 1 + i`` for subsampling and clustering.
+    knn : {"approximate", "tree"}
+        Neighbour search passed to ``leiden_labels`` (use ``"tree"`` for cross-thread
+        reproducibility per ``SC-CLUST-004``).
 
     Returns
     -------
@@ -114,13 +119,13 @@ def clustering_stability(
     n_sub = int(round(frac * n_cells))
     rows = []
     for resolution in resolutions:
-        reference = leiden_labels(embedding, n_dims, resolution, n_neighbors, seed)
+        reference = leiden_labels(embedding, n_dims, resolution, n_neighbors, seed, knn=knn)
         jaccards: dict[int, list[float]] = {int(c): [] for c in np.unique(reference)}
         for i in range(n_iter):
             rng = np.random.default_rng(seed + 1 + i)
             idx = np.sort(rng.choice(n_cells, size=n_sub, replace=False))
             sub_labels = leiden_labels(
-                embedding[idx], n_dims, resolution, n_neighbors, seed + 1 + i
+                embedding[idx], n_dims, resolution, n_neighbors, seed + 1 + i, knn=knn
             )
             for cluster, jac in best_match_jaccard(reference[idx], sub_labels).items():
                 jaccards[cluster].append(jac)

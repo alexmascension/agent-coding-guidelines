@@ -163,6 +163,7 @@ def match_depth(
         var=adata.var.copy(),
     )
     matched.layers[layer] = sub.astype(np.float32)
+    matched.uns["X_content"] = layer
     summary = {
         "umi_factor": factor,
         "mean_umis_target_before": mean_before,

@@ -86,9 +86,12 @@ jobs:
           /tmp/wheel-env/bin/pip install dist/*.whl
           cd /tmp
           /tmp/wheel-env/bin/python -c "
+          from importlib import resources
           from recipes.common.resources import package_script
           for package, script in [('recipes.scrnaseq', 'scran_size_factors.R'), ('recipes.scrnaseq', 'scdblfinder.R'), ('recipes.bulk', 'tximport_lengthscaled.R')]:
               assert package_script(package, script).is_file(), (package, script)
+          for package, rel in [('recipes.common', 'data/gene_groups/human_ribosomal.tsv'), ('recipes.microbial', 'data/contaminant_genera.tsv')]:
+              assert resources.files(package).joinpath(rel).is_file(), (package, rel)
           import recipes.bulk.counts_io, recipes.stats.permutation
           print('wheel ok')
           "

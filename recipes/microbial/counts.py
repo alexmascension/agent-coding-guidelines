@@ -22,6 +22,7 @@ import pandas as pd
 from recipes.microbial.taxonomy import is_descendant
 
 RUN_STATUSES = ("ok", "failed", "not_run")
+INT64_LIMIT = 2.0**63  # smallest float that does not fit in int64
 UNCLASSIFIED_TAXID = 0
 
 
@@ -43,7 +44,13 @@ def three_state_table(counts: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
     if runs.duplicated(["sample", "profiler"]).any():
         raise ValueError("runs lists a (sample, profiler) pair more than once")
     reads = pd.to_numeric(counts["reads"], errors="raise")
-    if (reads < 0).any() or not np.allclose(reads, np.round(reads)):
+    values = reads.to_numpy(dtype=float)
+    if (
+        not np.all(np.isfinite(values))
+        or np.any(values < 0)
+        or np.any(values >= INT64_LIMIT)
+        or np.any(values != np.round(values))
+    ):
         raise ValueError("reads must be non-negative integers (raw counts of one profiler)")
     if counts.duplicated(["sample", "profiler", "taxid"]).any():
         raise ValueError("a taxon appears twice for one (sample, profiler); aggregate first")
@@ -55,7 +62,7 @@ def three_state_table(counts: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
     not_ok = [pair for pair in pairs if status[pair] != "ok"]
     if not_ok:
         raise ValueError(f"counts for runs that are not 'ok': {not_ok[:5]}")
-    wide = counts.assign(reads=reads.astype("int64")).pivot_table(
+    wide = counts.assign(reads=reads.round().astype("int64")).pivot_table(
         index="taxid", columns=["sample", "profiler"], values="reads", aggfunc="sum"
     )
     columns = status.index

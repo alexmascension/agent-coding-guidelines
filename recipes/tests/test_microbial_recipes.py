@@ -420,3 +420,34 @@ def test_select_setting_ceiling_and_ties_to_strict():
     assert chosen == "b2"
     with pytest.raises(ValueError, match="no setting"):
         calibration.select_setting(summary, max_fp=-1)
+
+
+def test_counts_and_qc_reject_large_non_integer_floats():
+    raw = pd.DataFrame([("s1", "kraken2", 10, 100_000.4)], columns=["sample", "profiler", "taxid", "reads"])
+    runs = pd.DataFrame([("s1", "kraken2", "ok")], columns=["sample", "profiler", "status"])
+    with pytest.raises(ValueError, match="integers"):
+        counts.three_state_table(raw, runs)
+    steps, order, prof = _qc_inputs()
+    steps.loc[steps["step"] == "raw", "reads"] = 10_000_000.9
+    assert any("integers" in p for p in qc.qc_problems(steps, order, prof))
+
+
+def test_qc_rejects_duplicates_and_unmatched_profiler_samples():
+    steps, order, prof = _qc_inputs()
+    dup_steps = pd.concat([steps, steps.iloc[[0]]], ignore_index=True)
+    assert any("duplicate" in p for p in qc.qc_problems(dup_steps, order, prof))
+    extra_prof = pd.concat(
+        [prof, pd.DataFrame([("s_missing", "kraken2", 60, 20, 30, 10)], columns=prof.columns)],
+        ignore_index=True,
+    )
+    assert any("absent from steps" in p for p in qc.qc_problems(steps, order, extra_prof))
+
+
+def test_flag_scores_marks_missing_when_too_few_strategies_ran():
+    table = _toy_table()
+    table[("s2", "centrifuge")] = np.nan  # only kraken2 (kmer) ran in s2
+    flags = detection.flag_scores(table, STRATEGIES).set_index(["taxid", "sample"])
+    assert pd.isna(flags.loc[(10, "s2"), "kept"]) and pd.isna(flags.loc[(10, "s2"), "flags"])
+    assert flags.loc[(10, "s1"), "kept"]
+    with pytest.raises(ValueError, match="without a strategy"):
+        detection.flag_scores(table, {"kraken2": "kmer"})

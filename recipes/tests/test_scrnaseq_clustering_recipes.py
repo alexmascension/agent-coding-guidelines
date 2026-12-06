@@ -168,3 +168,14 @@ def test_labels_fingerprint_ignores_order_and_sees_relabelling():
     assert labels_fingerprint(names, ["0", "1", "1"]) != reference
     with pytest.raises(ValueError, match="labels"):
         labels_fingerprint(names, labels[:2])
+
+
+def test_pc_robustness_and_stability_accept_tree_knn(blobs):
+    from recipes.scrnaseq.clustering_stability import clustering_stability
+    from recipes.scrnaseq.pc_robustness import pc_robustness
+
+    embedding = blobs["embedding"]
+    per_n, _ = pc_robustness(embedding, n_pcs=6, resolution=0.5, delta=1, seed=0, knn="tree")
+    assert len(per_n) == 3
+    stab = clustering_stability(embedding, n_dims=6, resolutions=[0.5], n_iter=2, seed=0, knn="tree")
+    assert len(stab) >= 1

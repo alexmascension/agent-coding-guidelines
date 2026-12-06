@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-coding-guidelines-recipes"
-version = "0.14.0"
+version = "0.14.1"
 description = "Reference implementations (recipes) for the agent coding guidelines"
 requires-python = ">=3.12"
 license = {text = "MIT"}
@@ -29,6 +29,7 @@ dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
 include = ["recipes*"]
+exclude = ["recipes.tests*"]
 
 [tool.setuptools.package-data]
 "recipes.scrnaseq" = ["*.R"]

@@ -203,18 +203,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--accession-column", default="accession.version")
     parser.add_argument("--taxid-column", default="taxid")
     parser.add_argument("--drop-unknown", action="store_true")
+    parser.add_argument(
+        "--overwrite", action="store_true", help="replace an existing output file"
+    )
     args = parser.parse_args(argv)
-    if args.output.exists():
-        parser.error(f"{args.output} exists; refusing to overwrite")
+    if args.output.exists() and not args.overwrite:
+        parser.error(f"{args.output} exists; refusing to overwrite (pass --overwrite)")
     nodes = read_nodes(args.nodes)
     summary = CollapseSummary()
     pairs = _read_pairs(args.input, args.accession_column, args.taxid_column)
     tmp = args.output.with_name(args.output.name + ".partial")
-    with open(tmp, "w", encoding="utf-8", newline="\n") as out:
-        out.write("accession\ttaxid\n")
-        for accession, taxid in collapse_accessions(pairs, nodes, summary, args.drop_unknown):
-            out.write(f"{accession}\t{taxid}\n")
-    tmp.replace(args.output)
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as out:
+            out.write("accession\ttaxid\n")
+            for accession, taxid in collapse_accessions(pairs, nodes, summary, args.drop_unknown):
+                out.write(f"{accession}\t{taxid}\n")
+        tmp.replace(args.output)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
     print(
         f"records={summary.records} accessions={summary.accessions} "
         f"collapsed_to_lca={summary.collapsed} unknown_dropped={summary.unknown_dropped}"

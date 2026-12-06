@@ -32,6 +32,7 @@ Typical use
 """
 
 import logging
+from typing import Literal
 
 import numpy as np
 import polars as pl
@@ -209,6 +210,7 @@ def pc_robustness(
     delta: int = 5,
     step: int = 1,
     seed: int = 0,
+    knn: Literal["approximate", "tree"] = "approximate",
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Compare clusterings at ``n_pcs - delta .. n_pcs + delta`` with the clustering at ``n_pcs``.
 
@@ -228,6 +230,9 @@ def pc_robustness(
         Step between tested values (1 by default; 2 for large datasets).
     seed : int
         Seed shared by all clusterings, so that differences come from the number of PCs only.
+    knn : {"approximate", "tree"}
+        Neighbour search passed to ``leiden_labels`` (use ``"tree"`` for cross-thread
+        reproducibility per ``SC-CLUST-004``).
 
     Returns
     -------
@@ -249,7 +254,7 @@ def pc_robustness(
             f"embedding has {embedding.shape[1]} columns; need {n_pcs + delta}: "
             "recompute PCA with more components"
         )
-    reference = leiden_labels(embedding, n_pcs, resolution, n_neighbors, seed)
+    reference = leiden_labels(embedding, n_pcs, resolution, n_neighbors, seed, knn=knn)
     ref_sizes = {
         int(k): int(v) for k, v in zip(*np.unique(reference, return_counts=True), strict=True)
     }
@@ -257,7 +262,9 @@ def pc_robustness(
     rows_n, rows_c = [], []
     for n in tested:
         labels = (
-            reference if n == n_pcs else leiden_labels(embedding, n, resolution, n_neighbors, seed)
+            reference
+            if n == n_pcs
+            else leiden_labels(embedding, n, resolution, n_neighbors, seed, knn=knn)
         )
         rows_n.append(
             {

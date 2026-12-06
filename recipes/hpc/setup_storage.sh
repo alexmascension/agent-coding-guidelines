@@ -3,7 +3,8 @@
 # HPC_GUIDELINES.md §1 (storage roles). Run from the clone; on sites where ARCHIVE is read-only on
 # compute nodes, run on a login node. Idempotent; never replaces an existing file or directory.
 # Usage: PROJECT_SITE=hyperion recipes/hpc/setup_storage.sh [--dry-run]
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "ERROR line ${LINENO}: ${BASH_COMMAND} (exit $?)" >&2' ERR
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source-path=SCRIPTDIR source=load_site.sh
 source "${here}/load_site.sh"
