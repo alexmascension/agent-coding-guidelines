@@ -53,6 +53,239 @@ not yet released). The shrunken value of a refitted gene can then change sign.
 - 3 tests in `tests/test_bulk_recipes.py`: no sign change or growth after replacement with the original counts
   restored; the check on a hand-written table; the check reports the flips when the correction is turned off.
 - Dependency `packaging` (version gate).
+## 2026-12-04 (CODING 4.8.0, AGENTIC 1.5.0: reading in tiers)
+
+### CODING_GUIDELINES.md [4.8.0]
+
+#### Added
+
+- `CODE-USE-009`: guides are written in the routing format (a *Read when* line per section, a headline of at most 25
+  words per rule) and agents read the tiers generated from them rather than whole guides. Core marks: a section whose
+  *Read when* line starts with `always`, or a rule whose first sub-item is `*Read when:* always.`. The project copies
+  `tools/build_core.py` to `guidelines/build_core.py`, generates `guidelines/routing/` (core, router, compact views)
+  and checks it with `--check`. Backstops: stages named in `AGENTS.md`, a fresh-context review (`AGT-REV-001`), and
+  corrections to *Read when* lines when a section was missed (`AGT-INSTR-001`). *Deviate when:* the agent cannot read
+  files before work, or the guides adopted are few and short.
+- Core: §1 (priority order) and §25 (working process) whole, and `CODE-USE-003`, `CODE-USE-004`, `CODE-VAL-002`,
+  `CODE-VAL-003`. Their *Read when* lines now start with `always` and keep the situations they listed.
+
+#### Changed
+
+- §2: `guidelines/routing/` joins the files every project contains. The `AGENTS.md` template points to
+  `PROJECT_CONTEXT.md`, `guidelines/routing/CORE.md` and `ROUTER.md` instead of the guides whole, names the stages at
+  which `AGENTIC_GUIDELINES.md` §5, §6 and §15 are read whatever the router selects, and falls back to reading the
+  guides whole when `guidelines/routing/` is missing or stale.
+- §0: the *Read when* line covers marking the core and generating the tiers.
+- MINOR: a new rule; the template change adds requirements to the project set-up of §2, and overrides still apply.
+
+#### Note
+
+Motivation (`AGT-INSTR-008`): the *Note* of SCRNASEQ 5.6.0. Measured with `build_core.py` for a project that adopts
+the coding, agentic, statistics and single-cell guides (characters / 4): core about 2,000 tokens and router about
+4,100, read before work, against about 71,000 for the four guides whole; compact views about 13,400 in all, read on
+demand. The choice of core rules was made by an AI agent from the rules that every task can meet (no fabrication,
+confirmation before deleting, claims tied to observations, reading before concluding); it has not yet been tested on
+real tasks (`TODO.md`).
+
+### AGENTIC_GUIDELINES.md [1.5.0]
+
+#### Added
+
+- Core (`CODING_GUIDELINES.md` `CODE-USE-009`): §1 (proportionality) whole, and `AGT-EVID-001`, `AGT-EVID-007`,
+  `AGT-VER-003`, `AGT-VER-006`. The *Read when* line of §1 now starts with `always`. MINOR, as for the routing
+  format: no rule changes what it requires; the marks change when the rules are read.
+
+### Repository
+
+#### Changed
+
+- `tools/build_core.py`: usage from its copied location `guidelines/build_core.py`.
+- `README.md`, *Use in a project*: copy `tools/build_core.py`, generate the tiers and check them in pre-commit (new
+  step 3); regenerate on update.
+- `TODO.md`: the routing item is done; a new item asks to test the tiers on real tasks and to consider core marks in
+  domain guides.
+
+## 2026-12-04 (tools: reading tiers)
+
+### Repository
+
+#### Added
+
+- `tools/build_core.py`: step 2 of the reading plan in tiers (SCRNASEQ 5.6.0, *Note*). From the guides in
+  `guidelines/` and the *Overrides* of `PROJECT_CONTEXT.md` it writes to `guidelines/routing/`:
+  - `CORE.md`, the rules loaded before any work: whole sections whose *Read when* line starts with `always`, and
+    single rules whose first sub-item is `*Read when:* always.`;
+  - `ROUTER.md`, per guide one line per other section with its *Read when* line;
+  - `<GUIDE>.compact.md`, per section each rule's identifier, headline and *Deviate when*.
+
+  Rules cited in *Overrides* are marked in all three, and a cited identifier that no adopted guide holds (retired,
+  mistyped, or of a guide not adopted) is reported. `--check` writes nothing and fails when a generated file is
+  missing, stale or no longer produced, for a pre-commit hook or CI in the project. Standard library only.
+- Measured on the 13 guides of this repository (characters / 4): router about 10,300 tokens, compact views about
+  23,800 in all (`CODING_GUIDELINES.md` about 6,000, `SCRNASEQ_GUIDELINES.md` about 2,700). A project that adopts
+  four guides (coding, agentic, statistics, single-cell) reads a router of about 4,200 tokens.
+- `tools/tests/test_build_core.py`: parsing, core marks of sections and rules (bullets and numbered steps; the core
+  rules of one section under one heading), the three outputs, overrides and unknown identifiers, `--check`; on the
+  real guides, every numbered section is parsed with its *Read when* line and the rules found are exactly the active
+  identifiers of `RULE_IDS.tsv`.
+
+#### Changed
+
+- `TODO.md`: the `tools/build_core.py` item is done; the routing item now says how the core is marked (no section or
+  rule is marked yet, so the generated core is empty until the rule of `CODING_GUIDELINES.md` §0 lands).
+- `README.md`, `CODE_MAP.md`: the tool; `.gitignore`: `guidelines/routing/`, which is generated in projects, not
+  here.
+
+## 2026-12-04 (SCRNASEQ 6.0.1, SEX_INFERENCE 3.0.1)
+
+### SCRNASEQ_GUIDELINES.md [6.0.1]
+
+#### Changed
+
+- Headlines that named a topic now state the requirement of the rule; the rest of each rule is unchanged except where
+  noted. PATCH: no rule changes what it requires.
+  - `SC-DATA-004` *Which layer each step reads* → *Read the input of each step from the layer this table assigns to
+    it*.
+  - `SC-DES-004` *Single-donor studies* → *From a single-donor study, draw only descriptive conclusions about that
+    donor* (the sentence it opened).
+  - `SC-DES-006` *Cells or nuclei* → *Prefer nuclei for frozen and hard-to-dissociate tissue (brain, spinal cord)*;
+    the sentence that followed now reads "nuclei avoid dissociation artefacts", since the headline carries the rest.
+    The default with the force of SHOULD and its *Deviate when* are unchanged.
+  - `SC-CLUST-001` *Leiden* → *Cluster with Leiden on the neighbour graph*.
+  - `SC-DE-002` *Pseudobulk procedure* → *Build pseudobulk samples and test them as bulk RNA-seq, in these steps*.
+
+### SEX_INFERENCE_GUIDELINES.md [3.0.1]
+
+#### Changed
+
+- `SEX-THR-003`: headline *Categories* (one per sample) → *Assign each sample one call from these categories, with the
+  action of its row*. PATCH: the table and its *Action* column are unchanged.
+
+### Repository
+
+#### Changed
+
+- `RULE_IDS.tsv`: summaries of the six rules regenerated.
+- `TODO.md`: the six headlines are done; the item now records the remaining short headlines found on 2026-12-04
+  (177 with four words or fewer, 116 outside report checklists, the `PROJECT_CONTEXT.md` structure and ordered lists)
+  for a later audit.
+
+## 2026-12-04 (CODING 4.7.0)
+
+### CODING_GUIDELINES.md [4.7.0]
+
+#### Changed
+
+- `CODE-USE-007`: the level of a version is decided by whether overrides written against the previous version still
+  apply. MINOR now names what recent rounds already bumped as MINOR: a requirement added to a rule, and the scope of
+  a rule narrowed or widened (e.g. `SC-QUANT-001` in SCRNASEQ 3.1.0). MAJOR is a rule removed, or what it requires
+  reversed or replaced so that an override no longer describes a deviation from it. When the level does not follow
+  plainly from the list, the changelog entry says why. The rule gained a headline that states the requirement, and a
+  *Why*. MINOR: the rule gains a requirement (the reason in the changelog); overrides of it still apply.
+
+### Repository
+
+#### Changed
+
+- `TODO.md`: the `CODE-USE-007` item is done and removed.
+
+## 2026-12-03 (SCRNASEQ 6.0.0, STATISTICS 3.0.0, RNASEQ_BULK 4.0.0, SPATIAL 4.0.0, META_ANALYSIS 3.0.0, DECONVOLUTION 3.0.0, SEX_INFERENCE 3.0.0, SAMPLE_IDENTITY 4.0.0, MICROBIAL_PROFILING 2.0.0)
+
+### SCRNASEQ_GUIDELINES.md [6.0.0]
+
+#### Removed
+
+- `SC-PC-006` (retired): moved into `SC-PC-003` as a sub-item; its text is kept. Overrides that cite `SC-PC-006` now
+  point to `SC-PC-003`.
+- `SC-PC-007` (retired): moved into `SC-PC-003` as a sub-item; its text is kept. Overrides that cite `SC-PC-007` now
+  point to `SC-PC-003`.
+
+### STATISTICS_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `STAT-USE-001` (retired): moved into `STAT-USE-002` as a sub-item; its text is kept. Overrides that cite
+  `STAT-USE-001` now point to `STAT-USE-002`.
+
+### RNASEQ_BULK_GUIDELINES.md [4.0.0]
+
+#### Removed
+
+- `BULK-ENR-007` (retired): moved into `BULK-ENR-001` as a sub-item; its text is kept. Overrides that cite
+  `BULK-ENR-007` now point to `BULK-ENR-001`.
+
+### SPATIAL_GUIDELINES.md [4.0.0]
+
+#### Removed
+
+- `SP-QC-006` (retired): moved into `SP-QC-001` as a sub-item; its text is kept. Overrides that cite `SP-QC-006` now
+  point to `SP-QC-001`.
+- `SP-NBH-001` (retired): moved into `SP-NBH-002` as a sub-item; its text is kept. Overrides that cite `SP-NBH-001`
+  now point to `SP-NBH-002`.
+- `SP-NBH-004` (retired): moved into `SP-NBH-003` as a sub-item; its text is kept. Overrides that cite `SP-NBH-004`
+  now point to `SP-NBH-003`.
+
+### META_ANALYSIS_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `META-SC-003` (retired): moved into `META-SC-001` as a sub-item; its text is kept. Overrides that cite `META-SC-003`
+  now point to `META-SC-001`.
+
+### DECONVOLUTION_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `DECON-METH-004` (retired): moved into `DECON-METH-005` as a sub-item; its text is kept. Overrides that cite
+  `DECON-METH-004` now point to `DECON-METH-005`.
+- `DECON-EST-003` (retired): moved into `DECON-EST-001` as a sub-item; its text is kept. Overrides that cite
+  `DECON-EST-003` now point to `DECON-EST-001`.
+
+### SEX_INFERENCE_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `SEX-MOUSE-003` (retired): moved into `SEX-MOUSE-001` as a sub-item; its text is kept. Overrides that cite
+  `SEX-MOUSE-003` now point to `SEX-MOUSE-001`.
+
+### SAMPLE_IDENTITY_GUIDELINES.md [4.0.0]
+
+#### Removed
+
+- `ID-ORDER-007` (retired): moved into `ID-ORDER-001` as a sub-item; its text is kept. Overrides that cite
+  `ID-ORDER-007` now point to `ID-ORDER-001`.
+- `ID-POOL-003` (retired): moved into `ID-POOL-001` as a sub-item; its text is kept. Overrides that cite `ID-POOL-003`
+  now point to `ID-POOL-001`.
+- `ID-MIX-003` (retired): moved into `ID-MIX-002` as a sub-item; its text is kept. Overrides that cite `ID-MIX-003`
+  now point to `ID-MIX-002`.
+
+### MICROBIAL_PROFILING_GUIDELINES.md [2.0.0]
+
+#### Removed
+
+- `MPROF-PROT-006` (retired): merged into `MPROF-PROT-008` as a sub-item; its text is kept. Overrides that cite
+  `MPROF-PROT-006` now point to `MPROF-PROT-008`.
+- `MPROF-CONT-005` (retired): moved into `MPROF-CONT-001` as a sub-item; its text is kept. Overrides that cite
+  `MPROF-CONT-005` now point to `MPROF-CONT-001`.
+
+### Repository
+
+#### Changed
+
+- `RULE_IDS.tsv`: 16 identifiers marked `retired`.
+- `TODO.md`: items not audited in this round.
+
+#### Note
+
+MAJOR versions: these items were registered as rules but held the rationale, a note, evidence or a pointer for another
+rule, or duplicated one (`CODE-USE-008`: every top-level item of a section with rules is a rule). Each was examined
+against its section; 16 were moved, as *Why*, *Trade-off*, *Note* or evidence, into the rule they serve, and 12
+flagged items were kept because they state a requirement of their own (`STAT-DES-008`, `STAT-USE-003`, `SP-SECT-002`,
+`META-HET-002`, `META-EFF-003`, `DECON-SPAT-001`, `DECON-SPAT-002`, `SEX-LOY-002`, `SEX-LOY-003`, `ID-POOL-004`,
+`ID-POOL-009`, and the top-level recipe pointers). Words removed: only the headlines added to these items by the
+routing migration. Informational items whose bold headline predates the migration were not audited one by one
+(`TODO.md`). Decisions drafted by an AI agent and checked: routing checker empty, identifiers equal to the original
+minus the retired ones, no other word removed, *Read when* lines and headers unchanged.
 
 ## 2026-12-03 (DECONVOLUTION 2.1.0, HPC 1.6.0, SEX_INFERENCE 2.3.0, SAMPLE_IDENTITY 3.2.0, MANUSCRIPT 1.3.0, MICROBIAL_PROFILING 1.3.0)
 

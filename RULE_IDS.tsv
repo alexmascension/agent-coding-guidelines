@@ -129,7 +129,7 @@ BULK-ENR-003	active	RNASEQ_BULK_GUIDELINES.md	Length and detection bias
 BULK-ENR-004	active	RNASEQ_BULK_GUIDELINES.md	Inter-gene correlation
 BULK-ENR-005	active	RNASEQ_BULK_GUIDELINES.md	Pathway and transcription-factor activity ("footprints")
 BULK-ENR-006	active	RNASEQ_BULK_GUIDELINES.md	Record the gene-set database and release; for mouse, use mouse collections or one-to-one orthologs.
-BULK-ENR-007	active	RNASEQ_BULK_GUIDELINES.md	Consult a practical protocol for the full enrichment workflow.
+BULK-ENR-007	retired	RNASEQ_BULK_GUIDELINES.md	Consult a practical protocol for the full enrichment workflow.
 BULK-EXPL-001	active	RNASEQ_BULK_GUIDELINES.md	Transformation for PCA (principal component analysis), heatmaps and clustering: VST (variance-stabilizing transformation)
 BULK-EXPL-002	active	RNASEQ_BULK_GUIDELINES.md	PCA
 BULK-EXPL-003	active	RNASEQ_BULK_GUIDELINES.md	Samples that separate by a technical variable are a modelling problem (§7), not outliers to drop.
@@ -361,8 +361,9 @@ CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to ad
 CODE-USE-004	active	CODING_GUIDELINES.md	When this file and PROJECT_CONTEXT.md conflict, PROJECT_CONTEXT.md wins only for rules it explicitly lists under Overrides.
 CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are copied alongside this file when relevant to the project
 CODE-USE-006	active	CODING_GUIDELINES.md	Precedence between guidelines
-CODE-USE-007	active	CODING_GUIDELINES.md	Versioning.
+CODE-USE-007	active	CODING_GUIDELINES.md	Version each guideline file by whether overrides written against the previous version still apply, and record every change in CHANGELOG.md.
 CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers.
+CODE-USE-009	active	CODING_GUIDELINES.md	Write every guide in the routing format, and have agents read the tiers generated from it rather than whole guides.
 CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks
 CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run.
 CODE-VAL-003	active	CODING_GUIDELINES.md	If validation cannot be performed, state exactly what was not verified.
@@ -379,11 +380,11 @@ DECON-DOWN-002	active	DECONVOLUTION_GUIDELINES.md	Comparing proportions between 
 DECON-DOWN-003	active	DECONVOLUTION_GUIDELINES.md	Cell-type-specific expression
 DECON-EST-001	active	DECONVOLUTION_GUIDELINES.md	The estimand depends on the method; record it.
 DECON-EST-002	active	DECONVOLUTION_GUIDELINES.md	Method contract table
-DECON-EST-003	active	DECONVOLUTION_GUIDELINES.md	Accuracy depends on how distinct the cell types are
+DECON-EST-003	retired	DECONVOLUTION_GUIDELINES.md	Accuracy depends on how distinct the cell types are
 DECON-METH-001	active	DECONVOLUTION_GUIDELINES.md	Default for brain tissue with an snRNA-seq reference: Bisque
 DECON-METH-002	active	DECONVOLUTION_GUIDELINES.md	Run a second, methodologically different method
 DECON-METH-003	active	DECONVOLUTION_GUIDELINES.md	Use other methods when a benchmark on comparable data supports them.
-DECON-METH-004	active	DECONVOLUTION_GUIDELINES.md	Take cross-platform settings into account when choosing a method.
+DECON-METH-004	retired	DECONVOLUTION_GUIDELINES.md	Take cross-platform settings into account when choosing a method.
 DECON-METH-005	active	DECONVOLUTION_GUIDELINES.md	Justify the method choice by benchmarks on similar tissue or by local validation.
 DECON-PREP-001	active	DECONVOLUTION_GUIDELINES.md	Use the input scale that each method documents.
 DECON-PREP-002	active	DECONVOLUTION_GUIDELINES.md	Use the same gene identifiers and annotation release in reference and bulk; keep genes measured in both.
@@ -469,17 +470,17 @@ ID-GENO-005	active	SAMPLE_IDENTITY_GUIDELINES.md	RNA↔DNA
 ID-GENO-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Expression-based genotype prediction
 ID-MIX-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Male material in an XX sample
 ID-MIX-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype-based contamination
-ID-MIX-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Look for contamination in the fingerprint metrics of §4.
+ID-MIX-003	retired	SAMPLE_IDENTITY_GUIDELINES.md	Look for contamination in the fingerprint metrics of §4.
 ID-ORDER-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Exact and near-exact duplicates
 ID-ORDER-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Sex concordance
 ID-ORDER-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype fingerprints RNA↔RNA
 ID-ORDER-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Genotype RNA↔DNA
 ID-ORDER-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Mixture and contamination
 ID-ORDER-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Resolution
-ID-ORDER-007	active	SAMPLE_IDENTITY_GUIDELINES.md	Run the checks in the order above.
+ID-ORDER-007	retired	SAMPLE_IDENTITY_GUIDELINES.md	Run the checks in the order above.
 ID-POOL-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Pooled designs (cells of several donors in one capture) MUST be demultiplexed by genotype
 ID-POOL-002	active	SAMPLE_IDENTITY_GUIDELINES.md	Match demultiplexed clusters to donors
-ID-POOL-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Use genotype demultiplexing also to detect cross-donor doublets and estimate ambient RNA.
+ID-POOL-003	retired	SAMPLE_IDENTITY_GUIDELINES.md	Use genotype demultiplexing also to detect cross-donor doublets and estimate ambient RNA.
 ID-POOL-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Do not demultiplex animals of one inbred strain by genotype.
 ID-POOL-005	active	SAMPLE_IDENTITY_GUIDELINES.md	Label clusters with the strongest available evidence, in this order, and record per library which one was used
 ID-POOL-006	active	SAMPLE_IDENTITY_GUIDELINES.md	Before deleting a pooled library's BAM, MUST store one genotype fingerprint per cluster
@@ -528,7 +529,7 @@ META-REP-002	active	META_ANALYSIS_GUIDELINES.md	A table of all included studies
 META-REP-003	active	META_ANALYSIS_GUIDELINES.md	Software and version
 META-SC-001	active	META_ANALYSIS_GUIDELINES.md	Per study, run pseudobulk DE per cell type
 META-SC-002	active	META_ANALYSIS_GUIDELINES.md	Harmonize cell-type labels
-META-SC-003	active	META_ANALYSIS_GUIDELINES.md	In neurodegenerative diseases, expect DE genes from single studies to reproduce poorly; consider a reproducibility-based method (SumRank).
+META-SC-003	retired	META_ANALYSIS_GUIDELINES.md	In neurodegenerative diseases, expect DE genes from single studies to reproduce poorly; consider a reproducibility-based method (SumRank).
 META-SC-004	active	META_ANALYSIS_GUIDELINES.md	Batch-corrected values MUST NOT be used for DE across studies;
 META-SENS-001	active	META_ANALYSIS_GUIDELINES.md	Leave-one-out analysis and influence diagnostics.
 META-SENS-002	active	META_ANALYSIS_GUIDELINES.md	Exclusion of studies at high risk of bias.
@@ -559,7 +560,7 @@ MPROF-CONT-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Base contaminant screen 
 MPROF-CONT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	With blanks, add a control-based method
 MPROF-CONT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	For decontam's frequency mode in RNA-seq, use the input RNA amount
 MPROF-CONT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Annotate every reported genus against published contaminant lists
-MPROF-CONT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Use prevalence and abundance filters in addition to contaminant removal, not instead of it.
+MPROF-CONT-005	retired	MICROBIAL_PROFILING_GUIDELINES.md	Use prevalence and abundance filters in addition to contaminant removal, not instead of it.
 MPROF-CTRL-001	active	MICROBIAL_PROFILING_GUIDELINES.md	New studies MUST include negative controls
 MPROF-CTRL-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Data without blanks (most public data): state it, and use the substitutes
 MPROF-CTRL-003	active	MICROBIAL_PROFILING_GUIDELINES.md	In silico positive control (MUST): simulated reads of known taxa, spiked into a host-read background, run through the whole pipeline.
@@ -595,7 +596,7 @@ MPROF-PROT-002	active	MICROBIAL_PROFILING_GUIDELINES.md	Poly(A) libraries: absen
 MPROF-PROT-003	active	MICROBIAL_PROFILING_GUIDELINES.md	Small RNA and exRNA libraries: set a minimum read length per profiler
 MPROF-PROT-004	active	MICROBIAL_PROFILING_GUIDELINES.md	Low-input total RNA of biofluids and EVs is the lowest-biomass case.
 MPROF-PROT-005	active	MICROBIAL_PROFILING_GUIDELINES.md	Cell lines: screen non-host reads for mycoplasma and other culture contaminants
-MPROF-PROT-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Record the sequencing run and lane of every library.
+MPROF-PROT-006	retired	MICROBIAL_PROFILING_GUIDELINES.md	Record the sequencing run and lane of every library.
 MPROF-PROT-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Cohorts with several read lengths or platforms: record both per library, build Bracken per read length (MPROF-DB-005), calibrate per read length (§6) and model…
 MPROF-PROT-008	active	MICROBIAL_PROFILING_GUIDELINES.md	Record the index design and the lane; on patterned flow cells, expect index swapping between the libraries of a lane.
 MPROF-QC-001	active	MICROBIAL_PROFILING_GUIDELINES.md	Report, per profiler, how assigned reads (total, host, non-host) relate to library depth and to the reads left after each host-removal step
@@ -672,7 +673,7 @@ SC-CCC-001	active	SCRNASEQ_GUIDELINES.md	Inference combines ligand–receptor da
 SC-CCC-002	active	SCRNASEQ_GUIDELINES.md	Use a consensus across methods with LIANA+ [Dimitrov 2024], and state the resource and its version.
 SC-CCC-003	active	SCRNASEQ_GUIDELINES.md	Comparisons between conditions
 SC-CCC-004	active	SCRNASEQ_GUIDELINES.md	Results are hypotheses
-SC-CLUST-001	active	SCRNASEQ_GUIDELINES.md	Leiden
+SC-CLUST-001	active	SCRNASEQ_GUIDELINES.md	Cluster with Leiden on the neighbour graph
 SC-CLUST-002	active	SCRNASEQ_GUIDELINES.md	Choose the resolution by stability
 SC-CLUST-003	active	SCRNASEQ_GUIDELINES.md	Record resolution, PCs, number of neighbours, random seed and stability values.
 SC-CLUST-004	active	SCRNASEQ_GUIDELINES.md	Clusterings that drive decisions MUST be identical across thread counts and CPUs.
@@ -684,7 +685,7 @@ SC-DA-004	active	SCRNASEQ_GUIDELINES.md	MUST NOT test proportions with a chi-squ
 SC-DATA-001	active	SCRNASEQ_GUIDELINES.md	Store each representation in a named layer
 SC-DATA-002	active	SCRNASEQ_GUIDELINES.md	Do not use adata.raw.
 SC-DATA-003	active	SCRNASEQ_GUIDELINES.md	Raw counts MUST NOT be overwritten.
-SC-DATA-004	active	SCRNASEQ_GUIDELINES.md	Which layer each step reads
+SC-DATA-004	active	SCRNASEQ_GUIDELINES.md	Read the input of each step from the layer this table assigns to it
 SC-DATA-005	active	SCRNASEQ_GUIDELINES.md	Record sample, donor, condition and technical variables for every cell.
 SC-DATA-006	active	SCRNASEQ_GUIDELINES.md	Index genes by the stable Ensembl ID without version
 SC-DATA-007	active	SCRNASEQ_GUIDELINES.md	Write marker dictionaries in symbols
@@ -693,7 +694,7 @@ SC-DATA-009	active	SCRNASEQ_GUIDELINES.md	Cross-species marker lists use one-to-
 SC-DATA-010	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/common/gene_ids.py
 SC-DATA-011	active	SCRNASEQ_GUIDELINES.md	Library-level metrics live in adata.uns["library_qc"]
 SC-DE-001	active	SCRNASEQ_GUIDELINES.md	Compare conditions with pseudobulk or mixed models, never with tests that treat cells as replicates.
-SC-DE-002	active	SCRNASEQ_GUIDELINES.md	Pseudobulk procedure
+SC-DE-002	active	SCRNASEQ_GUIDELINES.md	Build pseudobulk samples and test them as bulk RNA-seq, in these steps
 SC-DE-003	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/pseudobulk.py
 SC-DE-004	active	SCRNASEQ_GUIDELINES.md	Mixed models with a random effect for donor are an alternative
 SC-DE-005	active	SCRNASEQ_GUIDELINES.md	State whether multiple-testing correction is per cell type or across all tests
@@ -709,9 +710,9 @@ SC-DE-014	active	SCRNASEQ_GUIDELINES.md	Model UMI counts without zero inflation.
 SC-DES-001	active	SCRNASEQ_GUIDELINES.md	The experimental unit is the donor or animal, not the cell
 SC-DES-002	active	SCRNASEQ_GUIDELINES.md	Plan at least 3, preferably 5 or more, donors per condition.
 SC-DES-003	active	SCRNASEQ_GUIDELINES.md	Do not confound capture with condition
-SC-DES-004	active	SCRNASEQ_GUIDELINES.md	Single-donor studies
+SC-DES-004	active	SCRNASEQ_GUIDELINES.md	From a single-donor study, draw only descriptive conclusions about that donor
 SC-DES-005	active	SCRNASEQ_GUIDELINES.md	Several samples per donor and several donors
-SC-DES-006	active	SCRNASEQ_GUIDELINES.md	Cells or nuclei
+SC-DES-006	active	SCRNASEQ_GUIDELINES.md	Prefer nuclei for frozen and hard-to-dissociate tissue (brain, spinal cord)
 SC-DES-007	active	SCRNASEQ_GUIDELINES.md	Justify the number of donors against the smallest effect of interest and the expression of the genes of interest
 SC-INT-001	active	SCRNASEQ_GUIDELINES.md	Integrate only when samples separate by technical factors
 SC-INT-002	active	SCRNASEQ_GUIDELINES.md	Default: Harmony
@@ -727,8 +728,8 @@ SC-PC-002	active	SCRNASEQ_GUIDELINES.md	Propose a number $p$ with two criteria
 SC-PC-003	active	SCRNASEQ_GUIDELINES.md	Check robustness over $p \pm 5$
 SC-PC-004	active	SCRNASEQ_GUIDELINES.md	The check runs on the embedding actually used for clustering
 SC-PC-005	active	SCRNASEQ_GUIDELINES.md	Recipe: recipes/scrnaseq/pc_robustness.py.
-SC-PC-006	active	SCRNASEQ_GUIDELINES.md	When the clustering changes with $p$, find out what the added PCs carry.
-SC-PC-007	active	SCRNASEQ_GUIDELINES.md	The robustness thresholds are project defaults
+SC-PC-006	retired	SCRNASEQ_GUIDELINES.md	When the clustering changes with $p$, find out what the added PCs carry.
+SC-PC-007	retired	SCRNASEQ_GUIDELINES.md	The robustness thresholds are project defaults
 SC-PC-008	active	SCRNASEQ_GUIDELINES.md	Record $p$, the criteria evaluated (both, or the elbow alone: SC-PC-002) and the robustness table.
 SC-PC-009	active	SCRNASEQ_GUIDELINES.md	UMAP (uniform manifold approximation and projection) and t-SNE (t-distributed stochastic neighbour embedding) are for display only
 SC-QC-001	active	SCRNASEQ_GUIDELINES.md	CellBender is the default
@@ -786,7 +787,7 @@ SEX-MARK-002	active	SEX_INFERENCE_GUIDELINES.md	Male-specific signal: broadly ex
 SEX-MARK-003	active	SEX_INFERENCE_GUIDELINES.md	Within-sample ratio from X/Y homolog pairs
 SEX-MOUSE-001	active	SEX_INFERENCE_GUIDELINES.md	Use Xist and the mouse MSY genes and homolog pairs of §2.
 SEX-MOUSE-002	active	SEX_INFERENCE_GUIDELINES.md	In inbred strains, rely on expression and breeding records, not on genotype-based sex.
-SEX-MOUSE-003	active	SEX_INFERENCE_GUIDELINES.md	Do not rely on these markers alone to identify sex-chromosome models such as XY females.
+SEX-MOUSE-003	retired	SEX_INFERENCE_GUIDELINES.md	Do not rely on these markers alone to identify sex-chromosome models such as XY females.
 SEX-REF-001	active	SEX_INFERENCE_GUIDELINES.md	Routing rule (shared with RNASEQ_BULK_GUIDELINES.md §2):
 SEX-REF-002	active	SEX_INFERENCE_GUIDELINES.md	The screening itself MUST use a reference that contains Y (XY reference)
 SEX-REF-003	active	SEX_INFERENCE_GUIDELINES.md	The annotation MUST NOT contain features on masked sequence
@@ -800,7 +801,7 @@ SEX-SC-003	active	SEX_INFERENCE_GUIDELINES.md	Ambient RNA carries marker transcr
 SEX-SC-004	active	SEX_INFERENCE_GUIDELINES.md	In nuclei, count with introns.
 SEX-THR-001	active	SEX_INFERENCE_GUIDELINES.md	Thresholds are data-driven by default
 SEX-THR-002	active	SEX_INFERENCE_GUIDELINES.md	Y presence requires both
-SEX-THR-003	active	SEX_INFERENCE_GUIDELINES.md	Categories
+SEX-THR-003	active	SEX_INFERENCE_GUIDELINES.md	Assign each sample one call from these categories, with the action of its row
 SEX-THR-004	active	SEX_INFERENCE_GUIDELINES.md	Flag possible_mix
 SEX-THR-005	active	SEX_INFERENCE_GUIDELINES.md	Report, for every call, the distance to each threshold
 SEX-THR-006	active	SEX_INFERENCE_GUIDELINES.md	Calibrate the mixture and loss-of-Y flags with in-silico mixtures
@@ -814,10 +815,10 @@ SP-DES-003	active	SPATIAL_GUIDELINES.md	Record tissue preparation, RNA quality, 
 SP-DES-004	active	SPATIAL_GUIDELINES.md	Where possible, profile matched scRNA-seq or snRNA-seq from the same tissue and species;
 SP-DOM-001	active	SPATIAL_GUIDELINES.md	No method is best in all settings
 SP-DOM-002	active	SPATIAL_GUIDELINES.md	Validate domains against histology or known anatomy, and check their stability across parameters and sections.
-SP-NBH-001	active	SPATIAL_GUIDELINES.md	Interpret permutation-based neighbourhood statistics knowing that strong tissue structure makes many pairs significant.
+SP-NBH-001	retired	SPATIAL_GUIDELINES.md	Interpret permutation-based neighbourhood statistics knowing that strong tissue structure makes many pairs significant.
 SP-NBH-002	active	SPATIAL_GUIDELINES.md	Inference across conditions uses donors as units
 SP-NBH-003	active	SPATIAL_GUIDELINES.md	Differential expression between conditions:
-SP-NBH-004	active	SPATIAL_GUIDELINES.md	Do not assume independence between neighbouring cells or spots in standard tests, even within one section.
+SP-NBH-004	retired	SPATIAL_GUIDELINES.md	Do not assume independence between neighbouring cells or spots in standard tests, even within one section.
 SP-NORM-001	active	SPATIAL_GUIDELINES.md	Library size in spatial data partly reflects biology
 SP-NORM-002	active	SPATIAL_GUIDELINES.md	Keep raw counts in layers["counts"]. When domains or clusters are a goal, compare results with and without library-size normalization
 SP-NORM-003	active	SPATIAL_GUIDELINES.md	For imaging panels, total counts depend on panel composition; normalization by cell area MAY be compared with normalization by total counts.
@@ -827,7 +828,7 @@ SP-QC-002	active	SPATIAL_GUIDELINES.md	Use negative controls
 SP-QC-003	active	SPATIAL_GUIDELINES.md	Per cell: transcripts, genes detected, cell area, and transcripts per µm². Thresholds are per section and adaptive
 SP-QC-004	active	SPATIAL_GUIDELINES.md	scRNA-seq defaults that do not transfer to targeted panels
 SP-QC-005	active	SPATIAL_GUIDELINES.md	Compare pseudobulk expression of each section with matched scRNA-seq or bulk RNA-seq for the panel genes;
-SP-QC-006	active	SPATIAL_GUIDELINES.md	Consult the benchmarked Xenium QC and analysis recommendations.
+SP-QC-006	retired	SPATIAL_GUIDELINES.md	Consult the benchmarked Xenium QC and analysis recommendations.
 SP-QC-007	active	SPATIAL_GUIDELINES.md	Keep only spots under tissue; inspect counts and genes per spot on the tissue image before filtering.
 SP-QC-008	active	SPATIAL_GUIDELINES.md	Do not apply single-cell thresholds blindly.
 SP-REP-001	active	SPATIAL_GUIDELINES.md	Instrument and panel:
@@ -934,7 +935,7 @@ STAT-RES-005	active	STATISTICS_GUIDELINES.md	Bootstrap MUST resample experimenta
 STAT-RES-006	active	STATISTICS_GUIDELINES.md	Simulation studies state their data-generating model
 STAT-RES-007	active	STATISTICS_GUIDELINES.md	Seeds and determinism follow CODING_GUIDELINES.md §15 (reproducibility).
 STAT-RES-008	active	STATISTICS_GUIDELINES.md	Empirical power or replication estimated by subsampling a large dataset MUST define the reference result on units disjoint from those subsampled
-STAT-USE-001	active	STATISTICS_GUIDELINES.md	Written for coding agents and readers with introductory statistics; check the rationale of each rule, not only the rule.
+STAT-USE-001	retired	STATISTICS_GUIDELINES.md	Written for coding agents and readers with introductory statistics; check the rationale of each rule, not only the rule.
 STAT-USE-002	active	STATISTICS_GUIDELINES.md	When the project involves statistical analysis, copy this file and its reference files verbatim
 STAT-USE-003	active	STATISTICS_GUIDELINES.md	Follow tool-specific guides for sequencing procedures and the figure guide for figure design.
 STAT-USE-004	active	STATISTICS_GUIDELINES.md	Priority when rules conflict: validity of the inference > transparency of what was done > statistical power > convenience

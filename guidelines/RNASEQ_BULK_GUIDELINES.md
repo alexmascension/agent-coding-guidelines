@@ -1,6 +1,6 @@
 # Bulk RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.7.0 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.0.0 (2026-12-03)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Conesa 2016]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Schurch 2016†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -307,6 +307,7 @@ mouse gene sets.
 
 * `BULK-ENR-001` **Ranked tests (GSEA, gene set enrichment analysis)** on all tested genes ranked by a signed statistic [Subramanian 2005; Korotkevich 2016;
   Fang 2022].
+  * *Note:* A practical protocol for the full workflow is given in [Reimand 2019].
 * `BULK-ENR-002` **Over-representation analysis** with the tested genes as background (`STATISTICS_GUIDELINES.md` §9)
   [Wijesooriya 2022†].
 * `BULK-ENR-003` **Length and detection bias**:
@@ -325,8 +326,6 @@ mouse gene sets.
   * the univariate linear model (ULM) as default method; the gene-set resource matters more than the method
     [Holland 2020].
 * `BULK-ENR-006` **Record the gene-set database and release; for mouse, use mouse collections or one-to-one orthologs.**
-* `BULK-ENR-007` **Consult a practical protocol for the full enrichment workflow.** A practical protocol for the full
-  workflow is given in [Reimand 2019].
 
 ## 11. Human and mouse
 

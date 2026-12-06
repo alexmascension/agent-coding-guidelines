@@ -1,6 +1,6 @@
 # Sex inference guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.3.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.1 (2026-12-04)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Olney 2020]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by its
@@ -141,7 +141,7 @@ flag a possible mixture, or report how close calls are to thresholds.
 * `SEX-THR-002` **Y presence requires both** absolute Y signal above threshold **and** a median homolog ratio above a minimum (e.g.
   $r \ge 0.10$).
   * *Why:* requiring both avoids calling Y from mapping noise in XX samples.
-* `SEX-THR-003` **Categories** (one per sample):
+* `SEX-THR-003` **Assign each sample one call from these categories, with the action of its row**:
 
   | Call | XIST | Y | Meaning | Action |
   |---|---|---|---|---|
@@ -236,12 +236,11 @@ ambient RNA, or from nuclei.
 
 * `SEX-MOUSE-001` **Use *Xist* and the mouse MSY genes and homolog pairs of §2.** Mouse Y carries few broadly expressed
   genes, so the Y sum is smaller than in human.
+  * *Note:* Sex-chromosome complement affects autosomal gene expression independently of gonadal sex [Wijchers 2010];
+    models such as XY females are not identified by these markers alone.
 * `SEX-MOUSE-002` **In inbred strains, rely on expression and breeding records, not on genotype-based sex.** Inbred
   strains have little heterozygosity, so genotype-based sex from X heterozygosity does not work; rely on expression (and
   on breeding records).
-* `SEX-MOUSE-003` **Do not rely on these markers alone to identify sex-chromosome models such as XY
-  females.** Sex-chromosome complement affects autosomal gene expression independently of gonadal sex [Wijchers 2010];
-  models such as XY females are not identified by these markers alone.
 
 ## 10. Outputs and report
 

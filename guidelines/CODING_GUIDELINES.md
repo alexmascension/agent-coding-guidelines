@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.6.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.8.0 (2026-12-04)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. MUST rules are hard constraints, reserved for conditions of validity that can be checked. SHOULD rules
@@ -15,7 +15,8 @@
 ## 0. How to use this document
 
 *Read when:* you copy these guidelines into a project, adapt or override a rule, decide which guide applies when two
-conflict, cite a rule by its identifier, or edit, version or add a rule of a guideline file.
+conflict, cite a rule by its identifier, edit, version or add a rule of a guideline file, mark a rule or section as
+core, or generate the reading tiers (`guidelines/routing/`).
 
 * `CODE-USE-001` **This file is project-agnostic. Copy it *verbatim* into the folder `guidelines/` at the root of every
   project**, together with the domain guidelines and, for clusters, the site profile (`guidelines/hpc_sites/`); the
@@ -28,8 +29,10 @@ conflict, cite a rule by its identifier, or edit, version or add a rule of a gui
 * `CODE-USE-003` **Do not edit the copy of this file to adapt it to a project.** Record adaptations in the
   *Overrides* section of `PROJECT_CONTEXT.md`. This keeps the copy comparable with upstream and
   lets it be updated without losing project decisions.
+  * *Read when:* always.
 * `CODE-USE-004` **When this file and `PROJECT_CONTEXT.md` conflict, `PROJECT_CONTEXT.md` wins *only* for
   rules it explicitly lists under *Overrides*.** Otherwise this file wins.
+  * *Read when:* always.
 * `CODE-USE-005` **Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are copied
   alongside this file when relevant to the project** and follow the same override mechanism.
 * `CODE-USE-006` **Precedence between guidelines**: `PROJECT_CONTEXT.md` *Overrides*, then the most specific domain guideline for
@@ -37,12 +40,19 @@ conflict, cite a rule by its identifier, or edit, version or add a rule of a gui
   then the more general one, then this file. A conflict between domain guidelines that this order does not resolve
   is decided in *Overrides* and reported upstream. The adopted guidelines and their versions are listed at the start
   of *Overrides* (§2, required structure).
-* `CODE-USE-007` **Versioning.** Every guideline file carries a semantic version, and changes are recorded in
-  the repository `CHANGELOG.md`:
-  * MAJOR: a rule is removed (its identifier retired) or reversed (what it requires is inverted or substantially
-    changed), so existing overrides may no longer apply.
-  * MINOR: new rules, or sections reorganized or renumbered without changing rules (identifiers are kept).
+* `CODE-USE-007` **Version each guideline file by whether overrides written against the previous version still
+  apply, and record every change in `CHANGELOG.md`.** Every guideline file carries a semantic version:
+  * MAJOR: an override may no longer apply. A rule is removed (its identifier retired), or what it requires is
+    reversed or replaced, so that an override written against the previous text no longer describes a deviation from
+    it.
+  * MINOR: overrides still apply. New rules; a requirement added to a rule; the scope of a rule narrowed or widened;
+    sections reorganized or renumbered without changing rules (identifiers are kept).
   * PATCH: wording or clarifications that do not change what a rule requires.
+  * When the level does not follow plainly from the list, the changelog entry says why (e.g. "MINOR: the rule keeps
+    its scope and refines the counting option").
+  * *Why:* the version tells a project whether its *Overrides* need review. A requirement added to a rule, or a scope
+    narrowed or widened, changes what a project must do, so it is more than a PATCH; it leaves each override pointing
+    to the same rule and the same requirement it replaced, so it is less than a MAJOR.
 * `CODE-USE-008` **Rule identifiers.** Every rule (top-level list item of a section with rules) carries a stable
   identifier `PREFIX-TOPIC-NNN` written as inline code after its list marker, e.g. `SC-QC-004`: the prefix names
   the guide (`CODE`, `STAT`, `BULK`, `SC`, `SP`, `META`, `SEX`, `ID`, `DECON`, `HPC`, `AGT`, `MS`, `MPROF`), the topic names the section where the
@@ -54,14 +64,41 @@ conflict, cite a rule by its identifier, or edit, version or add a rule of a gui
     readability: `SC-QC-003` (§4.2)).
   * *Why:* section numbers change when text is added or reorganized; an override that points to "§4.2, second
     bullet" silently points to another rule after an edit, while an identifier does not move.
+* `CODE-USE-009` **Write every guide in the routing format, and have agents read the tiers generated from it rather
+  than whole guides.**
+  * Routing format: every numbered section opens with a `*Read when:*` line that lists the situations calling for
+    it (tasks, tools, symptoms), and every rule opens with a bold headline of at most 25 words that states what it
+    requires (`tools/check_guides.py`). *Read when* lines and headlines decide what to read; the full text of the
+    section governs (`AGT-EVID-007`).
+  * Core: a section whose *Read when* line starts with `always`, or a rule whose first sub-item is
+    `*Read when:* always.`, applies to every task and is read before any work. Mark as core only what applies to
+    every task of every project that adopts the guide; keep the core short.
+  * Tiers: the project copies the upstream `tools/build_core.py` verbatim to `guidelines/build_core.py` and
+    generates with it `guidelines/routing/` from its copied guides and its *Overrides*: `CORE.md` (the core),
+    `ROUTER.md` (one line per other section) and a compact view per guide (identifier, headline, *Deviate when*).
+    It regenerates them in the change that copies or updates a guide or edits *Overrides*, checks that they are
+    current (`python guidelines/build_core.py --check`, e.g. as a pre-commit hook), and never edits them by hand.
+  * Backstops: the `AGENTS.md` template (§2) names the sections read at fixed stages whatever the router selects,
+    and results others will build on pass a fresh-context review (`AGT-REV-001`). When an agent missed a section
+    that applied, correct its *Read when* line upstream (`AGT-INSTR-001`).
+  * *Why:* reading the coding and agentic guides whole, plus the domain guides, costs about 50,000 to 72,000 tokens
+    before any work. Repository context files did not generally improve task success and raised inference cost by
+    over 20% (Gloaguen et al., arXiv:2602.11988 v3); adherence to instructions falls, and favours the earlier ones,
+    as their number grows (IFScale, arXiv:2507.11538); one level of routing by when-to-use descriptions is enough
+    (arXiv:2607.17598). The core keeps the rules that every task needs in front of the agent; the router brings in
+    the rest when it applies.
+  * *Trade-off:* a section whose *Read when* line does not name the situation at hand is not read; the backstops and
+    the corrections to *Read when* lines reduce that risk, and a generated file can go stale (hence `--check`).
+  * *Deviate when:* the agent cannot read files before work, or the project adopts few and short guides; read the
+    guides whole and say so in `PROJECT_CONTEXT.md`.
 
 The maintainability additions in 4.2.0 draw on the resources and adaptation notes in
 `references/MAINTAINABILITY_REFERENCES.md` (upstream: `references/`; copied projects: `guidelines/references/`).
 
 ## 1. Priority order
 
-*Read when:* two rules or goals pull in different directions (correctness, readability, compatibility, consistency with
-the existing code, brevity, performance) and you must decide which one yields.
+*Read when:* always; it decides which goal yields when two rules or goals pull in different directions (correctness,
+readability, compatibility, consistency with the existing code, brevity, performance).
 
 When rules or goals conflict, prioritize:
 
@@ -81,6 +118,7 @@ Every project developed with agents MUST contain at least:
 | `AGENTS.md` | Entry point read automatically by coding agents. Pointers only (template below). |
 | `PROJECT_CONTEXT.md` | Project-specific decisions and constraints for development (structure below). |
 | `guidelines/CODING_GUIDELINES.md` | This file, unmodified (with the copied domain guidelines and references, §0). |
+| `guidelines/routing/` | Reading tiers generated from the copied guides and *Overrides* (`CODE-USE-009`); never edited by hand. |
 | `README.md` | What the project does, how to install it, how to run it, where outputs go. |
 
 Add further documents only when they carry information that does not fit the above, e.g.
@@ -103,11 +141,25 @@ Before any work in this repository, read and follow, in this order:
 
 1. `PROJECT_CONTEXT.md` — project-specific decisions; its *Overrides* section takes
    precedence over the guidelines for the rules it lists.
-2. `guidelines/CODING_GUIDELINES.md` — general development rules.
-3. `guidelines/AGENTIC_GUIDELINES.md` — how to scope, verify, report, delegate and hand over work.
-4. Domain guidelines in `guidelines/` (`*_GUIDELINES.md`; site profiles in `guidelines/hpc_sites/`), when the task
-   touches them.
+2. `guidelines/routing/CORE.md` — the rules that apply to every task.
+3. `guidelines/routing/ROUTER.md` — one line per section of the guides in `guidelines/`; read in full every section
+   whose line matches the task, and look again when the task moves to another stage (analysis, code, a job on a
+   cluster, a report). The compact views (`guidelines/routing/*.compact.md`) list the rules of each guide by
+   headline. Site profiles are in `guidelines/hpc_sites/`.
+
+Whatever the router selects, read in full:
+
+- before reporting a result or claiming that work is done: `guidelines/AGENTIC_GUIDELINES.md` §5 (verification) and
+  §6 (claims and reports);
+- before integrating delegated work or a result others will build on: `guidelines/AGENTIC_GUIDELINES.md` §15
+  (reviews), and have it reviewed with a fresh context.
+
+If `guidelines/routing/` is missing or stale, read `guidelines/CODING_GUIDELINES.md`,
+`guidelines/AGENTIC_GUIDELINES.md` and the domain guides the task touches whole, and say so.
 ```
+
+The stage list is a backstop for sections the router misses (`CODE-USE-009`); keep it to stages that every project
+has, and add a project's own stages under *Conventions* of `PROJECT_CONTEXT.md`, not here.
 
 For agents that do not read `AGENTS.md` (e.g. Claude Code reads `CLAUDE.md`), add the file the
 agent expects containing only a reference to `AGENTS.md` (in `CLAUDE.md`: `@AGENTS.md`).
@@ -1038,7 +1090,9 @@ checks could not be run.
   `ruff format --check`, `shellcheck` for shell scripts): targeted tests first, the broader
   suite when appropriate.
 * `CODE-VAL-002` **MUST NOT claim that tests or checks passed unless they were actually run.**
+  * *Read when:* always.
 * `CODE-VAL-003` **If validation cannot be performed, state exactly what was not verified.**
+  * *Read when:* always.
 * `CODE-VAL-004` **Run what was changed, not only its tests.** After changing code that produces an output, run the
   changed entry point on a fixture or a small real input and inspect what it produced, where the next step will
   read it: row counts before and after, key columns, a few values against their source (`AGT-VER-001` in
@@ -1057,9 +1111,9 @@ checks could not be run.
 
 ## 25. Working process (agents)
 
-*Read when:* a request is ambiguous or its scope unstated; you choose a default parameter, threshold or reference; you
-report results; or you are about to delete or overwrite files, launch a long or expensive job or download, create extra
-documents, or present file edits.
+*Read when:* always; any task can meet an ambiguous request or an unstated scope, a default parameter, threshold or
+reference to choose, results to report, files to delete or overwrite, a long or expensive job or download to launch,
+extra documents to create, or file edits to present.
 
 How agents scope, verify, report, delegate and hand over work is in `AGENTIC_GUIDELINES.md`, which builds on the
 rules of this section.
