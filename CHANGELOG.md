@@ -7,6 +7,25 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (CODING 4.7.0)
+
+### CODING_GUIDELINES.md [4.7.0]
+
+#### Changed
+
+- `CODE-USE-007`: the level of a version is decided by whether overrides written against the previous version still
+  apply. MINOR now names what recent rounds already bumped as MINOR: a requirement added to a rule, and the scope of
+  a rule narrowed or widened (e.g. `SC-QUANT-001` in SCRNASEQ 3.1.0). MAJOR is a rule removed, or what it requires
+  reversed or replaced so that an override no longer describes a deviation from it. When the level does not follow
+  plainly from the list, the changelog entry says why. The rule gained a headline that states the requirement, and a
+  *Why*. MINOR: the rule gains a requirement (the reason in the changelog); overrides of it still apply.
+
+### Repository
+
+#### Changed
+
+- `TODO.md`: the `CODE-USE-007` item is done and removed.
+
 ## 2026-12-03 (SCRNASEQ 6.0.0, STATISTICS 3.0.0, RNASEQ_BULK 4.0.0, SPATIAL 4.0.0, META_ANALYSIS 3.0.0, DECONVOLUTION 3.0.0, SEX_INFERENCE 3.0.0, SAMPLE_IDENTITY 4.0.0, MICROBIAL_PROFILING 2.0.0)
 
 ### SCRNASEQ_GUIDELINES.md [6.0.0]

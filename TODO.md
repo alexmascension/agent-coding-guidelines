@@ -19,9 +19,6 @@ would go; remove an item in the change that completes it.
 - `hpc_sites/DIPC_HYPERION.md`: for each observation, the command and a minimal output (or an incident reference),
   so it can be re-verified (audit item G-H06); add the `srun` note (`SLURM_EXPORT_ENV=ALL` before `srun` steps of a
   job submitted with `--export=NONE`, `HPC-JOB-001`) once tested on the cluster.
-- `CODING_GUIDELINES.md` `CODE-USE-007`: the text defines MINOR as new rules or reorganization and MAJOR as removed
-  or substantially changed rules; recent rounds bumped MINOR for requirements added to a rule or scopes narrowed or
-  widened while overrides still apply. Write that practice into the rule, or decide otherwise.
 - References: separate the kind of evidence of each note (method paper, independent benchmark, review,
   documentation, local experience) and state the scope of comparative claims (datasets, criterion); trace each
   MUST/MUST NOT, threshold and superlative to the passage or figure of its source (audit §1.15).
