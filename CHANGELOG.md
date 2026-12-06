@@ -7,6 +7,52 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (MICROBIAL_PROFILING 2.0.2, recipes 0.14.0: in silico controls)
+
+### MICROBIAL_PROFILING_GUIDELINES.md [2.0.2]
+
+#### Changed
+
+- §16: the row of read simulation names `recipes/microbial/simulation.py` (with InSilicoSeq). PATCH: no rule changes
+  what it requires.
+
+### Recipes [0.14.0]
+
+#### Added
+
+- `microbial/simulation.py` (`MPROF-CTRL-003`, `MPROF-CTRL-004`): one library of `calibration.dilution_design`
+  turned into an InSilicoSeq run.
+  - `record_readcounts`: each taxon's reads split over its source records (transcripts, not whole genomes), with an
+    optional rRNA share per taxon. The host reads go to host transcripts, or are left for spiking.
+  - `write_readcount_file`, `iss_generate_command`, `iss_model_command` (error model from a BAM of the study's
+    reads).
+  - `run_tool`: checks the executable, logs the command and the tool version, and raises with the tail of stderr on
+    failure or timeout (`CODE-EXT-001` to `CODE-EXT-004`).
+  - `spike_into_host`: host pairs drawn by reservoir sampling from the study's host reads, written with the simulated
+    pairs, mates kept in step.
+  - `simulated_truth`: reads per taxon read back from the FASTQ names, so the truth of the scoring is what was
+    simulated.
+  - Host-only libraries are the negative control.
+  - InSilicoSeq 2.0.1 behaviour checked on 2026-12-04 and written in the module: read counts include both mates; read
+    names carry the record; the HiSeq model writes 126-base reads; a temporary VCF is left next to the output.
+- `tests/test_microbial_simulation.py` (8 tests):
+  - the split (totals, weights, rRNA share, refusals) and the read-count file;
+  - commands as argument lists;
+  - `run_tool` on a missing tool, a failure and a timeout;
+  - spiking (draw, mates in step, too few host pairs, files out of step);
+  - parsing of read names.
+  - A run of InSilicoSeq that reproduces a positive and a host-only library of the design; skipped without `iss` on
+    PATH, as in CI. Run locally with InSilicoSeq 2.0.1: passed.
+- `recipes/README.md`: the in silico controls are implemented.
+
+### Repository
+
+#### Changed
+
+- `TODO.md`: the microbial recipes are done; the item keeps the calibration of the validation thresholds and the
+  InSilicoSeq test that CI skips.
+- `pyproject.toml`, `README.md`: recipes 0.14.0.
+
 ## 2026-12-04 (MICROBIAL_PROFILING 2.0.1, recipes 0.13.0: read-level validation)
 
 ### MICROBIAL_PROFILING_GUIDELINES.md [2.0.1]
