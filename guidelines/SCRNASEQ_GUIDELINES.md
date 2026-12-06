@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.0.1 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.0 (2026-12-04)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -363,13 +363,17 @@ cells that remain, and its layer from normalization (§5) onwards.
      posterior assignments [Biernacki 2000†], not by BIC: with thousands of cells per capture, BIC adds a component for
      any departure from normality of one mode (skew, or truncation by an upstream filter) and splits it into
      overlapping components.
-  3. Flag a cell when its squared Mahalanobis distance to its own component exceeds $k^2$, with $k$ in SD units
-     (comparable to the 3–5 MADs of `SC-QC-003`; report the equivalent $\chi^2$ quantile with as many degrees of
-     freedom as metrics), **and** it lies in an outer tail: below the mean log genes of the lowest component, or above
-     that of the highest. Cells between the modes are never flagged.
-  4. Remove the lower tail (low-quality cells). Flag the upper tail and review it with the doublets (`SC-QC-010`)
+  3. Decide which components are populations: not a component whose weight is below a minimum (default 5%), nor one
+     whose spread (the geometric mean of its SDs) is more than twice that of the heaviest component. Such a component
+     models outlying cells, and its cells are measured against the nearest population component.
+  4. Flag a cell when its squared Mahalanobis distance to its own population component (or the nearest one) exceeds
+     $k^2$, with $k$ in SD units (comparable to the 3–5 MADs of `SC-QC-003`; report the equivalent $\chi^2$ quantile
+     with as many degrees of freedom as metrics), **and** it lies in an outer tail: below the mean log genes of the
+     lowest population component, or above that of the highest. Cells between the modes are never flagged.
+  5. Remove the lower tail (low-quality cells). Flag the upper tail and review it with the doublets (`SC-QC-010`)
      before removing it.
-  5. Report per capture the number of components, their weights and means, and the cells flagged in each tail; plot
+  6. Report per capture the number of components, their weights and means, which are populations, and the cells
+     flagged in each tail; plot
      the per-capture histogram of log genes detected coloured by component, with the flagged cells overlaid. The
      mitochondrial and nuclear-fraction filters of `SC-QC-003` still apply.
   * *Why:* a mixture models several populations per capture where the median and MAD assume one; SampleQC fits a
@@ -377,12 +381,21 @@ cells that remain, and its layer from normalization (§5) onwards.
     [Subramanian 2022]. The outer-tail condition is needed because the distance to the assigned component is
     two-sided: without it, the cells in the valley between two modes, which the mixture as a whole explains well, are
     flagged. The upper tail of the highest component is where multiplets of the largest cells fall, and removing it
-    before the doublet review can remove a population under study.
+    before the doublet review can remove a population under study. The population condition is needed because the
+    mixture can spend a component on the low-quality cells themselves: a light, tight one on a cluster of them, or a
+    broad one over them and the cells of the valley. That component becomes the lowest, no cell lies below its mean,
+    and none is flagged. In simulated captures of glial and neuronal nuclei with 60 low-quality cells, a third
+    component took them in every case tested and none was flagged; with the condition, 38 to 60 were flagged and no
+    cell of the two populations (`recipes/tests/test_scrnaseq_mixture_qc.py`).
   * *Trade-off:* the components are not cell types (they overlap where types have similar RNA content), so the
     mixture does not replace the per-population check of `SC-QC-015`. On matrices filtered upstream (a minimum of
     counts or genes, e.g. public filtered matrices) the lower tail is truncated: a Gaussian component overestimates it
-    and flagged cells accumulate at the filter floor. $k$, the component grid and the seed are project parameters,
-    recorded with the run.
+    and flagged cells accumulate at the filter floor. A real population lighter than the minimum weight, or broader
+    than twice the heaviest, is treated as outlying cells: in an outer position its cells are flagged, so check
+    `SC-QC-015` before removing them. With a third population between the two modes, the mixture can merge it with
+    another and flag fewer low-quality cells (as few as 2 of 60 in the simulations above). $k$, the component grid,
+    the minimum weight, the spread ratio and the seed are project parameters, recorded with the run.
+  * Recipe: `mixture_outlier_flags` and `plot_mixture_qc` in `recipes/scrnaseq/qc.py`.
   * *Deviate when:* thresholds per cell type are needed: MAD per coarse cluster, as in ddqc [Subramanian 2022], or
     SampleQC across samples [Macnair 2023]. When ICL selects one component, the rule reduces to a Mahalanobis threshold
     on both tails of that component, like `SC-QC-003` in two dimensions.
@@ -917,6 +930,7 @@ Following minSCe [Füllgrabe 2020] and `STATISTICS_GUIDELINES.md` §12:
 | Data structure | `anndata` | — |
 | QC, normalization, HVG (highly variable genes), PCA, Leiden, UMAP, PAGA | `scanpy` | — |
 | Cell calling and ambient RNA | STARsolo `EmptyDrops_CR`, `cellbender` (CLI) | SoupX, DropletUtils (EmptyDrops) |
+| Cell filters in bimodal captures (`SC-QC-017`) | `recipes/scrnaseq/qc.py` (`mixture_outlier_flags`, `plot_mixture_qc`), on `sklearn.mixture.GaussianMixture` | SampleQC [Macnair 2023] |
 | Doublets | `scanpy.pp.scrublet`; optional `doubletdetection`, Solo (`scvi-tools`) | scDblFinder (default, via script), scds |
 | Size factors | `scranPY` (GitHub, pinned commit) | scran |
 | Integration | `harmonypy` (or `scanpy.external`), `scvi-tools` | — |

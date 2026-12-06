@@ -5,8 +5,11 @@ would go; remove an item in the change that completes it.
 
 ## Guides
 
-- `SCRNASEQ_GUIDELINES.md` `SC-QC-017`: a recipe in `recipes/scrnaseq/qc.py` (per-capture Gaussian mixture, ICL
-  selection, outer-tail Mahalanobis flags, per-capture report and figure) with tests, and the matching row of §16.
+- `SCRNASEQ_GUIDELINES.md` `SC-QC-017`: test the mixture filter on real bimodal captures (brain snRNA-seq), and
+  calibrate the minimum weight (5%) and the spread ratio (2) that decide which components are populations. With a third
+  population between the two modes the mixture can merge two of them and flag few low-quality cells (2 to 60 of 60 in
+  the simulations of SCRNASEQ 6.1.0); a uniform noise component in the mixture (Banfield & Raftery 1993, Biometrics) is a
+  candidate remedy.
 - `SCRNASEQ_GUIDELINES.md`: pooled CRISPR screens read out by the transcriptome (guide assignment, perturbation
   effects, multiplicity of infection). The 4.1.0 draft mentioned them in the scope (§0) and pointed to §15, but no
   section exists; the mention was removed in 4.1.0 until the section is written.
