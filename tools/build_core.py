@@ -446,9 +446,7 @@ def build(
                 # Insert override markers safely on any overridden rule in the section.
                 for rule in section.rules:
                     if rule.rule_id in overrides:
-                        marked = _insert_marker_in_rule(
-                            rule.lines, mark(rule.rule_id, overrides)
-                        )
+                        marked = _insert_marker_in_rule(rule.lines, mark(rule.rule_id, overrides))
                         for idx in range(len(sec_lines) - len(rule.lines) + 1):
                             if sec_lines[idx : idx + len(rule.lines)] == rule.lines:
                                 sec_lines[idx : idx + len(rule.lines)] = marked
@@ -467,8 +465,7 @@ def build(
                     lines.extend(_strip_rationale_lines(norm))
                 span = f"[L{section.start_line}-L{section.end_line}]"
                 title = (
-                    f"### {guide.name} §{section.number} {section.title} "
-                    f"(core rules only) {span}"
+                    f"### {guide.name} §{section.number} {section.title} (core rules only) {span}"
                 )
                 blocks.append(title + "\n\n" + "\n".join(lines))
         if blocks:

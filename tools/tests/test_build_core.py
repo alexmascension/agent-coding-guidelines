@@ -150,7 +150,9 @@ def test_writes_core_two_level_router_and_compact(tmp_path):
     assert "- `EX-DATA-001` Never overwrite raw data. (core)" in compact
     assert "*Deviate when:* a collaborator needs CSV; write both." in compact
     assert "*Deviate when:* an upstream tool only accepts TSV." in compact
-    assert "- `EX-DATA-003` Keep identifiers exact. *Scope:* applies to primary keys only." in compact
+    assert (
+        "- `EX-DATA-003` Keep identifiers exact. *Scope:* applies to primary keys only." in compact
+    )
     assert "From `EXAMPLE_GUIDELINES.md` 1.2.3." in compact
 
 

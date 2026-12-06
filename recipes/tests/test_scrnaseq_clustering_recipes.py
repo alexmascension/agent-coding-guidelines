@@ -177,5 +177,7 @@ def test_pc_robustness_and_stability_accept_tree_knn(blobs):
     embedding = blobs["embedding"]
     per_n, _ = pc_robustness(embedding, n_pcs=6, resolution=0.5, delta=1, seed=0, knn="tree")
     assert len(per_n) == 3
-    stab = clustering_stability(embedding, n_dims=6, resolutions=[0.5], n_iter=2, seed=0, knn="tree")
+    stab = clustering_stability(
+        embedding, n_dims=6, resolutions=[0.5], n_iter=2, seed=0, knn="tree"
+    )
     assert len(stab) >= 1

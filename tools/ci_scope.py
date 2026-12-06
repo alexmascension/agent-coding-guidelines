@@ -88,9 +88,7 @@ def _module_is_r_marked(tree: ast.Module) -> bool:
         if "pytestmark" not in targets:
             continue
         values = (
-            list(node.value.elts)
-            if isinstance(node.value, ast.List | ast.Tuple)
-            else [node.value]
+            list(node.value.elts) if isinstance(node.value, ast.List | ast.Tuple) else [node.value]
         )
         if any(_is_r_mark(v) for v in values):
             return True

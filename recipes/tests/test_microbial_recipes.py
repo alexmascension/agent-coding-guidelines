@@ -423,11 +423,14 @@ def test_select_setting_ceiling_and_ties_to_strict():
 
 
 def test_counts_and_qc_reject_large_non_integer_floats():
-    raw = pd.DataFrame([("s1", "kraken2", 10, 100_000.4)], columns=["sample", "profiler", "taxid", "reads"])
+    raw = pd.DataFrame(
+        [("s1", "kraken2", 10, 100_000.4)], columns=["sample", "profiler", "taxid", "reads"]
+    )
     runs = pd.DataFrame([("s1", "kraken2", "ok")], columns=["sample", "profiler", "status"])
     with pytest.raises(ValueError, match="integers"):
         counts.three_state_table(raw, runs)
     steps, order, prof = _qc_inputs()
+    steps = steps.assign(reads=steps["reads"].astype(float))
     steps.loc[steps["step"] == "raw", "reads"] = 10_000_000.9
     assert any("integers" in p for p in qc.qc_problems(steps, order, prof))
 
