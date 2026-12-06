@@ -32,8 +32,12 @@ would go; remove an item in the change that completes it.
   router selects, with stage checklists and a fresh-context review as backstops (`AGENTIC_GUIDELINES.md` §15).
 - Rules that state no requirement: the audit of 2026-12-03 covered the items flagged by the routing migration and the
   items whose headline that migration added. Items whose bold headline predates it (e.g. `SC-QC-005`) were not audited
-  one by one; headlines that name a topic rather than a requirement (`SC-DES-004` *Single-donor studies*,
-  `SC-CLUST-001` *Leiden*, `SEX-THR-003` *Categories*) remain.
+  one by one. Headlines that name a topic rather than a requirement: the six named earlier were rewritten in
+  SCRNASEQ 6.0.1 and SEX_INFERENCE 3.0.1. On 2026-12-04, 177 active rules had headlines of four words or fewer
+  (registry summary). 61 label items of a report checklist (`*-REP-*`), of the `PROJECT_CONTEXT.md` structure
+  (`CODE-PROJ-*`) or of an ordered list (`ID-ORDER-*`), where a label may suit. The other 116 remain to be audited;
+  some already state a requirement (`AGT-CHAL-004` *Hold positions on merit*), others name a topic (`BULK-EXPL-002`
+  *PCA*, `SC-TRAJ-002` *Pseudotime*, `STAT-HIER-001` *Pseudoreplication*).
 - `tools/build_core.py`: generate, from the guides a project adopts and its *Overrides*, the always-loaded core
   (rules that apply to every task), the router (one row per section: guide, section, *Read when*) and the compact view
   of each section (identifier, headline, *Deviate when*); CI checks that the generated files are current.
