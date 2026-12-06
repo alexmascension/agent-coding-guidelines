@@ -25,3 +25,24 @@ def test_long_headline_is_cut():
     line = "* `SC-X-001` **" + "b" * 200 + "**"
     summary = summary_of(line)
     assert len(summary) == 160 and summary.endswith("…")
+
+
+def test_subtopics_cover_deposits_and_licensing_and_do_not_stick(tmp_path):
+    from tools.rule_ids import rule_lines
+
+    guide = tmp_path / "CODING_GUIDELINES.md"
+    guide.write_text(
+        "## 13. Data\n"
+        "### Downloads from public archives\n"
+        "* Rule A\n"
+        "### Deposits to public archives\n"
+        "* Rule B\n"
+        "### Other subsection\n"
+        "* Rule C\n"
+        "## 18. Dependencies\n"
+        "### Licensing\n"
+        "* Rule D\n",
+        encoding="utf-8",
+    )
+    topics = [topic for _, topic, _ in rule_lines(guide)]
+    assert topics == ["DL", "DEPO", "PROV", "LIC"]

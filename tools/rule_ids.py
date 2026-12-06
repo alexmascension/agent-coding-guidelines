@@ -224,7 +224,9 @@ SUBTOPIC = {
     ("MPROF", "Calibration on synthetic references"): "CAL",
     ("CODE", "Recipes (reference implementations)"): "RCP",
     ("CODE", "Downloads from public archives"): "DL",
+    ("CODE", "Deposits to public archives"): "DEPO",
     ("CODE", "Established pipelines"): "PIPE",
+    ("CODE", "Licensing"): "LIC",
     ("HPC", "Datasets larger than the work area"): "BATCH",
 }
 
@@ -232,7 +234,8 @@ SUBTOPIC = {
 def rule_lines(path: Path) -> list[tuple[int, str | None, str | None]]:
     """Return (line index, topic, existing ID) for every rule line of a guide."""
     prefix = PREFIX[path.name]
-    topic = None
+    section_topic: str | None = None
+    topic: str | None = None
     in_code = False
     result = []
     for i, line in enumerate(path.read_text(encoding="utf-8").split("\n")):
@@ -243,14 +246,16 @@ def rule_lines(path: Path) -> list[tuple[int, str | None, str | None]]:
             continue
         section = SECTION.match(line)
         if section:
-            topic = TOPIC[prefix].get(int(section.group(1)))
+            section_topic = TOPIC[prefix].get(int(section.group(1)))
+            topic = section_topic
             continue
         if line.startswith("## "):
+            section_topic = None
             topic = None  # part headings without number
             continue
         sub = SUBSECTION.match(line)
-        if sub and (prefix, sub.group(1).strip()) in SUBTOPIC:
-            topic = SUBTOPIC[(prefix, sub.group(1).strip())]
+        if sub:
+            topic = SUBTOPIC.get((prefix, sub.group(1).strip()), section_topic)
             continue
         item = ITEM.match(line)
         if item and topic is not None:

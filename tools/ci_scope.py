@@ -30,13 +30,15 @@ from collections.abc import Callable, Iterable
 from pathlib import PurePosixPath
 
 CI_FILES = {".github/workflows/ci.yml", "tools/ci_scope.py"}
-CALLS_R = re.compile(r"\bRscript\b|RECIPES_RSCRIPT|[\w/]+\.R\b")
+CALLS_R = re.compile(r"\bRscript\b|RECIPES_RSCRIPT|RECIPES_REQUIRE_R|[\w/]+\.R\b")
 EMPTY = {"", "0" * 40}
 
 
 def git(*args: str) -> str:
     """Run git and return its standard output."""
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(
+        ["git", *args], capture_output=True, text=True, encoding="utf-8", check=True
+    ).stdout
 
 
 def module_path(name: str, files: set[str]) -> str | None:
@@ -72,31 +74,71 @@ def imported_modules(path: str, text: str, files: set[str]) -> set[str]:
     return found
 
 
+def _is_r_mark(expr: ast.expr) -> bool:
+    """Return whether an AST expression is ``pytest.mark.r`` or ``mark.r``."""
+    return ast.unparse(expr).removeprefix("pytest.") == "mark.r"
+
+
+def _module_is_r_marked(tree: ast.Module) -> bool:
+    """Return whether ``pytestmark`` marks the whole test module with ``r``."""
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        targets = [t.id for t in node.targets if isinstance(t, ast.Name)]
+        if "pytestmark" not in targets:
+            continue
+        values = (
+            list(node.value.elts)
+            if isinstance(node.value, ast.List | ast.Tuple)
+            else [node.value]
+        )
+        if any(_is_r_mark(v) for v in values):
+            return True
+    return False
+
+
 def r_test_modules(path: str, text: str, files: set[str]) -> set[str]:
     """Return the ``recipes`` modules used by the tests marked ``r`` in a test file."""
     try:
         tree = ast.parse(text)
     except SyntaxError:
         return set()
-    bound = {}
+    if _module_is_r_marked(tree):
+        return imported_modules(path, text, files)
+    bound: dict[str, list[str]] = {}
     for node in tree.body:
-        if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("recipes"):
+        if isinstance(node, ast.Import):
             for alias in node.names:
-                bound[alias.asname or alias.name] = node.module
+                if alias.name.startswith("recipes"):
+                    bound[alias.asname or alias.name.split(".")[0]] = [alias.name]
+        elif (
+            isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("recipes")
+        ):
+            for alias in node.names:
+                candidates = [f"{node.module}.{alias.name}", node.module]
+                bound[alias.asname or alias.name] = candidates
     used = set()
+    functions: list[tuple[ast.FunctionDef, bool]] = []
     for node in tree.body:
-        if not isinstance(node, ast.FunctionDef):
-            continue
-        marked = any(
-            "mark.r" == ast.unparse(d).removeprefix("pytest.") for d in node.decorator_list
-        )
+        if isinstance(node, ast.FunctionDef):
+            functions.append((node, any(_is_r_mark(d) for d in node.decorator_list)))
+        elif isinstance(node, ast.ClassDef):
+            cls_marked = any(_is_r_mark(d) for d in node.decorator_list)
+            for item in node.body:
+                if isinstance(item, ast.FunctionDef):
+                    functions.append(
+                        (item, cls_marked or any(_is_r_mark(d) for d in item.decorator_list))
+                    )
+    for func, marked in functions:
         if not marked:
             continue
-        used |= imported_modules(path, ast.unparse(node), files)
-        for name in ast.walk(node):
+        used |= imported_modules(path, ast.unparse(func), files)
+        for name in ast.walk(func):
             if isinstance(name, ast.Name) and name.id in bound:
-                if target := module_path(bound[name.id], files):
-                    used.add(target)
+                for candidate in bound[name.id]:
+                    if target := module_path(candidate, files):
+                        used.add(target)
+                        break
     return used
 
 
@@ -144,7 +186,9 @@ def tree_at(ref: str) -> tuple[set[str], Callable[[str], str | None]]:
     files = set(git("ls-tree", "-r", "--name-only", ref, "--", "recipes").split())
 
     def read(path: str) -> str | None:
-        result = subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True, text=True)
+        result = subprocess.run(
+            ["git", "show", f"{ref}:{path}"], capture_output=True, text=True, encoding="utf-8"
+        )
         return result.stdout if result.returncode == 0 else None
 
     return files, read

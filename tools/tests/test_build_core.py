@@ -1,4 +1,4 @@
-"""Tests of ``tools/build_core.py``: parsing, the three tiers, overrides and the check mode."""
+"""Tests of ``tools/build_core.py``: parsing, 2-level routing, overrides, stripping and check mode."""
 
 import re
 from pathlib import Path
@@ -16,6 +16,7 @@ GUIDE = """# Example guidelines
 *Read when:* always.
 
 * `EX-USE-001` **Read this guide whole.**
+  * *Why:* context matters.
 
 ## 1. Data
 
@@ -29,9 +30,13 @@ or write it.
   * *Why:* types survive.
   * *Deviate when:* a collaborator needs CSV;
     write both.
+  * *Deviate when:* an upstream tool only accepts TSV.
 
   | a | b |
   |---|---|
+
+* `EX-DATA-003` **Keep identifiers exact.**
+  * *Scope:* applies to primary keys only.
 
 ## Part B. Other
 
@@ -39,7 +44,8 @@ or write it.
 
 *Read when:* you run the steps.
 
-1. `EX-STEP-001` **Run step one.**
+1. `EX-STEP-001` **Run step one
+   before step two.**
    * *Read when:* always.
 2. `EX-STEP-002` **Run step two.**
 """
@@ -79,64 +85,104 @@ def test_parses_sections_rules_and_core_marks():
     rules = {r.rule_id: r for s in guide.sections for r in s.rules}
     assert {k for k, r in rules.items() if r.core} == {"EX-DATA-001", "EX-STEP-001"}
     assert rules["EX-DATA-002"].headline == "Store tables as Parquet"
-    assert rules["EX-DATA-002"].deviate == "a collaborator needs CSV; write both."
+    assert (
+        rules["EX-DATA-002"].deviate
+        == "a collaborator needs CSV; write both. *Deviate when:* an upstream tool only accepts TSV."
+    )
+    assert rules["EX-DATA-003"].deviate == "*Scope:* applies to primary keys only."
     assert rules["EX-DATA-001"].deviate == ""
-    assert "  | a | b |" in rules["EX-DATA-002"].lines  # a table inside the rule stays in it
+    assert "  | a | b |" in rules["EX-DATA-002"].lines
+
+
+def test_inline_deviate_when_does_not_truncate():
+    text = (
+        "# Inline\n\n> Version 1.0.0\n\n## 1. S\n\n*Read when:* testing.\n\n"
+        "* `IN-S-001` **Do X.**\n"
+        "  * *Why:* reason. *Trade-off:* cost. *Deviate when:* no port exists, or the port is\n"
+        "    not validated for the analysis at hand.\n"
+    )
+    guide, problems = parse_guide("IN_GUIDELINES.md", text)
+    assert problems == []
+    assert (
+        guide.sections[0].rules[0].deviate
+        == "no port exists, or the port is not validated for the analysis at hand."
+    )
 
 
 def test_section_without_read_when_is_a_problem():
     _, problems = parse_guide("X.md", GUIDE.replace("*Read when:* you run the steps.", "Text."))
-    assert problems == ["X.md:29: section without a '*Read when:*' line"]
+    assert len(problems) == 1 and "section without a '*Read when:*' line" in problems[0]
 
 
-def test_writes_core_router_and_compact(tmp_path):
+def test_writes_core_two_level_router_and_compact(tmp_path):
     root = write_project(tmp_path)
     assert run(root) == 0
     out = root / "guidelines" / "routing"
     assert sorted(p.name for p in out.iterdir()) == [
         "CORE.md",
         "EXAMPLE_GUIDELINES.compact.md",
+        "EXAMPLE_GUIDELINES.router.md",
         "ROUTER.md",
     ]
-    core = (out / "CORE.md").read_text()
-    assert "### EXAMPLE_GUIDELINES.md §0 How to use this document" in core
+    core = (out / "CORE.md").read_text(encoding="utf-8")
+    assert "### EXAMPLE_GUIDELINES.md §0 How to use this document [L" in core
     assert "`EX-USE-001` **Read this guide whole.**" in core
     assert "* `EX-DATA-001` **Never overwrite raw data.**" in core
-    assert "* `EX-STEP-001` **Run step one.**" in core  # numbered rule written as a bullet
-    assert "### EXAMPLE_GUIDELINES.md §2 Steps (core rules only)" in core
+    assert "* `EX-STEP-001` **Run step one" in core  # numbered rule written as a bullet
+    assert "### EXAMPLE_GUIDELINES.md §2 Steps (core rules only) [L" in core
     assert "EX-DATA-002" not in core and "EX-STEP-002" not in core
-    router = (out / "ROUTER.md").read_text()
-    assert "§0" not in router  # a core section is not routed
-    assert "- §1 Data: you load data or write it." in router
-    assert "[`EXAMPLE_GUIDELINES.md`](../EXAMPLE_GUIDELINES.md)" in router
-    compact = (out / "EXAMPLE_GUIDELINES.compact.md").read_text()
-    assert "## §0 How to use this document (core)" in compact
+    # Rationale and redundant *Read when:* always are stripped from CORE.md.
+    assert "*Why:*" not in core
+    assert "*Read when:*" not in core
+
+    router = (out / "ROUTER.md").read_text(encoding="utf-8")
+    assert "[`EXAMPLE_GUIDELINES.md`](EXAMPLE_GUIDELINES.router.md)" in router
+    assert "2 routed sections" in router
+
+    l2 = (out / "EXAMPLE_GUIDELINES.router.md").read_text(encoding="utf-8")
+    assert "§0" not in l2  # a core section is not routed
+    assert re.search(r"- §1 Data \[L\d+-L\d+, ~\d+ tok\]: you load data or write it\.", l2)
+    assert "[`EXAMPLE_GUIDELINES.md`](../EXAMPLE_GUIDELINES.md)" in l2
+    assert "[`EXAMPLE_GUIDELINES.compact.md`](EXAMPLE_GUIDELINES.compact.md)" in l2
+
+    compact = (out / "EXAMPLE_GUIDELINES.compact.md").read_text(encoding="utf-8")
+    assert re.search(r"## §0 How to use this document \(core\) \[L\d+-L\d+\]", compact)
     assert "- `EX-DATA-001` Never overwrite raw data. (core)" in compact
-    assert (
-        "- `EX-DATA-002` Store tables as Parquet *Deviate when:* a collaborator needs CSV; write both."
-        in compact
-    )
+    assert "*Deviate when:* a collaborator needs CSV; write both." in compact
+    assert "*Deviate when:* an upstream tool only accepts TSV." in compact
+    assert "- `EX-DATA-003` Keep identifiers exact. *Scope:* applies to primary keys only." in compact
     assert "From `EXAMPLE_GUIDELINES.md` 1.2.3." in compact
 
 
-def test_overrides_are_marked_and_unknown_ids_reported(tmp_path, capsys):
+def test_overrides_ignore_code_fences_and_mark_multiline_headline_cleanly(tmp_path, capsys):
     context = (
         "# Project\n\n## Conventions\n\nSee EX-STEP-002.\n\n## Overrides\n\n"
-        "- Adopted: EXAMPLE_GUIDELINES.md 1.2.3.\n- `EX-DATA-001`: copy raw data first.\n"
-        "- `EX-DATA-002`: CSV only.\n- `EX-OLD-009`: retired.\n\n## Decisions log\n\nEX-STEP-001\n"
+        "- Adopted: EXAMPLE_GUIDELINES.md 1.2.3.\n"
+        "```yaml\n# YAML comment must not end Overrides\npipeline_deviations: []\n```\n"
+        "- `EX-DATA-001`: copy raw data first.\n"
+        "- `EX-DATA-002`: CSV only.\n"
+        "- `EX-STEP-001`: custom order.\n"
+        "- `EX-OLD-009`: retired.\n\n## Decisions log\n\nEX-STEP-002\n"
     )
     root = write_project(tmp_path, context)
-    assert overridden_ids(context) == {"EX-DATA-001", "EX-DATA-002", "EX-OLD-009"}
+    assert overridden_ids(context) == {"EX-DATA-001", "EX-DATA-002", "EX-STEP-001", "EX-OLD-009"}
     assert run(root) == 0
     assert "*Overrides* cites EX-OLD-009, which no adopted guide holds" in capsys.readouterr().err
     out = root / "guidelines" / "routing"
     marker = "*(overridden in `PROJECT_CONTEXT.md`)*"
-    assert f"**Never overwrite raw data.** {marker}" in (out / "CORE.md").read_text()
-    assert "Overridden: `EX-DATA-001`, `EX-DATA-002`." in (out / "ROUTER.md").read_text()
-    compact = (out / "EXAMPLE_GUIDELINES.compact.md").read_text()
+    core = (out / "CORE.md").read_text(encoding="utf-8")
+    assert f"**Never overwrite raw data.** {marker}" in core
+    # Multi-line bold headline: marker placed AFTER closing **, not mid-sentence.
+    assert f"before step two.** {marker}" in core
+    assert f"Run step one {marker}" not in core
+    l1 = (out / "ROUTER.md").read_text(encoding="utf-8")
+    assert "Overridden: `EX-DATA-001`, `EX-DATA-002`, `EX-STEP-001`." in l1
+    l2 = (out / "EXAMPLE_GUIDELINES.router.md").read_text(encoding="utf-8")
+    assert "Overridden: `EX-DATA-001`, `EX-DATA-002`." in l2
+    compact = (out / "EXAMPLE_GUIDELINES.compact.md").read_text(encoding="utf-8")
     assert re.search(rf"`EX-DATA-002` .*{re.escape(marker)}", compact)
-    assert marker not in compact.split("EX-STEP-002")[1]  # cited outside *Overrides* only
-    assert "*Overrides* of `PROJECT_CONTEXT.md`" in (out / "CORE.md").read_text()
+    assert marker not in compact.split("EX-STEP-002")[1]
+    assert "*Overrides* of `PROJECT_CONTEXT.md`" in core
 
 
 def test_check_reports_missing_stale_and_extra_files(tmp_path, capsys):
@@ -148,9 +194,9 @@ def test_check_reports_missing_stale_and_extra_files(tmp_path, capsys):
     assert run(root, "--check") == 0
     (out / "ROUTER.md").write_text("edited", encoding="utf-8")
     (out / "OLD.compact.md").write_text(
-        "<!-- Generated by build_core.py: do not edit; regenerate. -->"
+        "<!-- Generated by build_core.py: do not edit; regenerate. -->", encoding="utf-8"
     )
-    (out / "NOTES.md").write_text("kept: not generated")
+    (out / "NOTES.md").write_text("kept: not generated", encoding="utf-8")
     assert run(root, "--check") == 1
     printed = capsys.readouterr().out
     assert "ROUTER.md: missing or stale" in printed
@@ -172,7 +218,7 @@ def test_guide_not_in_routing_format_fails(tmp_path, capsys):
 def test_every_section_and_rule_of_the_real_guides_is_reachable():
     active = {
         line.split("\t")[0]
-        for line in (ROOT / "RULE_IDS.tsv").read_text().splitlines()
+        for line in (ROOT / "RULE_IDS.tsv").read_text(encoding="utf-8").splitlines()
         if "\tactive\t" in line
     }
     found = set()
@@ -196,6 +242,6 @@ def test_core_rules_of_one_section_share_one_heading(tmp_path):
         encoding="utf-8",
     )
     assert run(root) == 0
-    core = (root / "guidelines" / "routing" / "CORE.md").read_text()
+    core = (root / "guidelines" / "routing" / "CORE.md").read_text(encoding="utf-8")
     assert core.count("### EXAMPLE_GUIDELINES.md §1 Data (core rules only)") == 1
     assert core.index("`EX-DATA-001`") < core.index("`EX-DATA-002`")

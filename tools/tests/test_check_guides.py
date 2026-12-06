@@ -91,3 +91,22 @@ def test_reports_long_headline():
 def test_ignores_code_blocks():
     guide = ROUTED_GUIDE + "\n```\n## 2. Not a section\n* `SC-DATA-003` not a rule\n```\n"
     assert routing_problems("X.md", guide) == []
+
+
+def test_link_and_rule_id_problems(tmp_path):
+    from tools.check_guides import link_problems, rule_id_problems
+
+    (tmp_path / "ok.md").write_text("# OK\n", encoding="utf-8")
+    doc = tmp_path / "doc.md"
+    doc.write_text(
+        "[good](ok.md) [missing](nope.md) [web](https://example.com)\n"
+        "```\n[ignored](missing_in_fence.md)\n```\n",
+        encoding="utf-8",
+    )
+    assert link_problems(doc, root=tmp_path) == ["doc.md:1: broken link nope.md"]
+    statuses = {"SC-QC-001": "active", "SC-QC-099": "retired"}
+    text = "See `SC-QC-001`, `SC-QC-099`, `SC-QC-777`.\n```\n`SC-QC-099`\n```\n"
+    assert rule_id_problems("X.md", text, statuses) == [
+        "X.md:1: retired rule ID SC-QC-099 cited",
+        "X.md:1: unknown rule ID SC-QC-777",
+    ]
