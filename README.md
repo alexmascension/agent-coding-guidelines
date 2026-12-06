@@ -54,6 +54,7 @@ TCR/BCR.
    cp "$UPSTREAM"/guidelines/{CODING,AGENTIC,STATISTICS,SCRNASEQ}_GUIDELINES.md guidelines/
    cp "$UPSTREAM"/references/*_REFERENCES.* guidelines/references/
    mkdir -p guidelines/hpc_sites && cp "$UPSTREAM"/guidelines/hpc_sites/DIPC_HYPERION.md guidelines/hpc_sites/  # clusters only
+   cp "$UPSTREAM"/tools/build_core.py guidelines/
    ```
 2. Create `AGENTS.md` (entry point for agents; `CLAUDE.md` may contain `@AGENTS.md`) and `PROJECT_CONTEXT.md` with
    the structure of `CODING_GUIDELINES.md` §2. Adaptations go to *Overrides* in `PROJECT_CONTEXT.md`, never into the
@@ -63,10 +64,22 @@ TCR/BCR.
    [`templates/CODE_MAP.template.md`](templates/CODE_MAP.template.md) into `CODE_MAP.md`, or put a short route in
    the README for a small project. Link it from the README and `PROJECT_CONTEXT.md`; verify its paths and examples.
    The template is adapted to the project, unlike the verbatim guidelines.
-3. For recipes, install this repository at a pinned commit (see `recipes/README.md`) or vendor the modules as
+3. Generate the reading tiers that `AGENTS.md` points to (`CODING_GUIDELINES.md` `CODE-USE-009`): the core read
+   before any work, the router with one line per section, and a compact view per guide.
+
+   ```bash
+   python guidelines/build_core.py            # writes guidelines/routing/ from guidelines/ and PROJECT_CONTEXT.md
+   python guidelines/build_core.py --check    # fails when guidelines/routing/ is stale
+   ```
+
+   Run the check in the project's pre-commit, e.g. as a local hook with
+   `entry: python guidelines/build_core.py --check`, `language: system`, `pass_filenames: false` and
+   `files: ^(guidelines/|PROJECT_CONTEXT\.md)`.
+4. For recipes, install this repository at a pinned commit (see `recipes/README.md`) or vendor the modules as
    described in `CODING_GUIDELINES.md` §26 (recipes).
-4. To update, compare the project's copies with upstream using `CHANGELOG.md`; MAJOR versions may renumber or remove
-   rules that overrides point to.
+5. To update, compare the project's copies with upstream using `CHANGELOG.md`; MAJOR versions may renumber or remove
+   rules that overrides point to. Copy `tools/build_core.py` again and regenerate `guidelines/routing/`; it reports
+   identifiers cited in *Overrides* that no adopted guide holds any more.
 
 ## Development
 
@@ -85,7 +98,7 @@ The pre-commit hooks run `tools/rule_ids.py assign` and `check` (identifiers and
 `tools/check_guides.py` (citation keys, cross-references, recipe paths, versions) and `tools/check_versions.py`
 (a changed guide bumps its version and has a `CHANGELOG.md` entry, `CODE-USE-007`).
 
-`tools/build_core.py` generates the reading tiers of a set of guides: `CORE.md` (sections whose *Read when* line
+`tools/build_core.py` (copied into projects, *Use in a project*, step 3) generates the reading tiers of a set of guides: `CORE.md` (sections whose *Read when* line
 starts with `always`, and rules whose first sub-item is `*Read when:* always.`), `ROUTER.md` (one line per other
 section with its *Read when*) and a compact view per guide (identifier, headline, *Deviate when*), marking the rules
 cited in the *Overrides* of `PROJECT_CONTEXT.md`. It is meant to run in an adopting project, where `--check` fails

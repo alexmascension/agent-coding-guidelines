@@ -7,6 +7,58 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-04 (CODING 4.8.0, AGENTIC 1.5.0: reading in tiers)
+
+### CODING_GUIDELINES.md [4.8.0]
+
+#### Added
+
+- `CODE-USE-009`: guides are written in the routing format (a *Read when* line per section, a headline of at most 25
+  words per rule) and agents read the tiers generated from them rather than whole guides. Core marks: a section whose
+  *Read when* line starts with `always`, or a rule whose first sub-item is `*Read when:* always.`. The project copies
+  `tools/build_core.py` to `guidelines/build_core.py`, generates `guidelines/routing/` (core, router, compact views)
+  and checks it with `--check`. Backstops: stages named in `AGENTS.md`, a fresh-context review (`AGT-REV-001`), and
+  corrections to *Read when* lines when a section was missed (`AGT-INSTR-001`). *Deviate when:* the agent cannot read
+  files before work, or the guides adopted are few and short.
+- Core: §1 (priority order) and §25 (working process) whole, and `CODE-USE-003`, `CODE-USE-004`, `CODE-VAL-002`,
+  `CODE-VAL-003`. Their *Read when* lines now start with `always` and keep the situations they listed.
+
+#### Changed
+
+- §2: `guidelines/routing/` joins the files every project contains. The `AGENTS.md` template points to
+  `PROJECT_CONTEXT.md`, `guidelines/routing/CORE.md` and `ROUTER.md` instead of the guides whole, names the stages at
+  which `AGENTIC_GUIDELINES.md` §5, §6 and §15 are read whatever the router selects, and falls back to reading the
+  guides whole when `guidelines/routing/` is missing or stale.
+- §0: the *Read when* line covers marking the core and generating the tiers.
+- MINOR: a new rule; the template change adds requirements to the project set-up of §2, and overrides still apply.
+
+#### Note
+
+Motivation (`AGT-INSTR-008`): the *Note* of SCRNASEQ 5.6.0. Measured with `build_core.py` for a project that adopts
+the coding, agentic, statistics and single-cell guides (characters / 4): core about 2,000 tokens and router about
+4,100, read before work, against about 71,000 for the four guides whole; compact views about 13,400 in all, read on
+demand. The choice of core rules was made by an AI agent from the rules that every task can meet (no fabrication,
+confirmation before deleting, claims tied to observations, reading before concluding); it has not yet been tested on
+real tasks (`TODO.md`).
+
+### AGENTIC_GUIDELINES.md [1.5.0]
+
+#### Added
+
+- Core (`CODING_GUIDELINES.md` `CODE-USE-009`): §1 (proportionality) whole, and `AGT-EVID-001`, `AGT-EVID-007`,
+  `AGT-VER-003`, `AGT-VER-006`. The *Read when* line of §1 now starts with `always`. MINOR, as for the routing
+  format: no rule changes what it requires; the marks change when the rules are read.
+
+### Repository
+
+#### Changed
+
+- `tools/build_core.py`: usage from its copied location `guidelines/build_core.py`.
+- `README.md`, *Use in a project*: copy `tools/build_core.py`, generate the tiers and check them in pre-commit (new
+  step 3); regenerate on update.
+- `TODO.md`: the routing item is done; a new item asks to test the tiers on real tasks and to consider core marks in
+  domain guides.
+
 ## 2026-12-04 (tools: reading tiers)
 
 ### Repository

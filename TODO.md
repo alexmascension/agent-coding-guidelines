@@ -27,11 +27,9 @@ would go; remove an item in the change that completes it.
   (assembly of unmapped reads) are out of scope in 1.0.0. Recipes not yet written: read-level validation of candidate
   taxa pooled across samples (`MPROF-CONS-006`, `MPROF-VAL-001`) and the in silico controls (`MPROF-CTRL-003`,
   `MPROF-CTRL-004`), which wrap external simulators.
-- Routing format, then: write it as a rule in `CODING_GUIDELINES.md` §0 (extend `CODE-USE-008`, or a new rule) and
-  change the `AGENTS.md` template of §2 from reading whole guides to reading the generated core and the sections the
-  router selects, with stage checklists and a fresh-context review as backstops (`AGENTIC_GUIDELINES.md` §15). Mark
-  the core: sections whose *Read when* line starts with `always`, and single rules whose first sub-item is
-  `*Read when:* always.` (`tools/build_core.py`); none is marked yet, so the generated core is empty.
+- Routing format, after `CODE-USE-009`: test the tiers on real tasks (`AGT-INSTR-004`): which sections the router
+  misses, and whether the core of CODING 4.8.0 and AGENTIC 1.5.0 is the right size; domain guides have no core marks
+  yet (candidates: `SC-DATA-003`, `HPC_GUIDELINES.md` §8 on clusters).
 - Rules that state no requirement: the audit of 2026-12-03 covered the items flagged by the routing migration and the
   items whose headline that migration added. Items whose bold headline predates it (e.g. `SC-QC-005`) were not audited
   one by one. Headlines that name a topic rather than a requirement: the six named earlier were rewritten in
