@@ -239,7 +239,7 @@ CODE-IFACE-001	active	CODING_GUIDELINES.md	Treat public APIs, documented output 
 CODE-IFACE-002	active	CODING_GUIDELINES.md	MUST NOT rename, remove or change the semantics of an interface unless the task requires it.
 CODE-IFACE-003	active	CODING_GUIDELINES.md	Record when a change to an output-defining rule makes previous outputs stale.
 CODE-IFACE-004	active	CODING_GUIDELINES.md	Code shared across repositories is imported from its home package, never copied.
-CODE-LANG-001	active	CODING_GUIDELINES.md	Python 3.11+ is the default language.
+CODE-LANG-001	active	CODING_GUIDELINES.md	Python 3.12+ is the default language.
 CODE-LANG-002	active	CODING_GUIDELINES.md	Prefer a maintained Python implementation of an established method over calling R or another language.
 CODE-LANG-003	active	CODING_GUIDELINES.md	Use R, bash or other languages only when no adequate Python option exists or when the user requests it.
 CODE-LANG-004	active	CODING_GUIDELINES.md	Bash is for glue only (calling tools, moving files, little data manipulation)
@@ -313,6 +313,11 @@ CODE-PROJ-009	active	CODING_GUIDELINES.md	Decisions log
 CODE-PROJ-010	active	CODING_GUIDELINES.md	Provide a reading route for the person maintaining the code.
 CODE-PROJ-011	active	CODING_GUIDELINES.md	Map the implementation that exists.
 CODE-PROJ-012	active	CODING_GUIDELINES.md	Maintain the map with the change.
+CODE-PROJ-013	active	CODING_GUIDELINES.md	Every project developed with agents MUST contain the required documentation set.
+CODE-PROJ-014	active	CODING_GUIDELINES.md	Multi-stage analyses with checkpoints MAY isolate each stage in a numbered folder with a CONTEXT.md contract.
+CODE-PROJ-015	active	CODING_GUIDELINES.md	AGENTS.md MUST NOT duplicate rules or project facts.
+CODE-PROJ-016	active	CODING_GUIDELINES.md	PROJECT_CONTEXT.md MUST keep all nine sections in order and mark inapplicable ones None.
+CODE-PROJ-017	active	CODING_GUIDELINES.md	Keep PROJECT_CONTEXT.md synchronized with the code.
 CODE-PROV-001	active	CODING_GUIDELINES.md	Raw inputs of record are read-only.
 CODE-PROV-002	active	CODING_GUIDELINES.md	MUST NOT commit data, results or large binaries to git.
 CODE-PROV-003	active	CODING_GUIDELINES.md	Each analysis run writes to its own directory (e.g. results/<run>/) containing, besides the outputs, a provenance file
@@ -365,8 +370,8 @@ CODE-USE-007	active	CODING_GUIDELINES.md	Version each guideline file by whether 
 CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers.
 CODE-USE-009	active	CODING_GUIDELINES.md	Write every guide in the routing format, and have agents read the tiers generated from it rather than whole guides.
 CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks
-CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run.
-CODE-VAL-003	active	CODING_GUIDELINES.md	If validation cannot be performed, state exactly what was not verified.
+CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run
+CODE-VAL-003	active	CODING_GUIDELINES.md	If validation cannot be performed, state exactly what was not verified
 CODE-VAL-004	active	CODING_GUIDELINES.md	Run what was changed, not only its tests.
 CODE-VAL-005	active	CODING_GUIDELINES.md	Review whether a person can make the next change.
 CODE-VCS-001	active	CODING_GUIDELINES.md	Each commit is one logical change; an implementation and its tests go in the same commit.
@@ -616,7 +621,7 @@ MPROF-STAT-006	active	MICROBIAL_PROFILING_GUIDELINES.md	Count-based methods rece
 MPROF-STAT-007	active	MICROBIAL_PROFILING_GUIDELINES.md	Several profilers in one analysis: one model per profiler combined by a consistency rule fixed in advance
 MPROF-STAT-008	active	MICROBIAL_PROFILING_GUIDELINES.md	Sparse taxa (prevalence below a threshold fixed in the plan): test presence and absence
 MPROF-STAT-009	active	MICROBIAL_PROFILING_GUIDELINES.md	Beta diversity: Aitchison distance (Euclidean distance of CLR values) [Gloor 2017†], PERMANOVA with the covariates of MPROF-STAT-003 [Anderson 2001],
-MPROF-STAT-010	active	MICROBIAL_PROFILING_GUIDELINES.md	Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and meta-analysis, not for testing
+MPROF-STAT-010	active	MICROBIAL_PROFILING_GUIDELINES.md	Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and microbial meta-analysis workflows built on them, not for single-study testing
 MPROF-STAT-011	active	MICROBIAL_PROFILING_GUIDELINES.md	Classifiers are evaluated with nested cross-validation
 MPROF-STAT-012	active	MICROBIAL_PROFILING_GUIDELINES.md	Sample exclusions are rules of the analysis plan, applied by code that writes the reason per sample.
 MPROF-STAT-013	active	MICROBIAL_PROFILING_GUIDELINES.md	Prediction of condition from profiles is a sensitivity or exploratory analysis
@@ -656,7 +661,7 @@ MS-REV-004	active	MANUSCRIPT_GUIDELINES.md	MUST NOT apply review changes without
 MS-REV-005	active	MANUSCRIPT_GUIDELINES.md	After applying changes, verify them
 MS-TRACE-001	active	MANUSCRIPT_GUIDELINES.md	Every figure and table is produced by a script from an explicit run
 MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number in the text comes from a generated file.
-MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Broken or superseded runs are moved out of reach
+MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Figure and table scripts MUST fail when given a superseded run
 MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every figure, table and number from a clean checkout
 MS-TRACE-005	active	MANUSCRIPT_GUIDELINES.md	Data and code availability statements name what a reader needs to obtain them
 MS-WRITE-001	active	MANUSCRIPT_GUIDELINES.md	Say what is computed and what it gives.

@@ -1,9 +1,10 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.8.0 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.9.0 (2026-12-06)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
-> RFC 2119. MUST rules are hard constraints, reserved for conditions of validity that can be checked. SHOULD rules
+> RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
+> `guidelines/references/` in a project). MUST rules are hard constraints, reserved for conditions of validity that can be checked. SHOULD rules
 > are strong defaults (methods, thresholds, tools); deviating from them requires a reason stated in the change or in
 > `PROJECT_CONTEXT.md`. When a MUST rule is followed by *Deviate when*, the situation described there is outside the
 > scope of the rule, not an exception to it. A rule stated without a key word (e.g. "**Default: Harmony**") is a
@@ -19,10 +20,11 @@ conflict, cite a rule by its identifier, edit, version or add a rule of a guidel
 core, or generate the reading tiers (`guidelines/routing/`).
 
 * `CODE-USE-001` **This file is project-agnostic. Copy it *verbatim* into the folder `guidelines/` at the root of every
-  project**, together with the domain guidelines and, for clusters, the site profile (`guidelines/hpc_sites/`); the
-  reference files the guides cite go to `guidelines/references/`. In the upstream repository, guides and site profiles
-  are under `guidelines/` and reference files under `references/`. `AGENTS.md`, `PROJECT_CONTEXT.md` and `README.md`
-  stay in the project root.
+  project**, together with `AGENTIC_GUIDELINES.md`, the domain guidelines (and any companion guides their rules
+  require) and, for clusters, the site profile (`guidelines/hpc_sites/`); copy the `*_REFERENCES.md` files the guides
+  cite to `guidelines/references/` (copy `*_REFERENCES.bib` only when the project writes a manuscript,
+  `MANUSCRIPT_GUIDELINES.md`). In the upstream repository, guides and site profiles are under `guidelines/` and
+  reference files under `references/`. `AGENTS.md`, `PROJECT_CONTEXT.md` and `README.md` stay in the project root.
 * `CODE-USE-002` **Everything specific to a project (stack details, layout, vocabulary, data invariants,
   conventions, interfaces, decisions) goes into `PROJECT_CONTEXT.md`** (see §2, documentation
   set). A human reading route lives in `CODE_MAP.md` or the README and links to those facts rather than duplicating them.
@@ -74,10 +76,17 @@ core, or generate the reading tiers (`guidelines/routing/`).
     `*Read when:* always.`, applies to every task and is read before any work. Mark as core only what applies to
     every task of every project that adopts the guide; keep the core short.
   * Tiers: the project copies the upstream `tools/build_core.py` verbatim to `guidelines/build_core.py` and
-    generates with it `guidelines/routing/` from its copied guides and its *Overrides*: `CORE.md` (the core),
-    `ROUTER.md` (one line per other section) and a compact view per guide (identifier, headline, *Deviate when*).
+    generates with it `guidelines/routing/` from its copied guides and its *Overrides*: `CORE.md` (normative text
+    of the core rules, stripped of *Why*/*Trade-off*/*Example* prose with line ranges back to the source guide),
+    `ROUTER.md` (level 1: one line per adopted guide), `<GUIDE>.router.md` (level 2: one line per section with line
+    ranges, token estimates, and `###` subsection indices for sections above ~1,500 tokens) and `<GUIDE>.compact.md`
+    (identifier, headline, *Deviate when* / *Scope*, used to narrow large sections before reading in full).
     It regenerates them in the change that copies or updates a guide or edits *Overrides*, checks that they are
     current (`python guidelines/build_core.py --check`, e.g. as a pre-commit hook), and never edits them by hand.
+  * Cold walk test: validate changes to routing or project navigation with an agent that has no prior memory of the
+    repo (`AGT-INSTR-004`): it MUST (a) reach the governing section in at most two hops from `AGENTS.md`, (b) load
+    at most ~8,000 tokens for `CORE.md` + `ROUTER.md` + the routed section/subsection, (c) see every override without
+    reading whole guides, and (d) follow no broken relative link.
   * Backstops: the `AGENTS.md` template (§2) names the sections read at fixed stages whatever the router selects,
     and results others will build on pass a fresh-context review (`AGT-REV-001`). When an agent missed a section
     that applied, correct its *Read when* line upstream (`AGT-INSTR-001`).
@@ -111,28 +120,39 @@ brevity > performance**
 `README.md` or `CODE_MAP.md`; add a project document; or change a convention, interface, threshold, invariant or entry
 point those files describe.
 
-Every project developed with agents MUST contain at least:
+* `CODE-PROJ-013` **Every project developed with agents MUST contain the required documentation set.** Include at least:
 
-| File | Content |
-|---|---|
-| `AGENTS.md` | Entry point read automatically by coding agents. Pointers only (template below). |
-| `PROJECT_CONTEXT.md` | Project-specific decisions and constraints for development (structure below). |
-| `guidelines/CODING_GUIDELINES.md` | This file, unmodified (with the copied domain guidelines and references, §0). |
-| `guidelines/routing/` | Reading tiers generated from the copied guides and *Overrides* (`CODE-USE-009`); never edited by hand. |
-| `README.md` | What the project does, how to install it, how to run it, where outputs go. |
+  | File | Content |
+  |---|---|
+  | `AGENTS.md` | Entry point read automatically by coding agents. Pointers only (template below). |
+  | `PROJECT_CONTEXT.md` | Project-specific decisions and constraints for development (structure below). |
+  | `guidelines/CODING_GUIDELINES.md` | This file, unmodified (with copied domain guidelines and `*_REFERENCES.md`, §0). |
+  | `guidelines/AGENTIC_GUIDELINES.md` | Agent working discipline, unmodified (referenced by the `AGENTS.md` backstops). |
+  | `guidelines/routing/` | Reading tiers generated from the copied guides and *Overrides* (`CODE-USE-009`); never edited by hand. |
+  | `README.md` | What the project does, how to install it, how to run it, where outputs go. |
 
-Add further documents only when they carry information that does not fit the above, e.g.
-`PROJECT_SCOPE.md` (scientific scope and design rationale), `DECISIONS.md` (if the decisions log
-outgrows `PROJECT_CONTEXT.md`), copied domain guidelines in `guidelines/` (`STATISTICS_GUIDELINES.md`,
-`FIGURE_GUIDELINES.md`, `RNASEQ_BULK_GUIDELINES.md`, …), handoff files in `handoffs/` (`AGENTIC_GUIDELINES.md`
-§11, sessions and handoffs), the manuscript and its claims table in `paper/` (`MANUSCRIPT_GUIDELINES.md` §1,
-layout and inputs), and, for repositories that are published, `LICENSE`, `CITATION.cff` and
-`CHANGELOG.md`.
+  Add further documents only when they carry information that does not fit the above, e.g.
+  `PROJECT_SCOPE.md` (scientific scope and design rationale), `DECISIONS.md` (if the decisions log
+  outgrows `PROJECT_CONTEXT.md`), copied domain guidelines in `guidelines/` (`STATISTICS_GUIDELINES.md`,
+  `FIGURE_GUIDELINES.md`, `RNASEQ_BULK_GUIDELINES.md`, …), handoff files in `handoffs/` (`AGENTIC_GUIDELINES.md`
+  §11, sessions and handoffs), the manuscript and its claims table in `paper/` (`MANUSCRIPT_GUIDELINES.md` §1,
+  layout and inputs), and, for repositories that are published, `LICENSE`, `CITATION.cff` and
+  `CHANGELOG.md`.
+
+* `CODE-PROJ-014` **Multi-stage analyses with checkpoints MAY isolate each stage in a numbered folder with a `CONTEXT.md` contract.**
+  For repeatable multi-stage pipelines (e.g. `stages/01_qc/`, `stages/02_integration/`), each stage folder MAY hold
+  a short `CONTEXT.md` naming exact working inputs, reference inputs, what NOT to load, outputs (`output/`) and one
+  explicit check (human review, script or verdict file) that gates the next stage.
+  * *Why:* scoping each stage on disk keeps step context small (<8,000 tokens) and makes pipeline state inspectable
+    without orchestration code (ICM pattern).
+  * *Deviate when:* the project is a single script, exploratory notebook or library without repeating checked stages;
+    do not add stage folders where `PROJECT_CONTEXT.md` and `CODE_MAP.md` already suffice.
 
 ### `AGENTS.md` template
 
-`AGENTS.md` MUST NOT duplicate rules or project facts; it only points to the files that hold
-them, so there is a single source of truth.
+* `CODE-PROJ-015` **`AGENTS.md` MUST NOT duplicate rules or project facts.** It only points to the files that hold them, so there is
+  a single source of truth; project-specific facts (including external logbooks, `AGT-REP-006`) live in
+  `PROJECT_CONTEXT.md`.
 
 ```markdown
 # Agent instructions
@@ -141,11 +161,17 @@ Before any work in this repository, read and follow, in this order:
 
 1. `PROJECT_CONTEXT.md` — project-specific decisions; its *Overrides* section takes
    precedence over the guidelines for the rules it lists.
-2. `guidelines/routing/CORE.md` — the rules that apply to every task.
-3. `guidelines/routing/ROUTER.md` — one line per section of the guides in `guidelines/`; read in full every section
-   whose line matches the task, and look again when the task moves to another stage (analysis, code, a job on a
-   cluster, a report). The compact views (`guidelines/routing/*.compact.md`) list the rules of each guide by
-   headline. Site profiles are in `guidelines/hpc_sites/`.
+2. `guidelines/routing/CORE.md` — normative rules that apply to every task.
+3. `guidelines/routing/ROUTER.md` — level-1 router (one line per adopted guide); open only the
+   `guidelines/routing/<GUIDE>.router.md` matching the task, then read the exact line ranges listed there. For
+   sections above ~1,500 tokens, use the subsection line ranges or `guidelines/routing/<GUIDE>.compact.md` to narrow
+   first. Look again when the task moves to another stage (analysis, code, cluster job, report). Site profiles are
+   in `guidelines/hpc_sites/`.
+
+Do NOT load by default:
+- whole `guidelines/*_GUIDELINES.md` files (read only the routed line ranges);
+- `guidelines/references/*` unless verifying a specific citation or writing a manuscript;
+- `CHANGELOG.md` beyond recent entries when updating an adopted guide.
 
 Whatever the router selects, read in full:
 
@@ -161,14 +187,13 @@ If `guidelines/routing/` is missing or stale, read `guidelines/CODING_GUIDELINES
 The stage list is a backstop for sections the router misses (`CODE-USE-009`); keep it to stages that every project
 has, and add a project's own stages under *Conventions* of `PROJECT_CONTEXT.md`, not here.
 
-For agents that do not read `AGENTS.md` (e.g. Claude Code reads `CLAUDE.md`), add the file the
-agent expects containing only a reference to `AGENTS.md` (in `CLAUDE.md`: `@AGENTS.md`).
+For agents that read another entry filename, add a one-line pointer to `AGENTS.md`, never a second copy:
+`CLAUDE.md` holds `@AGENTS.md`, `GEMINI.md` holds `@./AGENTS.md`, and any other tool gets `Read AGENTS.md first.`.
 
 ### Required structure of `PROJECT_CONTEXT.md`
 
-`PROJECT_CONTEXT.md` MUST keep the following sections, in this order. A section that does not
-apply MUST be kept with the text `None.` so its absence is an explicit decision rather than an
-omission.
+* `CODE-PROJ-016` **`PROJECT_CONTEXT.md` MUST keep all nine sections in order and mark inapplicable ones `None.`** Keeping an
+  inapplicable section with the text `None.` makes its absence an explicit decision rather than an omission.
 
 1. `CODE-PROJ-001` **Purpose** — one paragraph; link to `README.md` / `PROJECT_SCOPE.md` for detail.
 2. `CODE-PROJ-002` **Stack** — languages, key libraries, external tools **with versions**, environment name and
@@ -189,8 +214,8 @@ omission.
 9. `CODE-PROJ-009` **Decisions log** — dated entries: decision, rationale, affected outputs. MAY instead link to
    `DECISIONS.md`.
 
-Keep `PROJECT_CONTEXT.md` synchronized with the code. A change that alters a convention, an
-interface, a threshold or a data invariant MUST update it in the same change.
+* `CODE-PROJ-017` **Keep `PROJECT_CONTEXT.md` synchronized with the code.** A change that alters a convention, an interface, a
+  threshold or a data invariant MUST update `PROJECT_CONTEXT.md` in the same change.
 
 ### Human reading guide
 
@@ -227,15 +252,15 @@ interface, a threshold or a data invariant MUST update it in the same change.
 *Read when:* you choose a language or port a method from R; write or run a bash, R or other non-Python script; choose
 Python libraries; create or export the conda environment; or decide where files go in the repository.
 
-* `CODE-LANG-001` **Python 3.11+ is the default language.**
+* `CODE-LANG-001` **Python 3.12+ is the default language.**
 * `CODE-LANG-002` **Prefer a maintained Python implementation of an established method over calling R or another
   language.** Use it only if it is validated against the reference implementation; when results
   must match the reference (published method, comparison with prior work), state which
   implementation and version was used, and document known differences.
   * *Why:* one language keeps the environment, the data structures and the tests in one place, and Python code is
     easier for the project's readers to inspect. *Trade-off:* ports can differ numerically from the reference;
-    hence the validation requirement. *Deviate when:* no port exists, or the port is not validated for the analysis
-    at hand.
+    hence the validation requirement.
+  * *Deviate when:* no port exists, or the port is not validated for the analysis at hand.
 * `CODE-LANG-003` **Use R, bash or other languages only when no adequate Python option exists or when the user
   requests it.** Isolate such code in standalone scripts with a file-based interface (inputs and
   outputs on disk, parameters on the command line) called from Python. Avoid in-process bridges
@@ -546,6 +571,10 @@ parameters; compare or round numbers; report a count; or produce a classificatio
   value is never read back as an input.
   * *Why:* a bound or an agreement computed from rounded output can be wrong by the rounding step, and a value
     rounded twice (stored rounded, rounded again for display) can differ from the value rounded once.
+  * *Deviate when:* (a) inputs are rounded to a stated precision before comparisons or ranking to guarantee
+    cross-thread and cross-CPU reproducibility (`CODE-REPRO-005`, `SC-CLUST-004`), or (b) full-precision storage
+    would cause an excessive disk-space increase (e.g. storing large matrices in float32 or quantized precision),
+    provided the precision loss is recorded and checked not to alter downstream decisions.
 
 ## 12. External tools and subprocesses
 
@@ -1089,10 +1118,10 @@ checks could not be run.
 * `CODE-VAL-001` **After modifying code, run the most relevant tests and static checks** (`pytest`, `ruff check`,
   `ruff format --check`, `shellcheck` for shell scripts): targeted tests first, the broader
   suite when appropriate.
-* `CODE-VAL-002` **MUST NOT claim that tests or checks passed unless they were actually run.**
-  * *Read when:* always.
-* `CODE-VAL-003` **If validation cannot be performed, state exactly what was not verified.**
-  * *Read when:* always.
+* `CODE-VAL-002` **MUST NOT claim that tests or checks passed unless they were actually run** (covered in `CORE.md`
+  via `AGENTIC_GUIDELINES.md` `AGT-VER-006`).
+* `CODE-VAL-003` **If validation cannot be performed, state exactly what was not verified** (covered in `CORE.md`
+  via `AGENTIC_GUIDELINES.md` `AGT-VER-006`).
 * `CODE-VAL-004` **Run what was changed, not only its tests.** After changing code that produces an output, run the
   changed entry point on a fixture or a small real input and inspect what it produced, where the next step will
   read it: row counts before and after, key columns, a few values against their source (`AGT-VER-001` in

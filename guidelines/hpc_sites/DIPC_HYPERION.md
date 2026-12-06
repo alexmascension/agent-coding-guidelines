@@ -107,8 +107,9 @@ QoS for `preemption-gpu`: `preemption-gpu` (default), priority 200, 8 days, GPUs
 ## 6. Software
 
 * Modules: `module avail`, `module spider <name>`, `module load <name>/<version>`; record exact versions.
-* Containers: `module load Apptainer`; set `APPTAINER_CACHEDIR=/scratch/$USER/.apptainer-cache` (or the project's
-  `WORK/cache/apptainer`); the centre recommends packaging conda environments inside images (`HPC-ENV-001`).
+* Containers: `module load Apptainer`; set `APPTAINER_CACHEDIR` to the project's `WORK/cache/apptainer` (set by
+  `recipes/hpc/sites/hyperion.env`, `HPC-ENV-003`; or shared `/scratch/$USER/.apptainer-cache`); the centre recommends
+  packaging conda environments inside images (`HPC-ENV-001`).
 * Conda: `module load Miniforge3`; environments with `--prefix` under `/scratch/$USER/<repo>/conda/` (an environment under
   `/data` must be created from a login node, because `/data` is read-only on compute nodes).
 * Nextflow (see also §8): `module load Nextflow/25.04.6`; `executor = 'slurm'`; `queue` sets the partition and

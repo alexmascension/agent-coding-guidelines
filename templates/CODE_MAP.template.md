@@ -73,14 +73,16 @@ Validation status: <what ran, when, and limits; do not claim the placeholder com
 
 ## Common changes
 
-| I want to… | Edit here | Check with | Regenerate / affected consumers |
-|---|---|---|---|
-| Change an analysis parameter | <configuration key or notebook heading> | <targeted check> | <dependent results> |
-| Change a scientific transformation | <module:function> | <test and tiny fixture> | <outputs/notebooks> |
-| Add a data source | <loader and schema contract> | <valid/invalid input tests> | <downstream artefacts> |
-| Change a plot | <notebook heading or plot function> | <render and inspect> | <figure exports> |
+| I want to… | Edit here | Check with | Hits (regenerate / affected) | Does not hit |
+|---|---|---|---|---|
+| Change an analysis parameter | <configuration key or notebook heading> | <targeted check> | <dependent results> | <obvious sibling left unchanged> |
+| Change a scientific transformation | <module:function> | <test and tiny fixture> | <outputs/notebooks> | <unrelated downstream step> |
+| Add a data source | <loader and schema contract> | <valid/invalid input tests> | <downstream artefacts> | <other loaders> |
+| Change a plot | <notebook heading or plot function> | <render and inspect> | <figure exports> | <underlying analysis tables> |
 
-<Keep only relevant rows, with real locations. Explain whether a change alters interpretation or compatibility.>
+<Keep only relevant rows, with real locations. Explain whether a change alters interpretation or compatibility.
+Also list **external consumers** (other repositories, scheduled jobs, manuscripts or agent configs that read files
+from this repo by path) so silent breakages outside the tree are visible before editing.>
 
 ## Notebook route
 

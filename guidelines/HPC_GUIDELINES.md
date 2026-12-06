@@ -1,8 +1,10 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.6.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.6.1 (2026-12-06)
 >
-> Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
+> Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
+> `[Bonfield 2022]` point to `OMICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a project).
+> Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `HPC-STOR-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
@@ -78,8 +80,9 @@ backups; or process a dataset larger than the work area in batches.
     times measured under the intended concurrency are acceptable; record the measurement.
 * `HPC-FLOW-002` **Jobs write only to `WORK` (and `NODE`).** Final results reach `ARCHIVE` through an explicit **promotion** step
   (`recipes/hpc/promote.sh`), run where `ARCHIVE` is writable (e.g. a login node), that copies one run directory
-  and writes a manifest (file list with checksums computed on the run before the copy and checked on the copy,
-  commit, job IDs, date).
+  and writes a promotion manifest (`MANIFEST.sha256` computed on the source before copying and verified on the copy,
+  plus `PROMOTION.yaml` with commit and promotion date; job IDs belong to the run's own provenance manifest,
+  `HPC-PROV-001`).
   * *Why:* results in `ARCHIVE` are then complete runs with provenance, never half-written outputs of a job that
     failed; and the rule works on sites where `ARCHIVE` is read-only from compute nodes.
 * `HPC-FLOW-003` **Assume nothing on the cluster is backed up unless the site profile says so.** Code is safe only when pushed to

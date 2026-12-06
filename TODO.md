@@ -27,7 +27,7 @@ would go; remove an item in the change that completes it.
   MUST/MUST NOT, threshold and superlative to the passage or figure of its source (audit §1.15).
 - `OMICS_REFERENCES.md` [Hennig 2007]: the note is empty; no abstract was accessible (CrossRef, Europe PMC).
 - `MICROBIAL_PROFILING_GUIDELINES.md`: long reads, non-host reads of host DNA sequencing, and virus discovery
-  (assembly of unmapped reads) are out of scope in 1.0.0. The thresholds of `recipes/microbial/validation.py` are
+  (assembly of unmapped reads) are out of scope in 2.0.x. The thresholds of `recipes/microbial/validation.py` are
   placeholders until calibrated on the in silico controls of a study (`recipes/microbial/simulation.py`). The
   InSilicoSeq run of `recipes/tests/test_microbial_simulation.py` is skipped in CI: install InSilicoSeq in a job
   (its own environment) to run it.
@@ -46,7 +46,6 @@ would go; remove an item in the change that completes it.
   each typed return condition (`schema_accepts` against the `nextflow_schema.json` of a release, `first_release`,
   `pipeline_includes`, `issue_closed`) and list the deviations whose condition is met (`CODE-PIPE-005`); `manual`
   conditions listed for review.
-- `tools/check_guides.py`: citation-key checks also for `CODING_GUIDELINES.md`, which is excluded today (audit C22).
 - `recipes/common/build_gene_groups.py`: the shipped lists predate source snapshots and cannot be rebuilt offline.
   The next networked rebuild (`python -m recipes.common.build_gene_groups --overwrite`) writes the first snapshot under
   `build/gene_groups_sources/<date and time>`; archive it outside git (the HGNC response is about 19 MB, above the pre-commit

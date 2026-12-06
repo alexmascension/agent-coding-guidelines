@@ -1,6 +1,6 @@
 # Microbial profiling of host RNA-seq leftovers: guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.2 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.3 (2026-12-06)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
@@ -119,10 +119,9 @@ spread across the libraries of a lane, or profile biofluid, EV, cell-line or pos
   libraries of a lane.** A taxon at low level in every library of a lane and abundant in one of them is a candidate
   swap; unique dual indexes reduce swapping [Costello 2018].
   * *Why:* swapped reads carry the composition of another library into the leftovers of this one, and a low-biomass
-    fraction is sensitive to small transfers.
-  * *Why:* Cross-sample contamination of host libraries also exists: highly expressed, tissue-enriched genes contaminate
-    about 40% of GTEx samples at low level [Nieuwenhuis 2020]. The same routes can move microbial reads between samples
-    of a run; record the sequencing run and lane.
+    fraction is sensitive to small transfers. Cross-sample contamination of host libraries also exists: highly
+    expressed, tissue-enriched genes contaminate about 40% of GTEx samples at low level [Nieuwenhuis 2020]; the same
+    routes can move microbial reads between samples of a run, so record the sequencing run and lane.
 
 | Protocol | Microbial RNA that can appear | Main risk | Consequence |
 |---|---|---|---|
@@ -168,11 +167,13 @@ controls, simulated reads, mock communities, batch layout and plate positions.
     simulated species [Ascensión 2025].
   * *Deviate when:* community-level truth tables are needed for many taxa; CAMISIM generates them [Fritz 2019].
   * The design of the panel, the scoring and the choice of settings are in §6, *Calibration on synthetic references*.
+  * Recipe: `recipes/microbial/simulation.py`.
 * `MPROF-CTRL-004` **In silico negative control (MUST): host-only simulated reads** (transcripts of the primary
   assembly and of T2T-CHM13) through the whole pipeline. Every taxon it reports is a false positive caused by the
   host.
   * *Why:* human sequence inside bacterial genome assemblies, and human reads that escape host removal, are assigned
     to microbes [Breitwieser 2019; Gihawi 2023].
+  * Recipe: `recipes/microbial/simulation.py` (fraction 0 of the dilution design).
 * `MPROF-CTRL-005` **Biological positive control when available**: a mock community, or cultured bacteria or bacterial
   EVs processed like the samples. In the workflow this guide builds on, cultured *Lactobacillus acidophilus* and
   *Bifidobacterium lactis* EV libraries gave 602 and 189 raw genera, reduced to 50 and 14 by the flag system
@@ -479,6 +480,7 @@ references, filters or features, or run alternative filters as sensitivity analy
   * *Why:* per-sample genome evidence is rarely feasible at host-leftover depth. Assembly-based classification of
     host-dominated RNA-seq was accurate but needed depth, and a hybrid with assembly-free methods performed best
     [Colajanni 2026].
+  * Recipe: `recipes/microbial/validation.py`.
 
 ## 10. Contaminants
 
@@ -521,6 +523,7 @@ coverage, transcript classes or how many donors carry it.
   up on regions shared with the host, with vectors or with other taxa (pooled across samples, `MPROF-CONS-006`).
   * *Why:* additional steps that confirm the taxonomic origin of reads removed false positive calls of Kraken2 while
     keeping sensitivity [Bradford 2024]; unique k-mer counts separate true from spurious assignments [Breitwieser 2018].
+  * Recipe: `recipes/microbial/validation.py`.
 * `MPROF-VAL-002` **Check the transcript classes of the taxon's reads** (rRNA, mRNA) against the protocol (§2).
 * `MPROF-VAL-003` **Report the number of donors carrying the taxon and its reads per donor**; a result driven by a few
   donors is labelled as such.
@@ -574,8 +577,10 @@ classifiers, sample exclusions.
   with the covariates of `MPROF-STAT-003` [Anderson 2001],** and a test of homogeneity of dispersions [Anderson 2005].
   A significant dispersion difference is reported, because PERMANOVA cannot separate a shift in location from a
   difference in spread.
-* `MPROF-STAT-010` **Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and meta-analysis, not for
-  testing** (`STAT-BATCH-002`) [Ling 2022; Ma 2022; Wang 2019b].
+* `MPROF-STAT-010` **Batch-corrected tables (e.g. ConQuR, MMUPHin) are for visualization and microbial meta-analysis
+  workflows built on them, not for single-study testing** (`STAT-BATCH-002`; for transcriptomic study synthesis,
+  combine per-study effect sizes instead of batch-corrected counts, `META_ANALYSIS_GUIDELINES.md` §9) [Ling 2022;
+  Ma 2022; Wang 2019b].
 * `MPROF-STAT-011` **Classifiers are evaluated with nested cross-validation**: early stopping, hyperparameters and
   decision thresholds tuned in inner folds; every data-dependent step (filters, consensus, calibration, zero
   replacement, feature selection) refit inside each outer training fold; folds grouped by donor and stratified or
@@ -639,13 +644,15 @@ space, or plan a cohort run.
 RNA-seq libraries.
 
 The ALS reprocessing of 2,394 postmortem CNS bulk RNA-seq libraries (project `ALS_NYGC_bulk_RNAseq`, local experience)
-applies this guide:
+illustrates how this guide evolved (predating the guide in three respects noted below):
 
-* Host removal: nf-core/rnaseq with STAR; unaligned reads profiled with the host genome inside every database.
+* Host removal: nf-core/rnaseq with STAR; unaligned reads profiled with the host genome inside every database
+  (pre-guide single-aligner baseline; new cohorts add a second aligner pass per `MPROF-HOST-001`).
 * Databases: one frozen, dereplicated RefSeq set built with nf-core/createtaxdb 3.1.0 for Kraken2 and Bracken (100 and
   125 bp), KrakenUniq, Centrifuge, ganon, KMCP, Kaiju and DIAMOND; protein accessions collapsed to their LCA.
-* Profiling: nf-core/taxprofiler 2.0.1 with strict and lenient parameter sheets (table of §6); taxpasta species and
-  genus tables; KrakenUniq filtered on unique k-mers.
+* Profiling: nf-core/taxprofiler 2.0.1 with strict and lenient parameter sheets (table of §6; primary tier to be
+  frozen from calibration per `MPROF-PROF-003` and `MPROF-CAL-008`); taxpasta species and genus tables; KrakenUniq
+  filtered on unique k-mers.
 * Recorded deviations (`CODE-PIPE-004`): Centrifuge report arguments; ganon cumulative counts for taxpasta; LCA
   collapse of the protein-to-taxon map.
 * Compute: controllers as Slurm jobs on a group node; a protein-profiler pilot on six libraries before the cohort.

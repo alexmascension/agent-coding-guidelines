@@ -1,6 +1,6 @@
 # Bulk RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.0.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.1.0 (2026-12-06)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Conesa 2016]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Schurch 2016†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -16,10 +16,11 @@ whether a task (sex checks, sample identity, deconvolution, microbial reads) bel
 Python and R tools.
 
 * Audience: coding agents and people with introductory statistics.
-* Copy with `OMICS_REFERENCES.md`, `STATISTICS_GUIDELINES.md` and `STATISTICS_REFERENCES.md`. Related guides:
-  `SEX_INFERENCE_GUIDELINES.md` (sex checks and sex-matched references), `SAMPLE_IDENTITY_GUIDELINES.md` (duplicates,
-  swaps), `DECONVOLUTION_GUIDELINES.md` (cell composition), `MICROBIAL_PROFILING_GUIDELINES.md` (microbial reads
-  among the unmapped reads).
+* Copy with `OMICS_REFERENCES.md`, `STATISTICS_GUIDELINES.md` and `STATISTICS_REFERENCES.md`; also copy
+  `SCRNASEQ_GUIDELINES.md` when modeling repeated samples per donor (`BULK-DES-001` references `SC-DES-005`), and any
+  related guides that apply: `SEX_INFERENCE_GUIDELINES.md` (sex checks and sex-matched references),
+  `SAMPLE_IDENTITY_GUIDELINES.md` (duplicates, swaps), `DECONVOLUTION_GUIDELINES.md` (cell composition),
+  `MICROBIAL_PROFILING_GUIDELINES.md` (microbial reads among the unmapped reads).
 * Scope: short-read bulk RNA-seq of human and mouse, from FASTQ to gene- and transcript-level differential analysis and
   enrichment. Workflow references: [Conesa 2016; Love 2016a; Chen 2016; Law 2014†].
 * Language: Python first (`pydeseq2`, `gseapy`, `decoupler`); R packages through scripts (`CODING_GUIDELINES.md` §3).
@@ -263,7 +264,9 @@ or compare log fold changes, run a permuted-label check on a large cohort, or wr
     FDR control when some genes are truly DE.
   * Recipe: `recipes/bulk/fdr_calibration.py`.
 * `BULK-DE-006` **Write the DE results table with these columns.** Results table: `gene_id`, `gene_symbol`, `base_mean`,
-  `log2_fold_change`, `lfc_se`, `log2_fold_change_shrunk`, `stat`, `p_value`, `p_adjusted`, contrast name.
+  `log2_fold_change`, `lfc_se`, `log2_fold_change_shrunk`, `stat`, `p_value`, `p_adjusted`, contrast name. Record the
+  multiple-testing procedure (Benjamini–Hochberg by default in DESeq2/pydeseq2) in table metadata and name the column
+  after the procedure in reports or when comparing methods (`STATISTICS_GUIDELINES.md`, `STAT-MT-009`).
 * `BULK-DE-007` **Recipe: `recipes/bulk/deseq2.py`** (pydeseq2 with this results table, minimum-effect test, shrinkage
   and VST).
 
