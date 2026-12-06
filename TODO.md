@@ -29,7 +29,9 @@ would go; remove an item in the change that completes it.
   `MPROF-CTRL-004`), which wrap external simulators.
 - Routing format, then: write it as a rule in `CODING_GUIDELINES.md` §0 (extend `CODE-USE-008`, or a new rule) and
   change the `AGENTS.md` template of §2 from reading whole guides to reading the generated core and the sections the
-  router selects, with stage checklists and a fresh-context review as backstops (`AGENTIC_GUIDELINES.md` §15).
+  router selects, with stage checklists and a fresh-context review as backstops (`AGENTIC_GUIDELINES.md` §15). Mark
+  the core: sections whose *Read when* line starts with `always`, and single rules whose first sub-item is
+  `*Read when:* always.` (`tools/build_core.py`); none is marked yet, so the generated core is empty.
 - Rules that state no requirement: the audit of 2026-12-03 covered the items flagged by the routing migration and the
   items whose headline that migration added. Items whose bold headline predates it (e.g. `SC-QC-005`) were not audited
   one by one. Headlines that name a topic rather than a requirement: the six named earlier were rewritten in
@@ -38,9 +40,6 @@ would go; remove an item in the change that completes it.
   (`CODE-PROJ-*`) or of an ordered list (`ID-ORDER-*`), where a label may suit. The other 116 remain to be audited;
   some already state a requirement (`AGT-CHAL-004` *Hold positions on merit*), others name a topic (`BULK-EXPL-002`
   *PCA*, `SC-TRAJ-002` *Pseudotime*, `STAT-HIER-001` *Pseudoreplication*).
-- `tools/build_core.py`: generate, from the guides a project adopts and its *Overrides*, the always-loaded core
-  (rules that apply to every task), the router (one row per section: guide, section, *Read when*) and the compact view
-  of each section (identifier, headline, *Deviate when*); CI checks that the generated files are current.
 - `tools/check_deviations.py`: read the `pipeline_deviations` block of `PROJECT_CONTEXT.md` (`CODE-PIPE-004`), check
   each typed return condition (`schema_accepts` against the `nextflow_schema.json` of a release, `first_release`,
   `pipeline_includes`, `issue_closed`) and list the deviations whose condition is met (`CODE-PIPE-005`); `manual`

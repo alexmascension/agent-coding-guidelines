@@ -85,6 +85,12 @@ The pre-commit hooks run `tools/rule_ids.py assign` and `check` (identifiers and
 `tools/check_guides.py` (citation keys, cross-references, recipe paths, versions) and `tools/check_versions.py`
 (a changed guide bumps its version and has a `CHANGELOG.md` entry, `CODE-USE-007`).
 
+`tools/build_core.py` generates the reading tiers of a set of guides: `CORE.md` (sections whose *Read when* line
+starts with `always`, and rules whose first sub-item is `*Read when:* always.`), `ROUTER.md` (one line per other
+section with its *Read when*) and a compact view per guide (identifier, headline, *Deviate when*), marking the rules
+cited in the *Overrides* of `PROJECT_CONTEXT.md`. It is meant to run in an adopting project, where `--check` fails
+when the files in `guidelines/routing/` are stale; here `guidelines/routing/` is ignored by git.
+
 CI (`.github/workflows/ci.yml`) runs on pushes to `main`, pull requests, weekly and on demand:
 
 | Job | Runs when | What |

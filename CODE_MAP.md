@@ -27,6 +27,7 @@ Installation, supported domains and CI are described in [README.md](README.md).
 | `tools/rule_ids.py` | Assign/check identifiers | Reads guides; assignment rewrites guides and `RULE_IDS.tsv` |
 | `tools/check_guides.py` | Check citations, cross-references, paths and metadata | Reads guides/references; reports problems |
 | `tools/check_versions.py` | Check guide version/changelog changes | Reads working tree and a Git base; reports problems |
+| `tools/build_core.py` | Generate a project's reading tiers: core, router, compact view per guide | Reads adopted guides and *Overrides*; writes `guidelines/routing/` (or `--check`) |
 | `recipes/` | Scientific implementations organized by domain | Typed data structures or documented file interfaces |
 | `recipes/tests/` | Behavioural examples and regression checks | Synthetic fixtures; some tests require R |
 
