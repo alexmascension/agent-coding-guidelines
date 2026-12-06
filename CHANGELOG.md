@@ -7,6 +7,104 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-03 (SCRNASEQ 6.0.0, STATISTICS 3.0.0, RNASEQ_BULK 4.0.0, SPATIAL 4.0.0, META_ANALYSIS 3.0.0, DECONVOLUTION 3.0.0, SEX_INFERENCE 3.0.0, SAMPLE_IDENTITY 4.0.0, MICROBIAL_PROFILING 2.0.0)
+
+### SCRNASEQ_GUIDELINES.md [6.0.0]
+
+#### Removed
+
+- `SC-PC-006` (retired): moved into `SC-PC-003` as a sub-item; its text is kept. Overrides that cite `SC-PC-006` now
+  point to `SC-PC-003`.
+- `SC-PC-007` (retired): moved into `SC-PC-003` as a sub-item; its text is kept. Overrides that cite `SC-PC-007` now
+  point to `SC-PC-003`.
+
+### STATISTICS_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `STAT-USE-001` (retired): moved into `STAT-USE-002` as a sub-item; its text is kept. Overrides that cite
+  `STAT-USE-001` now point to `STAT-USE-002`.
+
+### RNASEQ_BULK_GUIDELINES.md [4.0.0]
+
+#### Removed
+
+- `BULK-ENR-007` (retired): moved into `BULK-ENR-001` as a sub-item; its text is kept. Overrides that cite
+  `BULK-ENR-007` now point to `BULK-ENR-001`.
+
+### SPATIAL_GUIDELINES.md [4.0.0]
+
+#### Removed
+
+- `SP-QC-006` (retired): moved into `SP-QC-001` as a sub-item; its text is kept. Overrides that cite `SP-QC-006` now
+  point to `SP-QC-001`.
+- `SP-NBH-001` (retired): moved into `SP-NBH-002` as a sub-item; its text is kept. Overrides that cite `SP-NBH-001`
+  now point to `SP-NBH-002`.
+- `SP-NBH-004` (retired): moved into `SP-NBH-003` as a sub-item; its text is kept. Overrides that cite `SP-NBH-004`
+  now point to `SP-NBH-003`.
+
+### META_ANALYSIS_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `META-SC-003` (retired): moved into `META-SC-001` as a sub-item; its text is kept. Overrides that cite `META-SC-003`
+  now point to `META-SC-001`.
+
+### DECONVOLUTION_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `DECON-METH-004` (retired): moved into `DECON-METH-005` as a sub-item; its text is kept. Overrides that cite
+  `DECON-METH-004` now point to `DECON-METH-005`.
+- `DECON-EST-003` (retired): moved into `DECON-EST-001` as a sub-item; its text is kept. Overrides that cite
+  `DECON-EST-003` now point to `DECON-EST-001`.
+
+### SEX_INFERENCE_GUIDELINES.md [3.0.0]
+
+#### Removed
+
+- `SEX-MOUSE-003` (retired): moved into `SEX-MOUSE-001` as a sub-item; its text is kept. Overrides that cite
+  `SEX-MOUSE-003` now point to `SEX-MOUSE-001`.
+
+### SAMPLE_IDENTITY_GUIDELINES.md [4.0.0]
+
+#### Removed
+
+- `ID-ORDER-007` (retired): moved into `ID-ORDER-001` as a sub-item; its text is kept. Overrides that cite
+  `ID-ORDER-007` now point to `ID-ORDER-001`.
+- `ID-POOL-003` (retired): moved into `ID-POOL-001` as a sub-item; its text is kept. Overrides that cite `ID-POOL-003`
+  now point to `ID-POOL-001`.
+- `ID-MIX-003` (retired): moved into `ID-MIX-002` as a sub-item; its text is kept. Overrides that cite `ID-MIX-003`
+  now point to `ID-MIX-002`.
+
+### MICROBIAL_PROFILING_GUIDELINES.md [2.0.0]
+
+#### Removed
+
+- `MPROF-PROT-006` (retired): merged into `MPROF-PROT-008` as a sub-item; its text is kept. Overrides that cite
+  `MPROF-PROT-006` now point to `MPROF-PROT-008`.
+- `MPROF-CONT-005` (retired): moved into `MPROF-CONT-001` as a sub-item; its text is kept. Overrides that cite
+  `MPROF-CONT-005` now point to `MPROF-CONT-001`.
+
+### Repository
+
+#### Changed
+
+- `RULE_IDS.tsv`: 16 identifiers marked `retired`.
+- `TODO.md`: items not audited in this round.
+
+#### Note
+
+MAJOR versions: these items were registered as rules but held the rationale, a note, evidence or a pointer for another
+rule, or duplicated one (`CODE-USE-008`: every top-level item of a section with rules is a rule). Each was examined
+against its section; 16 were moved, as *Why*, *Trade-off*, *Note* or evidence, into the rule they serve, and 12
+flagged items were kept because they state a requirement of their own (`STAT-DES-008`, `STAT-USE-003`, `SP-SECT-002`,
+`META-HET-002`, `META-EFF-003`, `DECON-SPAT-001`, `DECON-SPAT-002`, `SEX-LOY-002`, `SEX-LOY-003`, `ID-POOL-004`,
+`ID-POOL-009`, and the top-level recipe pointers). Words removed: only the headlines added to these items by the
+routing migration. Informational items whose bold headline predates the migration were not audited one by one
+(`TODO.md`). Decisions drafted by an AI agent and checked: routing checker empty, identifiers equal to the original
+minus the retired ones, no other word removed, *Read when* lines and headers unchanged.
+
 ## 2026-12-03 (DECONVOLUTION 2.1.0, HPC 1.6.0, SEX_INFERENCE 2.3.0, SAMPLE_IDENTITY 3.2.0, MANUSCRIPT 1.3.0, MICROBIAL_PROFILING 1.3.0)
 
 ### DECONVOLUTION_GUIDELINES.md [2.1.0]
