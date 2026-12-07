@@ -90,13 +90,15 @@ def batch_screen(
     Raises
     ------
     ValueError
-        If a sample of ``presence`` has no batch.
+        If a sample of ``presence`` has no batch, or has no condition when ``condition`` is given.
     """
     samples = presence.columns
     batch = batch.reindex(samples)
     if batch.isna().any():
         raise ValueError("every sample needs a batch")
     cond = condition.reindex(samples) if condition is not None else None
+    if cond is not None and cond.isna().any():
+        raise ValueError("every sample needs a condition when condition is provided")
     confounding = (
         cramers_v(pd.crosstab(batch, cond).to_numpy()) if cond is not None else float("nan")
     )
@@ -126,6 +128,9 @@ def batch_screen(
         result.loc[testable, "q_batch"] = multipletests(
             result.loc[testable, "p_batch"], method="fdr_bh"
         )[1]
-    stronger = result["v_batch"] > result["v_condition"].fillna(-1.0)
+    if cond is None:
+        stronger = result["v_batch"].notna()
+    else:
+        stronger = result["v_condition"].notna() & (result["v_batch"] > result["v_condition"])
     result["batch_structured"] = (result["q_batch"] < alpha) & stronger
     return result, confounding

@@ -117,7 +117,21 @@ def apply_detection_limit(
     for profiler in table.columns.get_level_values("profiler").unique():
         block = table.xs(profiler, axis=1, level="profiler")
         ran = block.columns[block.notna().any(axis=0)]
+        if len(ran) == 0:
+            rows.append(
+                {
+                    "profiler": profiler,
+                    "threshold_rpm": floor_rpm,
+                    "source": "floor",
+                    "side": None,
+                    "taxa_detected": 0,
+                    "taxa_removed": 0,
+                }
+            )
+            continue
         depth = nonhost_reads.reindex(ran).astype(float)
+        if depth.isna().any() or not np.all(np.isfinite(depth)) or (depth <= 0).any():
+            raise ValueError("nonhost_reads must be finite and positive for every sample that ran")
         pooled = block[ran].sum(axis=1) / depth.sum() * 1e6
         knee = knee_threshold(pooled.to_numpy(), shape=shape)
         threshold, source = (
@@ -203,21 +217,37 @@ def flag_scores(
     strategies: dict[str, str],
     sd_threshold: float = 1.0,
     pseudocount: float = 0.5,
+    min_strategies: int = 2,
 ) -> pd.DataFrame:
     """Return flags per taxon and sample, and whether the taxon is kept (0 or 1 flags).
+
+    When fewer than ``min_strategies`` distinct strategies ran in a sample (e.g. a second strategy
+    failed), agreement across strategies cannot be assessed: ``flags`` and ``kept`` stay missing
+    (``pd.NA``) instead of rejecting detected taxa (``MPROF-STD-003``).
 
     Returns
     -------
     pd.DataFrame
         Long table: ``taxid``, ``sample``, ``n_strategies``, ``clr_sd``, ``flags``, ``kept``; only
         taxa detected by at least one profiler in the sample.
+
+    Raises
+    ------
+    ValueError
+        If a profiler of the table has no entry in ``strategies``.
     """
+    profilers = set(table.columns.get_level_values("profiler"))
+    missing = profilers - set(strategies)
+    if missing:
+        raise ValueError(f"profilers without a strategy: {sorted(missing)}")
     records = []
     for sample in table.columns.get_level_values("sample").unique():
         block = table[sample]
         ran = block.columns[block.notna().any(axis=0)]
         if len(ran) == 0:
             continue
+        ran_strategies = len({strategies[p] for p in ran})
+        evaluable = ran_strategies >= min_strategies
         clr_block = block[ran].apply(
             lambda col: pd.Series(clr(col.fillna(0), pseudocount), col.index)
         )
@@ -231,10 +261,16 @@ def flag_scores(
                 if len(detecting) > 1
                 else np.nan
             )
+            if not evaluable:
+                records.append((taxid, sample, n_strategies, sd, pd.NA, pd.NA))
+                continue
             flags = (2 if n_strategies == 1 else 0) + (
                 1 if np.isfinite(sd) and sd > sd_threshold else 0
             )
             records.append((taxid, sample, n_strategies, sd, flags, flags <= 1))
-    return pd.DataFrame(
+    out = pd.DataFrame(
         records, columns=["taxid", "sample", "n_strategies", "clr_sd", "flags", "kept"]
     )
+    out["flags"] = out["flags"].astype("Int64")
+    out["kept"] = out["kept"].astype("boolean")
+    return out

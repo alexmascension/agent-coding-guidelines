@@ -1,8 +1,10 @@
 # Manuscript guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.1 (2026-12-06)
 >
-> Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
+> Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
+> `[Page 2021]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Walters 2023†]`, point to
+> `STATISTICS_REFERENCES.md`. Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `MS-TRACE-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
@@ -78,11 +80,12 @@ submission, or write the data and code availability statements.
   naming the file and run it was read from.
   * *Why:* numbers retyped into the text drift from the results with every rerun, and a rerun gives no error when
     the text keeps the old value (`AGT-CLAIM-003`, regenerated numbers).
-* `MS-TRACE-003` **Broken or superseded runs are moved out of reach** as `CODE-PROV-006` (superseded results)
-  requires: to `results/_superseded/<run>/`, with a `DO_NOT_USE.md` stating why and which run replaces them. Figure
-  and table scripts MUST fail when given such a run.
+* `MS-TRACE-003` **Figure and table scripts MUST fail when given a superseded run** (apply `CODING_GUIDELINES.md`
+  `CODE-PROV-006` for moving broken or superseded runs to `results/_superseded/<run>/` with `DO_NOT_USE.md`).
   * *Why:* a superseded run left in place is eventually read by a script whose argument was not updated, and the
     figure it produces is indistinguishable from a current one.
+  * *Deviate when:* deliberately comparing a superseded run with its replacement (`CODE-PROV-006`, explicit
+    opt-in such as `allow_superseded=True`, never for a manuscript figure).
 * `MS-TRACE-004` **Before each submission, regenerate every figure, table and number from a clean checkout** of the
   commit to be submitted, compare them with the manuscript, and tag the commit (e.g. `submission-<venue>-v1`); the
   tag and the runs it uses go in the decisions log.

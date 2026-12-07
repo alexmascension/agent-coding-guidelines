@@ -1,30 +1,33 @@
-r"""Check the guideline set: citation keys, cross-references, recipe paths, versions, BibTeX files.
+r"""Check guides: citations, cross-references, links, rule IDs, recipes, versions and BibTeX.
 
 Run from the repository root: ``python tools/check_guides.py``. Exits with status 1 and a list of
-problems if any
-check fails. Used in CI.
+problems if any check fails. Used in CI.
 
 Checks
 ------
-* Every ``[Author Year]`` key in an omics guide is a bold key of ``OMICS_REFERENCES.md``; every
-  ``[Author Year†]``
-  key, and every key in ``STATISTICS_GUIDELINES.md``, is a bold key of
-  ``STATISTICS_REFERENCES.md``.
+* Every ``[Author Year]`` key in a guide (including ``CODING_GUIDELINES.md``) is a bold key of
+  ``OMICS_REFERENCES.md``; every ``[Author Year†]`` key, and every key in
+  ``STATISTICS_GUIDELINES.md``, is a bold key of ``STATISTICS_REFERENCES.md``.
 * Every ```X_GUIDELINES.md` §N`` reference points to an existing section of an existing guide.
 * Guides (``guidelines/*_GUIDELINES.md``) and site profiles (``guidelines/hpc_sites/*.md``) are
-  checked for both; reference files are in ``references/``.
-* Every ``recipes/...`` path cited in a guide exists.
+  checked for citations, cross-references, rule IDs and recipe paths; reference files are in
+  ``references/``.
+* Every relative Markdown link ``[text](path)`` in the guides and top-level docs resolves on disk.
+* Every inline rule identifier (``PREFIX-TOPIC-NNN``) cited in guides and docs is ``active`` in
+  ``RULE_IDS.tsv``.
+* Every ``recipes/...`` path (file or directory) cited in a guide exists.
 * Every guide declares ``Version MAJOR.MINOR.PATCH`` in its header.
 * Every ``references/*_REFERENCES.bib`` has unique keys, no empty author names (Crossref exports a
   group author as an empty name) and months written as BibTeX macros (``sep``, not ``Sept``); it
   holds the same DOIs as its Markdown list, one entry per DOI on each side.
-* Guides in ``ROUTED`` (migrated to the routing format): every numbered section opens with a
-  ``*Read when:*`` line, and every rule opens with a bold headline of at most ``HEADLINE_WORDS``
-  words.
+* Every ``guidelines/*_GUIDELINES.md`` follows the routing format: every numbered section opens
+  with a ``*Read when:*`` line, and every rule opens with a bold headline of at most
+  ``HEADLINE_WORDS`` words.
 """
 
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +35,7 @@ KEY = re.compile(r"[A-ZÀ-Ž][\w'’\-À-ž &]+ \d{4}[a-z]?†?")
 GROUP = re.compile(r"\[([^\]\[]*?\d{4}[a-z]?†?[^\]\[]*?)\]")
 XREF = re.compile(r"`(\w+_GUIDELINES\.md)` §(\d+(?:\.\d+)*)")
 HEADING = re.compile(r"^#{2,4} (\d+(?:\.\d+)*)\.? ", re.M)
-RECIPE = re.compile(r"`(recipes/[\w/]+\.(?:py|R|sh|slurm|env))`")
+RECIPE = re.compile(r"`(recipes/[\w/.\-]+(?:\.(?:py|R|sh|slurm|env|tsv|md)|/))`")
 VERSION = re.compile(r"Version \d+\.\d+\.\d+")
 BOLD_KEY = re.compile(r"^- \*\*\[([^\]]+)\]\*\*", re.M)
 BIB_KEY = re.compile(r"^@\w+\{([^,\s]+),", re.M)
@@ -41,31 +44,29 @@ MD_DOI = re.compile(r"^- \*\*\[[^\]]+\]\*\*.*?\[doi:([^\]]+)\]", re.M)
 EMPTY_AUTHOR = re.compile(r"\bauthor=\{\s*and\s|\sand\s+and\s|\sand\s*\}")
 BIB_MONTH = re.compile(r"\bmonth=([A-Za-z]+)\b")
 RULE = re.compile(r"^(?:\* |\d+\. )`([A-Z]+-[A-Z]+-\d{3})` ?(.*)$")
+RULE_ID = re.compile(r"`([A-Z]+-[A-Z]+-\d{3})`")
+MD_LINK = re.compile(r"\[[^\]]*\]\((<[^>]+>|[^)\s]+)\)")
 NUMBERED = re.compile(r"^## \d+\. ")
 HEADLINE = re.compile(r"\*\*(.+?)\*\*", re.S)
 HEADLINE_WORDS = 25
-# Guides whose sections and rules follow the routing format; each joins as it migrates (TODO.md).
-ROUTED = {
-    "AGENTIC_GUIDELINES.md",
-    "CODING_GUIDELINES.md",
-    "DECONVOLUTION_GUIDELINES.md",
-    "HPC_GUIDELINES.md",
-    "MANUSCRIPT_GUIDELINES.md",
-    "META_ANALYSIS_GUIDELINES.md",
-    "MICROBIAL_PROFILING_GUIDELINES.md",
-    "RNASEQ_BULK_GUIDELINES.md",
-    "SAMPLE_IDENTITY_GUIDELINES.md",
-    "SCRNASEQ_GUIDELINES.md",
-    "SEX_INFERENCE_GUIDELINES.md",
-    "SPATIAL_GUIDELINES.md",
-    "STATISTICS_GUIDELINES.md",
-}
 MONTH_MACROS = {"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
 
 
 def bold_keys(path: Path) -> set[str]:
     """Return the bold keys defined in a references file."""
     return set(BOLD_KEY.findall(path.read_text(encoding="utf-8"))) if path.exists() else set()
+
+
+def registry_statuses(path: Path) -> dict[str, str]:
+    """Return ``rule_id -> status`` from ``RULE_IDS.tsv``."""
+    if not path.exists():
+        return {}
+    statuses: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+        parts = line.split("\t", 3)
+        if len(parts) >= 2:
+            statuses[parts[0]] = parts[1]
+    return statuses
 
 
 def repeated(items: list[str]) -> list[str]:
@@ -76,6 +77,57 @@ def repeated(items: list[str]) -> list[str]:
             found.append(item)
         seen.add(item)
     return found
+
+
+def link_problems(path: Path, root: Path = ROOT) -> list[str]:
+    """Return broken relative Markdown links in ``path`` (skipping code fences and web URLs)."""
+    problems: list[str] = []
+    rel = path.relative_to(root).as_posix() if path.is_relative_to(root) else path.name
+    in_code = False
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if line.lstrip().startswith(("```", "~~~")):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        for match in MD_LINK.finditer(line):
+            raw = match.group(1)
+            target = raw[1:-1] if raw.startswith("<") else raw
+            if (
+                re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target)
+                or target.startswith("#")
+                or "{" in target
+                or "<" in target
+            ):
+                continue
+            file_part = urllib.parse.unquote(target.split("#", 1)[0])
+            if not file_part:
+                continue
+            resolved = (path.parent / file_part).resolve()
+            if not resolved.exists():
+                problems.append(f"{rel}:{number}: broken link {target}")
+    return problems
+
+
+def rule_id_problems(name: str, text: str, statuses: dict[str, str]) -> list[str]:
+    """Return inline rule IDs in ``text`` that are absent from or retired in ``RULE_IDS.tsv``."""
+    if not statuses:
+        return []
+    problems: list[str] = []
+    in_code = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        if line.lstrip().startswith(("```", "~~~")):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        for rule_id in RULE_ID.findall(line):
+            status = statuses.get(rule_id)
+            if status is None:
+                problems.append(f"{name}:{number}: unknown rule ID {rule_id}")
+            elif status == "retired":
+                problems.append(f"{name}:{number}: retired rule ID {rule_id} cited")
+    return problems
 
 
 def routing_problems(name: str, text: str) -> list[str]:
@@ -137,17 +189,19 @@ def bib_problems(name: str, bib: str, md: str) -> list[str]:
 def main() -> int:
     """Run all checks and print the problems found."""
     guides = sorted((ROOT / "guidelines").glob("*_GUIDELINES.md"))
+    site_profiles = sorted((ROOT / "guidelines" / "hpc_sites").glob("*.md"))
     omics_keys = bold_keys(ROOT / "references" / "OMICS_REFERENCES.md")
     stats_keys = bold_keys(ROOT / "references" / "STATISTICS_REFERENCES.md")
+    statuses = registry_statuses(ROOT / "RULE_IDS.tsv")
     headings = {g.name: set(HEADING.findall(g.read_text(encoding="utf-8"))) for g in guides}
     problems = []
-    for guide in [*guides, *sorted((ROOT / "guidelines" / "hpc_sites").glob("*.md"))]:
+    for guide in [*guides, *site_profiles]:
         text = guide.read_text(encoding="utf-8")
         if guide in guides and not VERSION.search(text[:500]):
             problems.append(f"{guide.name}: no version in header")
         for group in GROUP.findall(text):
             for key in (k.strip() for k in group.split(";")):
-                if not KEY.fullmatch(key) or guide.name == "CODING_GUIDELINES.md":
+                if not KEY.fullmatch(key):
                     continue
                 if key.endswith("†") or guide.name == "STATISTICS_GUIDELINES.md":
                     if key.rstrip("†") not in stats_keys:
@@ -162,8 +216,16 @@ def main() -> int:
         for path in RECIPE.findall(text):
             if not (ROOT / path).exists():
                 problems.append(f"{guide.name}: recipe {path} does not exist")
-        if guide.name in ROUTED:
+        problems += link_problems(guide)
+        problems += rule_id_problems(guide.name, text, statuses)
+        if guide in guides:
             problems += routing_problems(guide.name, text)
+    top_docs = ("README.md", "CODE_MAP.md", "recipes/README.md", "AGENTS.md", "PROJECT_CONTEXT.md")
+    for doc_name in top_docs:
+        doc = ROOT / doc_name
+        if doc.exists():
+            problems += link_problems(doc)
+            problems += rule_id_problems(doc_name, doc.read_text(encoding="utf-8"), statuses)
     for bib_path in sorted((ROOT / "references").glob("*_REFERENCES.bib")):
         md_path = bib_path.with_suffix(".md")
         md = md_path.read_text(encoding="utf-8") if md_path.exists() else ""

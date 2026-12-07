@@ -47,6 +47,7 @@ def main() -> int:
         cwd=ROOT,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     ).stdout.splitlines()
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -61,7 +62,11 @@ def main() -> int:
             continue
         new = version(path.read_text(encoding="utf-8"))
         old_text = subprocess.run(
-            ["git", "show", f"{args.base}:{old_name}"], cwd=ROOT, capture_output=True, text=True
+            ["git", "show", f"{args.base}:{old_name}"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
         )
         old = version(old_text.stdout) if old_text.returncode == 0 else None
         shown = ".".join(map(str, new)) if new else "?"

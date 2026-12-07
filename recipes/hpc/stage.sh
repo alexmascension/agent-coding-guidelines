@@ -14,7 +14,8 @@
 # appends one line to WORK/logs/staging.tsv: date, user, source, destination, number of files,
 # "sha256-verified". --dry-run prints what rsync would copy (it compares checksums, so it reads every file
 # on both sides) and changes nothing (no directory, no log line).
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "ERROR line ${LINENO}: ${BASH_COMMAND} (exit $?)" >&2' ERR
 usage() { sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 rel=""

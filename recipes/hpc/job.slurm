@@ -21,6 +21,7 @@ trap 'echo "ERROR line ${LINENO}: ${BASH_COMMAND} (exit $?)" >&2' ERR
 #   export SLURM_EXPORT_ENV=ALL
 export PROJECT_SITE="${PROJECT_SITE:-hyperion}"
 export PROJECT_ROOT="${SLURM_SUBMIT_DIR}"
+# Copy recipes/hpc/ into the project (the Python wheel does not ship HPC shell scripts).
 # shellcheck source-path=SCRIPTDIR source=load_site.sh
 source "${PROJECT_ROOT}/recipes/hpc/load_site.sh"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}"
@@ -34,5 +35,5 @@ module load Apptainer
 image="images/analysis.sif"
 echo "job=${SLURM_JOB_ID} node=$(hostname) commit=$(git rev-parse HEAD) image_sha256=$(sha256sum "${image}" | cut -d' ' -f1)"
 
-apptainer exec --bind "${PROJECT_WORK}" "${image}" \
+apptainer exec --bind "${PROJECT_WORK},${PROJECT_NODE}" "${image}" \
     python -m my_project.cli run --threads "${SLURM_CPUS_PER_TASK}" --out "results/<run>/"

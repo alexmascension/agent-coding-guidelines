@@ -7,6 +7,146 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-06 (Consistency audit, 2-level routing, ICM patterns, recipes 0.14.1)
+
+### CODING_GUIDELINES.md [4.9.0]
+
+#### Added
+
+- §2: promoted the four un-identified MUST/MUST NOT documentation requirements to stable rules (`CODE-PROJ-013`,
+  `CODE-PROJ-015`, `CODE-PROJ-016`, `CODE-PROJ-017`), added `guidelines/AGENTIC_GUIDELINES.md` to the mandatory
+  project documentation set (`CODE-PROJ-013`), and added an optional (`MAY`) stage-folder `CONTEXT.md` pattern for
+  multi-stage analyses with checkpoints (`CODE-PROJ-014`).
+- §0 (`CODE-USE-009`) and §2 (`AGENTS.md` template): documented two-level routing (`ROUTER.md` →
+  `<GUIDE>.router.md` with line ranges, token counts and `###` subsection indices for sections above ~1,500 tokens),
+  rationale-stripped `CORE.md`, the cold walk test, an explicit `Do NOT load by default` block, and one-line entry
+  pointers for other agents (`CLAUDE.md`, `GEMINI.md`).
+
+#### Changed
+
+- §0 (`CODE-USE-001`): copy `*_REFERENCES.md` by default and `*_REFERENCES.bib` only when writing a manuscript; copy
+  companion guides cited by adopted rules; added `OMICS_REFERENCES.md` key note to the header.
+- §3 (`CODE-LANG-001`, `CODE-LANG-002`): aligned default Python version to 3.12+ (matching recipes and tools) and
+  moved `*Deviate when:*` in `CODE-LANG-002` onto its own sub-item.
+- §11 (`CODE-NUM-013`): added `*Deviate when:*` covering precision rounding for cross-thread/CPU reproducibility
+  (`CODE-REPRO-005`, `SC-CLUST-004`) and reduced-precision storage when full precision causes excessive disk cost.
+- §24 (`CODE-VAL-002`, `CODE-VAL-003`): removed duplicate `*Read when:* always.` marks (already in `CORE.md` via
+  `AGT-VER-006`). MINOR: new rules and widened/clarified scopes; existing overrides remain valid.
+
+### AGENTIC_GUIDELINES.md [1.6.0]
+
+#### Changed
+
+- Header: listed all five RFC 2119 key words and added `STATISTICS_REFERENCES.md` (`†`) pointer.
+- §0 and §1 (`AGT-PROP-001`): widened proportionality scope from `§2 to §6` to all procedures of the guide
+  (`§2 to §16`).
+- §12 (`AGT-LOOP-005`): linked `STAT-DES-009`, `STAT-DES-011` and `STAT-DES-012` (pilots decide feasibility, not
+  power effect size).
+- §17 (`AGT-REP-006`): removed duplicate listing of external logbooks in `AGENTS.md` so `AGENTS.md` stays pointer-only
+  (`CODING_GUIDELINES.md` §2, `CODE-PROJ-015`).
+
+### RNASEQ_BULK_GUIDELINES.md [4.1.0]
+
+#### Changed
+
+- §0: noted copying `SCRNASEQ_GUIDELINES.md` when modeling repeated samples per donor (`BULK-DES-001` → `SC-DES-005`).
+- §8 (`BULK-DE-006`): reconciled fixed schema column `p_adjusted` with `STATISTICS_GUIDELINES.md` `STAT-MT-009`
+  (record adjustment method in table metadata and name the procedure in reports or multi-method tables).
+
+### SCRNASEQ_GUIDELINES.md [6.1.1]
+
+#### Clarified
+
+- §4 (`SC-QC-016`, `SC-QC-017`, `SC-QC-008`): reconciled `SC-QC-017` *Trade-off* with step 5 (keeping lower-tail
+  removal while noting `SC-QC-015` audit when a minor real population is suspected), and listed `SC-QC-017` /
+  `mixture_outlier_flags` in `SC-QC-016` step 2 and `SC-QC-008`.
+- §10 (`SC-DE-008`): aligned wording to "binomially thinned" (matching `recipes/scrnaseq/depth_matching.py`).
+- §16: reminded adopters to record `use_ambient_corrected_counts: true` (`SC-QC-012`) in `PROJECT_CONTEXT.md`.
+
+### STATISTICS_GUIDELINES.md [3.0.1]
+
+#### Clarified
+
+- §2 (`STAT-EXPL-004`): moved `*Deviate when:*` onto its own sub-item so compact views do not truncate it.
+- §7 (`STAT-MT-009`): reconciled fixed machine-schema columns (`BULK-DE-006`) via `*Deviate when:*`.
+
+### MANUSCRIPT_GUIDELINES.md [1.3.1]
+
+#### Clarified
+
+- Header: listed all five RFC 2119 key words and added `OMICS_REFERENCES.md` / `STATISTICS_REFERENCES.md` key notes.
+- §2 (`MS-TRACE-003`): deduplicated against `CODE-PROV-006` and restored its `*Deviate when:*` opt-in clause.
+
+### SAMPLE_IDENTITY_GUIDELINES.md [4.0.1]
+
+#### Clarified
+
+- §3 (`ID-DUP-002`): split combined `*Trade-off / Deviate when:*` into standard `*Trade-off:*` and `*Deviate when:*`
+  sub-items so compact views capture the clause.
+
+### SEX_INFERENCE_GUIDELINES.md [3.0.2]
+
+#### Clarified
+
+- §2 (`SEX-MARK-001`): relabelled the prohibition on other X-linked genes from `*Deviate when:*` to `*Note:*`.
+- §5 (`SEX-THR-001`): split combined `*Trade-off / Deviate when:*` into standard `*Trade-off:*` and `*Deviate when:*`
+  sub-items.
+
+### HPC_GUIDELINES.md [1.6.1]
+
+#### Clarified
+
+- Header: listed all five RFC 2119 key words and added `OMICS_REFERENCES.md` pointer.
+- §2 (`HPC-FLOW-002`): aligned promotion manifest description with `recipes/hpc/promote.sh` (`MANIFEST.sha256` and
+  `PROMOTION.yaml`; job IDs live in the run manifest of `HPC-PROV-001`).
+- `hpc_sites/DIPC_HYPERION.md`: put `WORK/cache/apptainer` first in §6 to agree with §7 and `HPC-ENV-003`.
+
+### MICROBIAL_PROFILING_GUIDELINES.md [2.0.3]
+
+#### Clarified
+
+- §2 (`MPROF-PROT-008`): merged duplicate consecutive `*Why:*` bullets.
+- §3, §9, §11: added inline `Recipe:` links to `recipes/microbial/simulation.py` (`MPROF-CTRL-003`, `MPROF-CTRL-004`)
+  and `recipes/microbial/validation.py` (`MPROF-CONS-006`, `MPROF-VAL-001`).
+- §12 (`MPROF-STAT-010`): clarified scope of ConQuR/MMUPHin relative to `META_ANALYSIS_GUIDELINES.md` §9.
+- §15: marked pre-guide departures in the ALS worked example explicitly.
+
+### Recipes [0.14.1]
+
+#### Fixed
+
+- `microbial/counts.py` and `microbial/qc.py`: replaced `np.allclose` with exact integer, finiteness and `int64`
+  range checks; `qc.py` now rejects duplicate `(sample, step)` / `(sample, profiler)` rows and unmatched profiler
+  samples.
+- `microbial/detection.py`: `flag_scores` now validates `strategies` and keeps `flags`/`kept` as `pd.NA` when fewer
+  than `min_strategies` ran in a sample (`MPROF-STD-003`); `apply_detection_limit` validates `nonhost_reads` and
+  guards all-missing profilers.
+- `microbial/simulation.py`: `spike_into_host` uses `strict=True` on host FASTQ pairs; `_records` checks
+  `len(seq) == len(qual)` and opens files with explicit UTF-8 encoding.
+- `microbial/contaminants.py` and `microbial/taxonomy.py`: `batch_screen` rejects missing `condition` values and
+  avoids coercing NaN `v_condition` to `-1.0`; `taxonomy` CLI adds `--overwrite` and cleans `.partial` on error.
+- `scrnaseq/pc_robustness.py` and `scrnaseq/clustering_stability.py`: accept and forward `knn` (`"approximate"` or
+  `"tree"`, `SC-CLUST-004`); `scrnaseq/depth_matching.py` sets `matched.uns["X_content"]`; `bulk/deseq2.py` rejects
+  negative `lfc_null`.
+- `hpc/job.slurm`, `setup_storage.sh`, `stage.sh`, `promote.sh`: bind `${PROJECT_NODE}` in `apptainer exec` and add
+  `set -E` + `ERR` traps (`CODE-LANG-004`).
+- `pyproject.toml` and CI wheel smoke test: exclude `recipes.tests*` from wheel discovery and verify shipped `.tsv`
+  data files.
+
+### Tools and repository navigation
+
+- `tools/build_core.py`: pure 2-level routing (`ROUTER.md` → `<GUIDE>.router.md`) with exact line ranges, token
+  estimates and `###` subsection indices for sections ≥1,500 tokens; rationale-stripped `CORE.md` (~1.2k tok);
+  fixed code-fence truncation in `overridden_ids`, multi-line override marker placement, multiple `*Deviate when:*` /
+  `*Scope:*` clauses, and LF line endings on Windows.
+- `tools/rule_ids.py`: added missing `DEPO` and `LIC` subtopics and fixed sticky subsection state.
+- `tools/check_guides.py`: enabled citations on `CODING_GUIDELINES.md`, expanded `RECIPE` paths (`.tsv`, `.md`,
+  directories), removed hardcoded `ROUTED` list, and added relative Markdown link and inline rule-ID checks.
+- `tools/ci_scope.py` and `tools/check_versions.py`: added UTF-8 decoding for Git calls; `ci_scope.py` now tracks
+  `RECIPES_REQUIRE_R` (`conftest.py`), `ast.Import`, test classes and module-level `pytestmark`.
+- Added `tools/lookup_rule.py`, root `AGENTS.md` (with `CLAUDE.md`/`GEMINI.md` pointers), `PROJECT_CONTEXT.md`,
+  `.rgignore`, and updated `templates/CODE_MAP.template.md`, `CODE_MAP.md`, `README.md` and `recipes/README.md`.
+
 ## 2026-12-04 (MICROBIAL_PROFILING 2.0.2, recipes 0.14.0: in silico controls)
 
 ### MICROBIAL_PROFILING_GUIDELINES.md [2.0.2]

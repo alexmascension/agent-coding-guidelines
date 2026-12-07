@@ -21,17 +21,21 @@ Installation, supported domains and CI are described in [README.md](README.md).
 
 | Location | Responsibility | Inputs / outputs |
 |---|---|---|
+| `AGENTS.md`, `PROJECT_CONTEXT.md` | Agent entry point and repo-level conventions/overrides | Read first by agents (`CLAUDE.md`/`GEMINI.md` point to `AGENTS.md`) |
 | `guidelines/` | Normative rules, identified and versioned per guide | Copied verbatim into downstream projects |
 | `references/` | Literature, adaptation notes and upstream tracking | Read by people and applicable validation tools |
 | `templates/` | Starting points for project-specific documents | Adapted by the adopting project |
 | `tools/rule_ids.py` | Assign/check identifiers | Reads guides; assignment rewrites guides and `RULE_IDS.tsv` |
-| `tools/check_guides.py` | Check citations, cross-references, paths and metadata | Reads guides/references; reports problems |
+| `tools/check_guides.py` | Check citations, cross-references, links, rule IDs, paths and metadata | Reads guides, docs, references and `RULE_IDS.tsv`; reports problems |
 | `tools/check_versions.py` | Check guide version/changelog changes | Reads working tree and a Git base; reports problems |
-| `tools/build_core.py` | Generate a project's reading tiers: core, router, compact view per guide | Reads adopted guides and *Overrides*; writes `guidelines/routing/` (or `--check`) |
+| `tools/build_core.py` | Generate 2-level reading tiers: `CORE.md`, `ROUTER.md`, `<GUIDE>.router.md`, `<GUIDE>.compact.md` | Reads adopted guides and *Overrides*; writes `guidelines/routing/` (or `--check`) |
+| `tools/lookup_rule.py` | Fetch one rule ID or guide section with line range | Reads `guidelines/*_GUIDELINES.md`; prints exact lines |
+| `tools/ci_scope.py` | Select Python/wheel and R CI suites from changed files | Reads git diff and `recipes/` AST; prints `python=` / `r=` |
+| `tools/check_sources.py` | Track upstream source repositories | Reads `references/SOURCE_REPOS.toml` and GitHub compare API |
 | `recipes/` | Scientific implementations organized by domain | Typed data structures or documented file interfaces |
 | `recipes/tests/` | Behavioural examples and regression checks | Synthetic fixtures; some tests require R |
 
-The diagram is **tool → file it reads**, not execution order. Dotted arrows mark writes by `assign`.
+The diagram is **tool → file it reads**, not execution order. Dotted arrows mark writes.
 It covers guide maintenance only; it is not a complete graph of recipe imports.
 
 ```mermaid
@@ -42,9 +46,14 @@ flowchart LR
     R -. "assign writes" .-> I
     C["tools/check_guides.py"] --> G
     C --> F["references/"]
+    C --> I
+    B["tools/build_core.py"] --> G
+    B --> P["PROJECT_CONTEXT.md"]
+    B -. "writes" .-> T["guidelines/routing/"]
     V["tools/check_versions.py"] --> G
     V --> L["CHANGELOG.md"]
-    V --> B["Git base commit"]
+    V --> H["Git base commit"]
+    S["tools/check_sources.py"] --> SR["references/SOURCE_REPOS.toml"]
 ```
 
 In words: rules are authored in the guides, the registry is generated from them, and the checkers independently
@@ -67,25 +76,28 @@ python tools/check_versions.py --base HEAD
 
 These checks return zero when valid; a successful run may print nothing. Assignment can modify files, so
 inspect the diff afterwards. They verify document structure, not whether a scientific rule is correct or a
-person understands it. The sequence was run for the 4.2.0 documentation change on 2026-11-16.
+person understands it.
 
 ## Where to make common changes
 
-| I want to… | Edit here | Check with | Update / downstream impact |
-|---|---|---|---|
-| Improve readability instructions | `guidelines/CODING_GUIDELINES.md`, relevant existing section | Four commands above | Guide version, changelog, generated registry; downstream copies update explicitly |
-| Adapt the reader's map template | `templates/CODE_MAP.template.md` | Inspect placeholders, legend and adoption instructions | Existing projects do not automatically inherit template changes |
-| Change a scientific procedure | Domain guide and matching module from `recipes/README.md` | Targeted behavioural tests and a tiny run | Consumers, affected results and corresponding documentation |
-| Change a citation/path checker | `tools/check_guides.py` | `pytest tools/tests/test_check_guides.py` | Validation behaviour; add a regression for the changed check |
-| Track an upstream source | `references/SOURCE_REPOS.toml` | `pytest tools/tests/test_check_sources.py` | Source-review workflow; see README maintenance section |
+| I want to… | Edit here | Check with | Hits (update / downstream) | Does not hit |
+|---|---|---|---|---|
+| Improve a guideline rule | `guidelines/<GUIDE>.md` | Four commands above | Guide version, `CHANGELOG.md`, `RULE_IDS.tsv`; downstream projects regenerate `guidelines/routing/` | Recipe code (unless procedure changed) |
+| Adapt the reader's map template | `templates/CODE_MAP.template.md` | Inspect placeholders and links | New projects adapting the template | Existing projects' `CODE_MAP.md` |
+| Change a scientific procedure | Domain guide and matching module from `recipes/README.md` | Targeted `pytest`, `ruff`, tiny run | `recipes/README.md`, consumers and tests | Unrelated domain guides |
+| Change routing-tier generation | `tools/build_core.py` | `pytest tools/tests/test_build_core.py` | Projects that copy `tools/build_core.py` verbatim | Canonical guide text |
+| Change a guide checker | `tools/check_guides.py` | `pytest tools/tests/test_check_guides.py` | CI validation behaviour; add a regression test | Recipe runtime |
+| Track an upstream source | `references/SOURCE_REPOS.toml` | `pytest tools/tests/test_check_sources.py` | Monthly source-review workflow | Downstream projects |
+
+External consumers: downstream projects pin this repo for `recipes/` and copy `guidelines/*.md`,
+`references/*_REFERENCES.md` and `tools/build_core.py` verbatim (`CODE-USE-001`, `CODE-USE-009`).
 
 ## Environments and notebooks
 
-Guide-maintenance scripts above use Python's standard library; the version checker invokes Git.
+Guide-maintenance scripts above use Python's standard library; the version checker and CI scope script invoke Git.
 Recipe runtime libraries and optional groups are declared in [pyproject.toml](pyproject.toml); installation and
 R requirements are described in [recipes/README.md](recipes/README.md). Those declarations are the authoritative
 inventory. They are not a resolved environment lockfile.
 
 No analysis `.ipynb` files are currently tracked here. The notebook rules apply to adopting projects; the code-map
-template includes a notebook route to fill with real headings, functions and file dependencies. No notebook
-execution or scientific recipe validation is claimed for this documentation-only change.
+template includes a notebook route to fill with real headings, functions and file dependencies.

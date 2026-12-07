@@ -1,8 +1,10 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.5.0 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.6.0 (2026-12-06)
 >
-> Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each rule is followed by its rationale: ***Why***
+> Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
+> e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
+> project). Each rule is followed by its rationale: ***Why***
 > (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `AGT-VER-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
@@ -22,7 +24,7 @@ rule names a mechanism (subagents, scheduled runs, decision pages) that your age
   also follow `HPC_GUIDELINES.md` §8 (agents on shared clusters).
 * The rules are written for any agent. Where a rule names a mechanism (subagents, scheduled runs, an interactive
   decision page), use the equivalent the agent in use provides, or skip the part that has no equivalent.
-* Proportionality (§1) governs the whole guide: the procedures of §2 to §6 are scaled to the cost of being wrong.
+* Proportionality (§1) governs the whole guide: its procedures (§2 to §16) are scaled to the cost of being wrong.
 * Sources: several rules adapt the working rules and skills of the Co-Scientist toolkit (Shocklab, University of
   Cape Town; <https://github.com/shocklab/co-scientist-toolkit>; text licensed under CC BY 4.0), in particular
   `guidance/CLAUDE-starter.md`, `guidance/paper-CLAUDE.md`, `guidance/handoff-CURRENT.md` and the skills
@@ -43,7 +45,7 @@ effort and which can be delegated.
 
 * `AGT-PROP-001` **Scale the rigour of this guide to the cost of being wrong.** Ask what a mistake would cost the
   user: minutes (a reversible edit, a lookup) call for a light pass, one line per step or none; hours, compute,
-  money, or a wrong claim in a shared or published result call for the full procedure of §2 to §6.
+  money, or a wrong claim in a shared or published result call for the full procedures of this guide (§2 to §16).
   * *Why:* ceremony on routine work wastes the user's time and, by second-guessing, can make routine output worse;
     rigour pays where errors are expensive.
   * *Trade-off:* the agent must judge the stakes and can misjudge them; when unsure, treat the task as the more
@@ -450,8 +452,9 @@ work may have drifted from its question, or you consider investing in a new idea
 * `AGT-LOOP-005` **Fix predictions before the pilot**: the predicted direction and rough size of the effect, the
   decision rule ("if the pilot shows X, continue; if Y, stop"), and the choices that could otherwise be tuned on
   the outcome (thresholds, subsets, parameters) [Simmons 2011†]. Record them in the decisions log or in
-  `PROJECT_SCOPE.md` (`STATISTICS_GUIDELINES.md` §1, design before analysis). Later changes are appended as dated
-  deviations, never edited into the original.
+  `PROJECT_SCOPE.md` (`STATISTICS_GUIDELINES.md` §1, `STAT-DES-009`, `STAT-DES-011`). Pilots decide feasibility, not
+  the effect size for a power calculation (`STAT-DES-012`). Later changes are appended as dated deviations, never
+  edited into the original.
 * `AGT-LOOP-006` **After three failed attempts at the same problem, stop and question the approach.** When each
   fix reveals a new problem elsewhere, or needs ever larger changes, the setup (the design, the data model, the
   structure of the pipeline) is the likely fault; say so, with the attempts as evidence, and discuss it with the
@@ -675,4 +678,5 @@ batches, confidential material, delegation models, design documents, plans or an
    of batches (§8) are kept.
 6. `AGT-REP-006` **Logbook:** The logbook outside the project, if one is kept (§11, `AGT-SESS-007`): its location, the
    project's identifier in it, and whether sessions write to it directly or through handoffs (`AGT-SESS-008`).
-   Name it also in `AGENTS.md`, which every session reads.
+   Keep it only in `PROJECT_CONTEXT.md` (which every session reads first via `AGENTS.md`); do not duplicate it in
+   `AGENTS.md` (`CODING_GUIDELINES.md` §2).

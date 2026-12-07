@@ -208,6 +208,8 @@ def run_deseq2(
         values, or a level is absent.
     """
     variable, tested, reference = contrast
+    if lfc_null < 0:
+        raise ValueError(f"lfc_null must be non-negative, got {lfc_null}")
     if counts.shape[1] == 0:
         raise ValueError("no genes to test: the gene filter kept none")
     integer_counts = validated_counts(counts, allow_non_integer)

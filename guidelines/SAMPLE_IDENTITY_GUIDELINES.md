@@ -1,6 +1,6 @@
 # Sample identity and duplicate detection guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.0.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.0.1 (2026-12-06)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys point to `OMICS_REFERENCES.md`; keys with a
 > dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by ***Why***, ***Trade-off*** and
@@ -67,8 +67,8 @@ correlate expression, compare metadata or accessions, or two samples look identi
     tissue are highly correlated; a fixed cut-off (e.g. $r > 0.99$) fails across tissues. Chance near-identical
     samples ("doppelgängers") also exist and inflate machine-learning evaluations when they fall in both training and
     test sets [Wang 2022].
-  * *Trade-off / Deviate when:* expression **cannot establish identity**; it only nominates pairs. Identity is decided
-    by genotype (§4).
+  * *Trade-off:* expression **cannot establish identity**; it only nominates pairs.
+  * *Deviate when:* deciding identity; always confirm nominated pairs by genotype (§4, genotype fingerprints).
 * `ID-DUP-003` **Check metadata in parallel**: identical read counts, read names, flowcell or lane identifiers, or
   submission accessions pointing to the same run.
 * `ID-DUP-004` **Re-deposited libraries** (the same library under several accessions, e.g. in more than one SubSeries of a GEO

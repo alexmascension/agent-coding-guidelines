@@ -14,8 +14,8 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | File | Scope | Status |
 |---|---|---|
 | `guidelines/CODING_GUIDELINES.md` | Code, data, provenance, deposits in public archives, licensing, reproducibility, testing, project documentation and human reading routes (`AGENTS.md`, `PROJECT_CONTEXT.md`, `CODE_MAP.md`) | stable |
-| `guidelines/AGENTIC_GUIDELINES.md` | Agent working discipline: scope, evidence, verification, claims, decisions, unattended batches, delegation, confidential material, handoffs, iteration | new |
-| `guidelines/MANUSCRIPT_GUIDELINES.md` | Manuscripts built on the analyses: traceability of figures, tables and numbers, claims, citations, pre-submission review, revisions, writing | new |
+| `guidelines/AGENTIC_GUIDELINES.md` | Agent working discipline: scope, evidence, verification, claims, decisions, unattended batches, delegation, confidential material, handoffs, iteration | stable |
+| `guidelines/MANUSCRIPT_GUIDELINES.md` | Manuscripts built on the analyses: traceability of figures, tables and numbers, claims, citations, pre-submission review, revisions, writing | stable |
 | `guidelines/STATISTICS_GUIDELINES.md` | Design, test choice, multiple testing, resampling, reporting | stable |
 | `guidelines/RNASEQ_BULK_GUIDELINES.md` | Bulk RNA-seq from reads to differential expression and enrichment | stable |
 | `guidelines/SCRNASEQ_GUIDELINES.md` | Single-cell and single-nucleus RNA-seq (10x, STARsolo, scverse) | stable |
@@ -24,18 +24,16 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `guidelines/SEX_INFERENCE_GUIDELINES.md` | Sex-chromosome complement from expression; reference routing | stable |
 | `guidelines/SAMPLE_IDENTITY_GUIDELINES.md` | Duplicates, swaps, mixtures, genotype fingerprints | stable |
 | `guidelines/DECONVOLUTION_GUIDELINES.md` | Cell-type composition of bulk samples | stable |
-| `guidelines/HPC_GUIDELINES.md` | Shared clusters with Slurm: storage roles, staging and promotion, containers, jobs, agents on clusters | new |
-| `guidelines/MICROBIAL_PROFILING_GUIDELINES.md` | Taxonomic profiling of the non-host reads left over from host RNA-seq: protocols, controls, host removal, databases, profilers and parameter tiers, consensus, contaminants, statistics | new |
+| `guidelines/HPC_GUIDELINES.md` | Shared clusters with Slurm: storage roles, staging and promotion, containers, jobs, agents on clusters | stable |
+| `guidelines/MICROBIAL_PROFILING_GUIDELINES.md` | Taxonomic profiling of the non-host reads left over from host RNA-seq: protocols, controls, host removal, databases, profilers and parameter tiers, consensus, contaminants, statistics | stable |
 | `guidelines/hpc_sites/` | Site profiles (facts of one cluster, dated): `DIPC_HYPERION.md` | — |
 | `guidelines/FIGURE_GUIDELINES.md` | Figures | planned |
-| `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`: references with keys used in the guides | — |
-| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.14.0 |
-| `templates/CODE_MAP.template.md` | Adaptable human reading guide: dependencies, walkthrough and common edits | new |
-| `references/MAINTAINABILITY_REFERENCES.md` | Sources and adaptation notes for readable Python and notebooks | new |
+| `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`, `MAINTAINABILITY_REFERENCES.md`, `SOURCE_REPOS.toml` (maintenance only) | — |
+| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.14.1 |
+| `templates/CODE_MAP.template.md` | Adaptable human reading guide: dependencies, walkthrough and common edits | stable |
 | `CHANGELOG.md` | Changes per guide (semantic versioning per file) | — |
 | `TODO.md` | Planned work not yet in the guides, recipes or tooling | — |
 | `RULE_IDS.tsv` | Registry of rule identifiers (active and retired) | — |
-| `references/SOURCE_REPOS.toml` | Upstream repositories the guides adapt: commit last reviewed, files followed and where each was adapted (maintenance only; not copied into projects) | — |
 
 Scope: human and mouse; bulk RNA-seq, sc/snRNA-seq, spatial transcriptomics; microbial reads left over from host
 RNA-seq (not metagenomics). Python first (scverse); R through
@@ -44,19 +42,22 @@ TCR/BCR.
 
 ## Use in a project
 
-1. Copy `guidelines/CODING_GUIDELINES.md` and the domain guides the project needs, **verbatim**, into `guidelines/`
-   at the project root; for clusters, the site profile into `guidelines/hpc_sites/`; the reference files from
-   `references/` into `guidelines/references/` (`CODING_GUIDELINES.md` §0, `CODE-USE-001`):
+1. Copy `guidelines/CODING_GUIDELINES.md`, `guidelines/AGENTIC_GUIDELINES.md` and the domain guides the project
+   needs (plus any companion guides they cite), **verbatim**, into `guidelines/` at the project root; for clusters,
+   the site profile into `guidelines/hpc_sites/`; and the `*_REFERENCES.md` files from `references/` into
+   `guidelines/references/` (copy `*_REFERENCES.bib` only if writing a manuscript; `CODING_GUIDELINES.md` §0,
+   `CODE-USE-001`):
 
    ```bash
    UPSTREAM=/path/to/agent-coding-guidelines   # a clone at a pinned commit
    mkdir -p guidelines/references
    cp "$UPSTREAM"/guidelines/{CODING,AGENTIC,STATISTICS,SCRNASEQ}_GUIDELINES.md guidelines/
-   cp "$UPSTREAM"/references/*_REFERENCES.* guidelines/references/
+   cp "$UPSTREAM"/references/*_REFERENCES.md guidelines/references/
    mkdir -p guidelines/hpc_sites && cp "$UPSTREAM"/guidelines/hpc_sites/DIPC_HYPERION.md guidelines/hpc_sites/  # clusters only
    cp "$UPSTREAM"/tools/build_core.py guidelines/
    ```
-2. Create `AGENTS.md` (entry point for agents; `CLAUDE.md` may contain `@AGENTS.md`) and `PROJECT_CONTEXT.md` with
+2. Create `AGENTS.md` (entry point for agents; add one-line pointers such as `CLAUDE.md` with `@AGENTS.md` or
+   `GEMINI.md` with `@./AGENTS.md`) and `PROJECT_CONTEXT.md` with
    the structure of `CODING_GUIDELINES.md` §2. Adaptations go to *Overrides* in `PROJECT_CONTEXT.md`, never into the
    copied guides; *Overrides* starts with the list of adopted guides and their versions, and refers to rules by
    their stable identifier (e.g. `SC-QC-003`; registry in `RULE_IDS.tsv`).
@@ -64,8 +65,9 @@ TCR/BCR.
    [`templates/CODE_MAP.template.md`](templates/CODE_MAP.template.md) into `CODE_MAP.md`, or put a short route in
    the README for a small project. Link it from the README and `PROJECT_CONTEXT.md`; verify its paths and examples.
    The template is adapted to the project, unlike the verbatim guidelines.
-3. Generate the reading tiers that `AGENTS.md` points to (`CODING_GUIDELINES.md` `CODE-USE-009`): the core read
-   before any work, the router with one line per section, and a compact view per guide.
+3. Generate the reading tiers that `AGENTS.md` points to (`CODING_GUIDELINES.md` `CODE-USE-009`): the rationale-stripped
+   core read before any work, the level-1 guide router (`ROUTER.md`), per-guide level-2 routers (`<GUIDE>.router.md`
+   with line ranges, token estimates and `###` subsections for large sections), and a compact view per guide.
 
    ```bash
    python guidelines/build_core.py            # writes guidelines/routing/ from guidelines/ and PROJECT_CONTEXT.md
@@ -98,11 +100,14 @@ The pre-commit hooks run `tools/rule_ids.py assign` and `check` (identifiers and
 `tools/check_guides.py` (citation keys, cross-references, recipe paths, versions) and `tools/check_versions.py`
 (a changed guide bumps its version and has a `CHANGELOG.md` entry, `CODE-USE-007`).
 
-`tools/build_core.py` (copied into projects, *Use in a project*, step 3) generates the reading tiers of a set of guides: `CORE.md` (sections whose *Read when* line
-starts with `always`, and rules whose first sub-item is `*Read when:* always.`), `ROUTER.md` (one line per other
-section with its *Read when*) and a compact view per guide (identifier, headline, *Deviate when*), marking the rules
-cited in the *Overrides* of `PROJECT_CONTEXT.md`. It is meant to run in an adopting project, where `--check` fails
-when the files in `guidelines/routing/` are stale; here `guidelines/routing/` is ignored by git.
+`tools/build_core.py` (copied into projects, *Use in a project*, step 3) generates the reading tiers of a set of guides:
+`CORE.md` (normative text of sections whose *Read when* line starts with `always` and rules whose first sub-item is
+`*Read when:* always.`, stripped of rationale with source line ranges), `ROUTER.md` (level 1: one line per adopted
+guide), `<GUIDE>.router.md` (level 2: one line per non-core section with line ranges, token counts and `###` subsection
+ranges for sections above ~1,500 tokens), and `<GUIDE>.compact.md` (identifier, headline, *Deviate when* / *Scope*),
+marking rules cited in the *Overrides* of `PROJECT_CONTEXT.md`. `tools/lookup_rule.py <ID | GUIDE §N>` fetches a single
+rule or section with its exact line range without reading a whole guide. `guidelines/routing/` is ignored by git here;
+in an adopting project, `--check` fails when `guidelines/routing/` is stale.
 
 CI (`.github/workflows/ci.yml`) runs on pushes to `main`, pull requests, weekly and on demand:
 
@@ -110,10 +115,11 @@ CI (`.github/workflows/ci.yml`) runs on pushes to `main`, pull requests, weekly 
 |---|---|---|
 | Guides and lint | always | the pre-commit hooks on all files; version and changelog check against the previous commit |
 | Recipes (Python 3.12, 3.13, 3.14) | a file under `recipes/` or `tools/`, `pyproject.toml` or the CI changed | `pytest -m "not r"` (recipe and tool tests) |
-| Install from the built wheel | as above | install in a clean environment; import and package data (R scripts) |
+| Install from the built wheel | as above | install in a clean environment; import and package data (R scripts and `.tsv` data) |
 | Recipes backed by R | an `*.R` file changed, or a file that depends on R (`tools/ci_scope.py`) | R with scran, scDblFinder, tximport, DESeq2; `pytest -m r`, where a skip is a failure |
 
-`tools/ci_scope.py` decides the last two: a file depends on R when it calls R or names an R script, when a test
+`tools/ci_scope.py` decides the last three jobs (`python` gates the Python test matrix and the wheel check; `r` gates
+the R-backed job): a file depends on R when it calls R or names an R script or `RECIPES_REQUIRE_R`, when a test
 marked `r` uses it, or when such a file imports it; it checks the files before and after the change, so adding or
 removing a call to R also triggers the R job. Scheduled and manual runs run every job.
 

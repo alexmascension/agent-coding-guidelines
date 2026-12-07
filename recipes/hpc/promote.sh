@@ -10,7 +10,8 @@
 # next and its checksum appended to MANIFEST.sha256: `sha256sum -c MANIFEST.sha256` in the promoted
 # directory checks every file. The copy goes to a temporary directory next to the destination, is renamed
 # once verified, and is made read-only.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "ERROR line ${LINENO}: ${BASH_COMMAND} (exit $?)" >&2' ERR
 usage() { sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 case "${1:-}" in -h | --help) usage; exit 0 ;; esac

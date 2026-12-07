@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.0 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.1 (2026-12-06)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -277,8 +277,8 @@ cells that remain, and its layer from normalization (§5) onwards.
      that each capture keeps every barcode that left cell calling, and record any barcode lost with the step that
      removed it;
   2. review with the recipes: what each filter removes per cluster (`SC-QC-015`), doublet clusters (`SC-QC-010`),
-     nuclear fraction (`SC-QC-002`), mitochondrial fraction on the logit scale with a floor (`SC-QC-003`), Scrublet
-     threshold per capture (`SC-QC-013`);
+     nuclear fraction (`SC-QC-002`), mitochondrial fraction on the logit scale with a floor (`SC-QC-003`), Gaussian
+     mixture QC for bimodal captures (`SC-QC-017`), Scrublet threshold per capture (`SC-QC-013`);
   3. second pass on the cells kept, with the filters disabled as in the first pass, through integration and
      clustering; then principal components and clustering stability (§6, §8) on its output.
 
@@ -391,8 +391,9 @@ cells that remain, and its layer from normalization (§5) onwards.
     mixture does not replace the per-population check of `SC-QC-015`. On matrices filtered upstream (a minimum of
     counts or genes, e.g. public filtered matrices) the lower tail is truncated: a Gaussian component overestimates it
     and flagged cells accumulate at the filter floor. A real population lighter than the minimum weight, or broader
-    than twice the heaviest, is treated as outlying cells: in an outer position its cells are flagged, so check
-    `SC-QC-015` before removing them. With a third population between the two modes, the mixture can merge it with
+    than twice the heaviest, is treated as outlying cells: in an outer position its cells are flagged, so audit what
+    the lower tail removes per cluster (`SC-QC-015`) when a minor real population is suspected, before finalizing
+    removal. With a third population between the two modes, the mixture can merge it with
     another and flag fewer low-quality cells (as few as 2 of 60 in the simulations above). $k$, the component grid,
     the minimum weight, the spread ratio and the seed are project parameters, recorded with the run.
   * Recipe: `mixture_outlier_flags` and `plot_mixture_qc` in `recipes/scrnaseq/qc.py`.
@@ -428,8 +429,8 @@ cells that remain, and its layer from normalization (§5) onwards.
 * `SC-QC-007` **MUST NOT filter cells by the expression of markers of the hypothesis being tested.**
 
 * `SC-QC-008` **Recipe for §4.1–4.2: `recipes/scrnaseq/qc.py`** (gene groups from the GTF chromosome, nuclear fraction, per-capture
-  MAD flags with the thresholds used per capture, mitochondrial fraction on the logit scale with an optional floor,
-  top-20-gene fraction, flagged fraction per cluster).
+  MAD flags with the thresholds used per capture, Gaussian mixture flags for bimodal captures `SC-QC-017`,
+  mitochondrial fraction on the logit scale with an optional floor, top-20-gene fraction, flagged fraction per cluster).
 
 ### 4.3 Doublets
 
@@ -752,7 +753,7 @@ interpret DE genes, pick genes for validation, or test detection, variability or
 * `SC-DE-008` **The number of DE genes per cell type is not a measure of how strongly each cell type responds.** It
   depends on the number of donors with that cell type, the cells per donor and the UMIs per cell. Before comparing
   cell types (or studies) by their number of DE genes, report these three quantities per cell type, and compare at
-  matched depth (cells subsampled per donor and UMIs downsampled multinomially to the shallowest cell type) or compare
+  matched depth (cells subsampled per donor and UMIs binomially thinned to the shallowest cell type) or compare
   effect-size estimates with their intervals.
   * *Why:* reducing astrocyte data to the cells per donor and UMIs per cell of microglia removed about 55% of the DE
     genes found by DESeq2 and edgeR, while limma-voom became unstable and reported more than five times as many; and a
@@ -950,7 +951,7 @@ commit (`CODE-PIPE-005`).
 
 ```yaml
 ambient_correction: cellbender          # SC-QC-001
-use_ambient_corrected_counts: true      # SC-DATA-004; doublets on CellBender counts: SC-QC-012, Deviate when
+use_ambient_corrected_counts: true      # SC-DATA-004; doublets on CellBender counts: SC-QC-012, Deviate when (record in PROJECT_CONTEXT.md)
 doublet_detection: scrublet,scdblfinder # SC-QC-009
 doublet_removal: false                  # SC-QC-010 (flag first)
 normalization_method: scran             # SC-NORM-001

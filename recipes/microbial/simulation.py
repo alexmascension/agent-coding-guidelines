@@ -123,7 +123,7 @@ def write_readcount_file(counts: pd.DataFrame, path: Path, paired: bool = True) 
     """Write the ``--readcount_file`` of InSilicoSeq (reads per record; 2 per pair)."""
     factor = 2 if paired else 1
     lines = [f"{r}\t{n * factor}" for r, n in zip(counts["record"], counts["reads"], strict=True)]
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
@@ -209,7 +209,9 @@ def run_tool(command: list[str], timeout: float | None = None) -> str:
 
 
 def _open(path: Path, mode: str = "rt"):
-    return gzip.open(path, mode) if str(path).endswith(".gz") else open(path, mode)
+    if str(path).endswith(".gz"):
+        return gzip.open(path, mode, encoding="utf-8")
+    return open(path, mode, encoding="utf-8")
 
 
 def _records(path: Path) -> Iterator[list[str]]:
@@ -219,7 +221,12 @@ def _records(path: Path) -> Iterator[list[str]]:
             record = [handle.readline() for _ in range(4)]
             if not record[0]:
                 return
-            if not record[3] or not record[0].startswith("@") or not record[2].startswith("+"):
+            if (
+                not record[3]
+                or not record[0].startswith("@")
+                or not record[2].startswith("+")
+                or len(record[1].rstrip("\r\n")) != len(record[3].rstrip("\r\n"))
+            ):
                 raise ValueError(f"{path}: malformed FASTQ record {record[0].strip()!r}")
             yield record
 
@@ -255,7 +262,7 @@ def spike_into_host(
     rng = np.random.default_rng(seed)
     reservoir: list[tuple[list[str], list[str]]] = []
     seen = 0
-    pairs = zip(_records(host[0]), _records(host[1]), strict=False)
+    pairs = zip(_records(host[0]), _records(host[1]), strict=True)
     for first, second in pairs:
         if not _pair_names(first[0], second[0]):
             raise ValueError(f"host files out of step at {first[0].strip()!r}")

@@ -134,6 +134,16 @@ def test_spike_into_host_draws_pairs_and_keeps_mates_in_step(tmp_path, caplog):
     bad = (host[0], _fastq(tmp_path / "bad.fq", [f"x{i}/2" for i in range(50)]))
     with pytest.raises(ValueError, match="out of step"):
         spike_into_host(simulated, bad, 10, out)
+    truncated = (host[0], _fastq(tmp_path / "short.fq", [f"h{i}/2" for i in range(40)]))
+    with pytest.raises(ValueError):
+        spike_into_host(simulated, truncated, 10, out)
+
+
+def test_simulated_truth_rejects_mismatched_seq_and_qual_lengths(tmp_path):
+    bad_qual = tmp_path / "bad_qual.fq"
+    bad_qual.write_text("@tax_1_cds_0_0/1\nACGT\n+\nII\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="malformed"):
+        simulated_truth(bad_qual, SOURCES)
 
 
 def test_simulated_truth_parses_records_with_underscores_and_refuses_unknown_reads(tmp_path):

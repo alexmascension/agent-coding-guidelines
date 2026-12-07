@@ -1,6 +1,6 @@
 # Sex inference guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.1 (2026-12-04)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.2 (2026-12-06)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Olney 2020]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by its
@@ -51,7 +51,7 @@ tissue, or compute the homolog ratio $Y/(X+Y)$.
   * *Limits:* *XIST* is also expressed with more than one X (e.g. XXY) and in some tumours of male patients (e.g.
     testicular germ-cell tumours); *XIST* in a sample with Y signal is a reason for review (`XIST+Y+`, §5), not
     proof of a swap.
-  * *Deviate when:* do not add other X-linked genes as female markers. No other adult X gene is XX-specific; genes
+  * *Note:* do not add other X-linked genes as female markers. No other adult X gene is XX-specific; genes
     that escape X inactivation (*KDM5C*, *KDM6A*, *DDX3X*, *ZFX*, *EIF1AX*) are only modestly higher in XX and overlap
     between sexes [Tukiainen 2017; Oliva 2020].
 * `SEX-MARK-002` **Male-specific signal: broadly expressed male-specific region of Y (MSY) genes**, summed. Human: *RPS4Y1*,
@@ -135,9 +135,9 @@ flag a possible mixture, or report how close calls are to thresholds.
   the same idea applied to microarrays [Buckberry 2014].
   * *Why:* absolute levels depend on tissue, protocol and depth, so a fixed threshold that works in blood fails in
     brain.
-  * *Trade-off / Deviate when:* a data-driven split needs both groups present in reasonable numbers. With a single-sex
-    cohort, a strongly unbalanced cohort, or fewer than about 20 samples, use thresholds calibrated on samples of known
-    sex processed the same way, and say so.
+  * *Trade-off:* a data-driven split needs both groups present in reasonable numbers.
+  * *Deviate when:* with a single-sex cohort, a strongly unbalanced cohort, or fewer than about 20 samples, use
+    thresholds calibrated on samples of known sex processed the same way, and say so.
 * `SEX-THR-002` **Y presence requires both** absolute Y signal above threshold **and** a median homolog ratio above a minimum (e.g.
   $r \ge 0.10$).
   * *Why:* requiring both avoids calling Y from mapping noise in XX samples.

@@ -19,6 +19,8 @@ exceed the reads of the last step; all counts are non-negative integers.
 import numpy as np
 import pandas as pd
 
+INT64_LIMIT = 2.0**63  # smallest float that does not fit in int64
+
 
 class QCInvariantError(ValueError):
     """Raised when the host-removal QC table violates an invariant."""
@@ -46,9 +48,18 @@ def qc_problems(steps: pd.DataFrame, step_order: list[str], profilers: pd.DataFr
         if (
             not np.all(np.isfinite(values))
             or (values < 0).any()
-            or not np.allclose(values, np.round(values))
+            or np.any(values >= INT64_LIMIT)
+            or np.any(values != np.round(values))
         ):
             problems.append(f"{columns} must be non-negative integers")
+    if steps.duplicated(["sample", "step"]).any():
+        dups = steps.loc[steps.duplicated(["sample", "step"]), ["sample", "step"]].values.tolist()
+        problems.append(f"steps has duplicate (sample, step) rows: {dups[:5]}")
+    if profilers.duplicated(["sample", "profiler"]).any():
+        dups = profilers.loc[
+            profilers.duplicated(["sample", "profiler"]), ["sample", "profiler"]
+        ].values.tolist()
+        problems.append(f"profilers has duplicate (sample, profiler) rows: {dups[:5]}")
     unknown = set(steps["step"]) - set(step_order)
     if unknown:
         problems.append(f"steps not in step_order: {sorted(unknown)}")
@@ -71,6 +82,9 @@ def qc_problems(steps: pd.DataFrame, step_order: list[str], profilers: pd.DataFr
             f"{row['sample']}/{row['profiler']}: host + nonhost + unclassified = {total[idx]:.0f} "
             f"!= input_reads = {row['input_reads']:.0f}"
         )
+    unmatched = sorted(set(profilers["sample"]) - set(steps["sample"]))
+    if unmatched:
+        problems.append(f"profilers contains samples absent from steps: {unmatched[:5]}")
     last = wide.reindex(columns=step_order).iloc[:, -1] if step_order else pd.Series(dtype=float)
     for _, row in profilers.iterrows():
         limit = last.get(row["sample"], np.nan)

@@ -1,0 +1,5 @@
+# Keep default agent searches focused on active guidelines, recipes and tools.
+# These files remain tracked in git and readable directly when needed.
+references/*.bib
+CHANGELOG.md
+RULE_IDS.tsv

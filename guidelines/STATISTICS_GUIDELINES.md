@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.0 (2026-12-03)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.1 (2026-12-06)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -134,8 +134,9 @@ computes.
   threshold), applied blindly to all groups, and reported with the number of units removed.
   MUST NOT remove points because they weaken an effect.
   * *Trade-off:* a fixed rule may keep a few bad points or remove a few good ones; that is preferable to a decision
-    that depends on the result. *Deviate when:* a measurement is demonstrably erroneous (documented technical
-    failure); remove it and record the reason.
+    that depends on the result.
+  * *Deviate when:* a measurement is demonstrably erroneous (documented technical failure); remove it and record the
+    reason.
 * `STAT-EXPL-005` **MUST NOT choose a transformation or delete data after looking at the results, to pass a
   normality test or to reach significance.** Choose a model that fits the data type instead (§3, model choice). A
   transformation chosen in advance for the estimand and the data type (e.g. log for multiplicative effects, as in the
@@ -352,6 +353,9 @@ inspect a p-value histogram.
   "BY-adjusted p", "Storey q-value") and state the method. A Storey q-value uses an estimate of the proportion of
   true nulls ($\pi_0$) and in general differs from the BH-adjusted p of the same p-values [Storey 2003]; they are
   different numbers, not two names for one.
+  * *Deviate when:* a machine-readable recipe schema defines a fixed column name such as `p_adjusted`
+    (`RNASEQ_BULK_GUIDELINES.md`, `BULK-DE-006`); record the procedure in the table metadata and label the column by
+    procedure in reports or whenever a table holds more than one adjustment method.
 
 ## 8. Effect sizes and uncertainty
 
