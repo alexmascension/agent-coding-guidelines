@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.1 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.1.0 (2026-12-07)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -149,8 +149,9 @@ computes.
 ## 3. Choosing the model
 
 *Read when:* you choose a test or model for a response (continuous, counts, binary, proportions, ordinal, survival,
-compositions), check assumptions or residuals, compare groups with t-tests or rank tests, split a continuous variable,
-add baseline, interaction or categorical terms, or see Wald, likelihood-ratio and score tests differ.
+compositions), check assumptions, residuals or Q–Q plots, compare groups with t-tests, rank tests or full-distribution
+CDF tests (Anderson–Darling, Cramér–von Mises, Kolmogorov–Smirnov), split a continuous variable, add baseline,
+interaction or categorical terms, or see Wald, likelihood-ratio and score tests differ.
 
 ### 3.1 Principle: tests are models
 
@@ -166,7 +167,9 @@ add baseline, interaction or categorical terms, or see Wald, likelihood-ratio an
     *Deviate when:* a simple two-group comparison without covariates; the Welch t-test is already the right model.
 * `STAT-MOD-002` **The assumptions concern the residuals, not the raw data.** For a linear model: residuals
   independent, with roughly constant variance, and (for small $n$) roughly normal. Check them with
-  residual plots, not with a normality test of the raw values.
+  residual plots (e.g. residual-vs-fitted and Q–Q plots; when adding confidence bands to a normal Q–Q plot, prefer
+  tail-sensitive simultaneous bands [Aldor-Noiman 2013] over Kolmogorov–Smirnov bands, which are too wide in the
+  tails), not with a normality test of the raw values.
 * `STAT-MOD-003` **When an assumption fails, change the model, not the test family.** See the table in §3.2
   (data type to model).
 
@@ -245,6 +248,25 @@ add baseline, interaction or categorical terms, or see Wald, likelihood-ratio an
   differences with respect to it.
   * *Why:* software picks the reference level alphabetically by default; a change in level names silently changes
     the meaning of every coefficient.
+* `STAT-MOD-012` **Comparing full empirical distributions: prefer Anderson–Darling by default over Kolmogorov–Smirnov.** When the
+  hypothesis is whether two or more independent samples share the same distribution—or whether one sample matches a
+  reference distribution—rather than a location or stochastic-dominance question (`STAT-MOD-006`), use the
+  Anderson–Darling test by default [Scholz 1987; Engmann 2011] (or Cramér–von Mises when tail weighting is not
+  wanted) instead of Kolmogorov–Smirnov.
+  * In Python (`scipy.stats.anderson_ksamp`), pass `method=scipy.stats.PermutationMethod(...)` (`STAT-RES-003`)
+    because its asymptotic p-values are clipped to $[0.001, 0.25]$; when permutations are impractical,
+    `scipy.stats.cramervonmises_2samp` computes unclipped p-values directly.
+  * For one-sample goodness-of-fit where parameters are estimated from the data (composite null), MUST NOT use the
+    standard Kolmogorov–Smirnov p-value: use Anderson–Darling with parameter-estimated critical values
+    (`scipy.stats.anderson`), Lilliefors, or a parametric bootstrap.
+  * MUST NOT use EDF/CDF tests as a preliminary normality test to choose a model (`STAT-MOD-005`) or on dependent
+    observations pooled across experimental units (`STAT-HIER-001`; for single-cell distribution shape across donors,
+    see `SCRNASEQ_GUIDELINES.md` §10, `SC-DE-013`).
+  * *Why:* Kolmogorov–Smirnov checks only the single maximum vertical distance between CDFs and has low power in the
+    tails; Cramér–von Mises integrates squared differences across the whole CDF, and Anderson–Darling weights the
+    tails, yielding higher power across location, scale, shape and tail departures [Engmann 2011; Scholz 1987].
+  * *Deviate when:* the hypothesis is specifically the maximum vertical CDF distance ($L_\infty$), or comparability
+    with a prior benchmark requires Kolmogorov–Smirnov; state why.
 
 ## 4. Hierarchical data and pseudoreplication
 
@@ -523,6 +545,7 @@ permutation counts or seeds.
 | Ordinal outcomes | `statsmodels.miscmodels.ordinal_model.OrderedModel` | |
 | Welch t-test | `scipy.stats.ttest_ind(a, b, equal_var=False)` | |
 | Rank tests | `scipy.stats.mannwhitneyu`, `scipy.stats.brunnermunzel`, `scipy.stats.kruskal` | Interpret as in §3.3 (rank tests, `STAT-MOD-006`); the `kruskal` docstring states a null of equal medians, a reading that holds only under a shift model. When the groups do not overlap, `brunnermunzel` returns `nan` (`0.0` with `distribution="normal"`; SciPy 1.17.1); do not report either as a p-value. |
+| Full-distribution (EDF/CDF) tests | `scipy.stats.anderson_ksamp`, `scipy.stats.cramervonmises_2samp`, `scipy.stats.anderson` | Prefer Anderson–Darling by default (`STAT-MOD-012`); pass `method=scipy.stats.PermutationMethod(...)` to `anderson_ksamp` so p-values are not clipped to `[0.001, 0.25]` (R: `kSamples::ad.test`, `twosamples::ad_test`; tail-sensitive Q–Q bands: `qqplotr` / `qqconf`). |
 | Tukey, Dunnett | `scipy.stats.tukey_hsd`, `scipy.stats.dunnett` | |
 | Equivalence (TOST, two one-sided tests) | `statsmodels.stats.weightstats.ttost_ind` | |
 | Multiple testing (BH, BY: Benjamini-Yekutieli, Holm) | `statsmodels.stats.multitest.multipletests` | `method="fdr_bh"`, `"fdr_by"`, `"holm"`. |

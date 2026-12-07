@@ -915,6 +915,7 @@ STAT-MOD-008	active	STATISTICS_GUIDELINES.md	Randomized two-group before/after d
 STAT-MOD-009	active	STATISTICS_GUIDELINES.md	Test interactions directly.
 STAT-MOD-010	active	STATISTICS_GUIDELINES.md	Wald, likelihood-ratio (LRT) and score tests
 STAT-MOD-011	active	STATISTICS_GUIDELINES.md	Encode categorical predictors explicitly
+STAT-MOD-012	active	STATISTICS_GUIDELINES.md	Comparing full empirical distributions: prefer Anderson–Darling by default over Kolmogorov–Smirnov.
 STAT-MT-001	active	STATISTICS_GUIDELINES.md	Define the family of tests
 STAT-MT-002	active	STATISTICS_GUIDELINES.md	Default: Benjamini-Hochberg (BH) adjusted p-values
 STAT-MT-003	active	STATISTICS_GUIDELINES.md	Use family-wise control (Holm; Bonferroni) when any single false positive is costly

@@ -7,6 +7,29 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-07 (STATISTICS 3.1.0: Anderson–Darling default for EDF/CDF tests and tail-sensitive Q–Q bands)
+
+### STATISTICS_GUIDELINES.md [3.1.0]
+
+#### Added
+
+- §3.3 (`STAT-MOD-012`) and §13: set Anderson–Darling as the default full-distribution (EDF/CDF) test over
+  Kolmogorov–Smirnov (with Cramér–von Mises when tail weighting is not wanted), noting `PermutationMethod` for
+  `scipy.stats.anderson_ksamp` to avoid clipped p-values, composite-null goodness-of-fit requirements, and
+  exclusions for normality pre-testing (`STAT-MOD-005`) and dependent observations (`STAT-HIER-001`).
+
+#### Clarified
+
+- §3.1 (`STAT-MOD-002`) and §3 `*Read when:*`: noted tail-sensitive simultaneous confidence bands
+  (`[Aldor-Noiman 2013]`) for normal Q–Q plots over Kolmogorov–Smirnov bands.
+
+### STATISTICS_REFERENCES.md
+
+#### Added
+
+- `[Scholz 1987]`, `[Engmann 2011]` and `[Aldor-Noiman 2013]` (with matching BibTeX entries in
+  `STATISTICS_REFERENCES.bib`; CrossRef DOIs verified for `[Scholz 1987]` and `[Aldor-Noiman 2013]`).
+
 ## 2026-12-06 (Consistency audit, 2-level routing, ICM patterns, recipes 0.14.1)
 
 ### CODING_GUIDELINES.md [4.9.0]
