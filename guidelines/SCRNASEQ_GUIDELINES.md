@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.1 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.2 (2026-12-15)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -612,7 +612,7 @@ cells that remain, and its layer from normalization (§5) onwards.
      from the same embedding, same parameters, different seed). Default $N$ by dataset size: $N = 10$ up to 50,000
      cells, $N = 5$ up to 200,000, $N = 1$ above. With $N = 1$ the result is indicative only; say so.
   3. For each original cluster, compute the Jaccard index with its best-matching cluster in each subsample, and take
-     the median [Tang 2020; Hennig 2007]. Reading [Hennig 2007]: below 0.5 the cluster dissolves; 0.6–0.75
+     the median [Tang 2020a; Hennig 2007]. Reading [Hennig 2007]: below 0.5 the cluster dissolves; 0.6–0.75
      indicates a pattern but is doubtful; 0.75 or more is stable. The recipe labels the whole interval [0.5, 0.75) as
      `doubtful`.
   4. Choose the highest resolution at which all clusters of interest are stable.

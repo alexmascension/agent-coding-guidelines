@@ -26,6 +26,7 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `guidelines/DECONVOLUTION_GUIDELINES.md` | Cell-type composition of bulk samples | stable |
 | `guidelines/HPC_GUIDELINES.md` | Shared clusters with Slurm: storage roles, staging and promotion, containers, jobs, agents on clusters | stable |
 | `guidelines/MICROBIAL_PROFILING_GUIDELINES.md` | Taxonomic profiling of the non-host reads left over from host RNA-seq: protocols, controls, host removal, databases, profilers and parameter tiers, consensus, contaminants, statistics | stable |
+| `guidelines/RNASEQ_LONGREAD_GUIDELINES.md` | Long-read RNA-seq (ONT cDNA and direct RNA, PacBio Iso-Seq and Kinnex): design, basecalling, alignment, discovery and catalogue merging, curation, novelty and population context, quantification, DTE/DTU, targeted clinical splicing, single cell | draft |
 | `guidelines/hpc_sites/` | Site profiles (facts of one cluster, dated): `DIPC_HYPERION.md` | — |
 | `guidelines/FIGURE_GUIDELINES.md` | Figures | planned |
 | `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`, `MAINTAINABILITY_REFERENCES.md`, `SOURCE_REPOS.toml` (maintenance only) | — |

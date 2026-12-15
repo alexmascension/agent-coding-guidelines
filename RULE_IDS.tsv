@@ -498,6 +498,112 @@ ID-REP-003	active	SAMPLE_IDENTITY_GUIDELINES.md	Figures:
 ID-REP-004	active	SAMPLE_IDENTITY_GUIDELINES.md	Tool versions, site panel, and thresholds with how they were chosen.
 ID-RES-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Corrections MUST NOT be silent.
 ID-WHY-001	active	SAMPLE_IDENTITY_GUIDELINES.md	Every multi-sample dataset MUST be checked before analysis.
+LRRNA-ALN-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Align with minimap2 in spliced mode with the preset for platform and orientation, pass junctions with --junc-bed when available, and record the full command.
+LRRNA-ALN-002	active	RNASEQ_LONGREAD_GUIDELINES.md	For discovery and genome-based quantification keep primary alignments with a recorded MAPQ; keep the unfiltered BAM and report what each filter removed.
+LRRNA-ALN-003	active	RNASEQ_LONGREAD_GUIDELINES.md	For transcriptome EM quantifiers keep all alignments grouped by read name: MUST NOT filter to primary, filter by MAPQ or sort by coordinate.
+LRRNA-ALN-004	active	RNASEQ_LONGREAD_GUIDELINES.md	When the question depends on U12 introns or small exons, verify their alignments or complement minimap2.
+LRRNA-ASM-001	active	RNASEQ_LONGREAD_GUIDELINES.md	With a fixed catalogue and no discovery question, quantify against it directly; do not assemble.
+LRRNA-ASM-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Guide discovery with the project annotation; run unguided discovery only for annotation-agnostic comparisons, and say so.
+LRRNA-ASM-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Default discovery for ONT bulk: IsoQuant and StringTie (-L) per sample, filtered by abundance and merged with IsoMatch, keeping each model's provenance.
+LRRNA-ASM-004	active	RNASEQ_LONGREAD_GUIDELINES.md	With bambu, run per-sample read classes and joint discovery, set the novel discovery rate (NDR) explicitly, and document what bambu cannot discover.
+LRRNA-ASM-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Do not build an annotation from a single tool, nor run tools without error handling on deep, noisy ONT data with default settings.
+LRRNA-ASM-006	active	RNASEQ_LONGREAD_GUIDELINES.md	Merge per-sample models with IsoMatch (index, merge, classify) and record every tolerance; MUST NOT use stringtie --merge, gffcompare or TAMA for cohort merges.
+LRRNA-ASM-007	active	RNASEQ_LONGREAD_GUIDELINES.md	Declare whether reads are joined before reconstruction or per-sample models merged afterwards; replicates stay separate for inference in both cases.
+LRRNA-ASM-008	active	RNASEQ_LONGREAD_GUIDELINES.md	Use hybrid assembly (stringtie --mix) only with short reads from the same samples, and nascent mode when those short reads are rRNA-depleted.
+LRRNA-ASM-009	active	RNASEQ_LONGREAD_GUIDELINES.md	Keep mono-exonic models apart in counts and precision estimates, and out of novelty claims without end evidence and a repeat check.
+LRRNA-DE-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Run DGE, DTE and DTU as distinct analyses and report each; isoform switches can leave gene expression unchanged.
+LRRNA-DE-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Analyse counts within the framework of RNASEQ_BULK_GUIDELINES.md §7 to §9; for DTE use DESeq2, edgeR quasi-likelihood or limma-voom, not NOISeq.
+LRRNA-DE-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Include integrity, batch, flow cell, basecaller and library method as covariates, or show that they are balanced across groups.
+LRRNA-DE-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Propagate quantification uncertainty in DTE and DTU: oarfish bootstraps into edgeR divided counts, as BULK-TX-002.
+LRRNA-DE-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Treat DTU as method-dependent: pair a conservative and a sensitive method, test genes before transcripts, and report the intersection as primary.
+LRRNA-DE-006	active	RNASEQ_LONGREAD_GUIDELINES.md	Filter before DTU with recorded thresholds, keeping only genes with at least two expressed isoforms.
+LRRNA-DE-007	active	RNASEQ_LONGREAD_GUIDELINES.md	Check power before reporting DTU or pathway results; with six or fewer samples per group report them as exploratory.
+LRRNA-DE-008	active	RNASEQ_LONGREAD_GUIDELINES.md	In noisy ONT data, do not call DTU between alternative 5′ or 3′ splice sites 10 nt or less apart without orthogonal support.
+LRRNA-DE-009	active	RNASEQ_LONGREAD_GUIDELINES.md	For enrichment, test detection against gene length in the data before applying a short-read length correction such as goseq.
+LRRNA-DES-001	active	RNASEQ_LONGREAD_GUIDELINES.md	State the objective and the unit of interest before choosing protocol, depth and tools: genes, intron chains, transcript ends, full-length isoforms or events.
+LRRNA-DES-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Replicate biologically with at least three donors or independent cultures per group; a structure seen in a single sample is a candidate, not a finding.
+LRRNA-DES-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Choose the protocol for the objective, record kit, chemistry and PCR conditions exactly, and state the protocol's known biases.
+LRRNA-DES-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Plan depth from the objective and check it with saturation curves (downsampling); published depths belong to their designs and guarantee nothing.
+LRRNA-DES-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Record RNA integrity, postmortem interval, batches and cDNA size, and match or model them before attributing isoform diversity or novel junctions to a conditio…
+LRRNA-DES-006	active	RNASEQ_LONGREAD_GUIDELINES.md	Add spike-ins to every library when accuracy, length bias or detection will be assessed; use each control only for what it measures.
+LRRNA-DES-007	active	RNASEQ_LONGREAD_GUIDELINES.md	Multiplex with barcodes and distribute groups across flow cells and runs; pool equimolarly after requantifying cDNA, and record each run.
+LRRNA-DES-008	active	RNASEQ_LONGREAD_GUIDELINES.md	Run a pilot spanning batches, integrity and depth before fixing tools or thresholds as project defaults.
+LRRNA-DRNA-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Estimate tails with Dorado --estimate-poly-a (0.9.0 or later) and summarize each isoform's tails by their density mode (maxpeak) over at least 100 reads.
+LRRNA-DRNA-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Exclude failed, zero and ceiling tail estimates, and do not read tails near the detection floor as deadenylation.
+LRRNA-DRNA-003	active	RNASEQ_LONGREAD_GUIDELINES.md	MUST NOT transfer RNA002 heuristics for modifications (U-to-C mismatches) to RNA004 data.
+LRRNA-DRNA-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Before reporting modified sites, mask genomic variants, subtract the false-positive rate of an in vitro transcribed control, and set coverage and occupancy min…
+LRRNA-DRNA-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Report each modification type with its maturity: m6A and pseudouridine with IVT controls; m5C, inosine and 2′-O-methylation only with orthogonal validation.
+LRRNA-FUN-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Annotate ORFs, CDS, UTRs, Kozak context, uORFs and NMD into the GTF with ORFannotate (or SQANTI3's ORF prediction), recording the CPAT model and cut-off.
+LRRNA-FUN-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Keep predicted consequence, evidence of translation and experimental function as separate claims.
+LRRNA-FUN-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Rank isoforms within genes by normalized full-length reads (NFLR) and PSQAN categories; never use NFLR alone for differential expression.
+LRRNA-FUN-004	active	RNASEQ_LONGREAD_GUIDELINES.md	For each priority gene, show absolute reads, within-gene fraction, threshold sensitivity, exon structure with MANE highlighted, junctions, ends and per-donor s…
+LRRNA-FUN-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Before using a mouse model for a human isoform, check that a supported counterpart exists in the relevant mouse tissue.
+LRRNA-IQC-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Classify models with SQANTI categories, and audit filtered or priority sets with SQANTI3 QC using all available orthogonal evidence; record tool, version and f…
+LRRNA-IQC-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Flag technical artefacts with recorded thresholds and keep flagged models apart.
+LRRNA-IQC-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Handle terminal poly(A/T) stretches in assembly explicitly, and record the rule applied.
+LRRNA-IQC-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Use the SQANTI3 rules filter by default and its machine-learning filter only with 250 true positives and 250 true negatives; match stringency to the objective.
+LRRNA-IQC-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Run SQANTI3 rescue with the same filter, and count models entering and leaving each step by structural category.
+LRRNA-IQC-006	active	RNASEQ_LONGREAD_GUIDELINES.md	Treat low-support novel partial junctions as splicing noise until recurrence or orthogonal evidence shows otherwise.
+LRRNA-IQC-007	active	RNASEQ_LONGREAD_GUIDELINES.md	Choose expression and reproducibility filters from the data, show the sensitivity of results to them, and keep subgroup-restricted candidates apart.
+LRRNA-LOC-001	active	RNASEQ_LONGREAD_GUIDELINES.md	At gene–pseudogene and paralog loci, compare long- and short-read quantification and measure the effect of MAPQ filtering before reporting.
+LRRNA-LOC-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Flag novel transcripts rich in repeats or transposable elements, and mono-exonic models overlapping them.
+LRRNA-LOC-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Quantify spliced mitochondrial isoforms from full-length counts only, and report processing intermediates and multi-gene chains apart.
+LRRNA-LOC-004	active	RNASEQ_LONGREAD_GUIDELINES.md	For isoform-level fusions, detect breakpoints with a fusion caller, then reconstruct and quantify fusion isoforms on synthetic fusion contigs.
+LRRNA-NOV-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Never report a percentage of novel isoforms without reference and version, novelty definition, tolerances, filters and depth; report ISM models apart.
+LRRNA-NOV-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Record the evidence for each transcript end apart from the splice chain, with separate tolerances for junctions, TSS and TES.
+LRRNA-NOV-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Before calling a human isoform novel, query a population long-read index (Isopedia, IsoAtlas), excluding samples shared with the study.
+LRRNA-NOV-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Report population support in separate columns: FSM chain, FSM with 5′, 3′ or both ends, direct RNA, partial reads and junctions only.
+LRRNA-NOV-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Interpret population prevalence as recurrence among indexed samples, a context and not a filter equivalent to an allele frequency.
+LRRNA-NOV-006	active	RNASEQ_LONGREAD_GUIDELINES.md	Prioritize candidates along five separate dimensions, technical credibility first, and keep a support table; do not merge them into one score.
+LRRNA-NOV-007	active	RNASEQ_LONGREAD_GUIDELINES.md	When comparing with an external catalogue, report locus overlap, shared junctions, identical chain and end agreement separately.
+LRRNA-QUANT-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Requantify every sample against one frozen, versioned cohort catalogue with one assignment policy; MUST NOT compare abundances taken from per-sample GTFs.
+LRRNA-QUANT-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Choose the quantifier by objective; for DTE and DTU default to oarfish with the coverage model and bootstraps against the frozen catalogue.
+LRRNA-QUANT-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Keep total, unique and full-length counts apart, label each output and its ambiguous fraction, and build gene counts by summing transcripts.
+LRRNA-QUANT-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Choose length normalization by platform after checking length bias; MUST NOT apply short-read effective-length TPM to ONT counts by default.
+LRRNA-QUANT-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Make no quantitative claim below about 1–2 CPM, and report unique or full-length support for isoforms nested inside longer ones.
+LRRNA-QUANT-006	active	RNASEQ_LONGREAD_GUIDELINES.md	Do not compare abundances across protocols or platforms without modelling the protocol or platform.
+LRRNA-RAW-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Archive every run's raw signal (POD5, FAST5 or BLOW5; PacBio unaligned HiFi BAM) read-only until the project closes.
+LRRNA-RAW-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Basecall every sample of a comparison with the same Dorado version, model and pore chemistry; SUP for discovery, poly(A) and modifications; never FAST.
+LRRNA-RAW-003	active	RNASEQ_LONGREAD_GUIDELINES.md	For cDNA trimmed downstream, basecall with --no-trim; add --estimate-poly-a when tails will be used, and carry the tag to the alignment.
+LRRNA-RAW-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Preprocess reads by assay with the tool for the exact kit, and record the fractions retained, rescued and discarded.
+LRRNA-RAW-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Screen a subset of reads for contamination when sample origin or reagents are uncertain.
+LRRNA-REF-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Use one genome and one annotation release for every step: guided discovery, merging, classification, quantification and comparison with short reads.
+LRRNA-REF-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Do not mask expressed pseudogenes; partition readthrough loci with duplicated exons by genomic overlap before quantifying them.
+LRRNA-REF-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Classify against the primary annotation and against a unified annotation (GENCODE, RefSeq, CHESS) built with IsoMatch; report novelty per reference.
+LRRNA-REF-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Use MANE Select as the anchor for display and clinical description, not as the analysis catalogue.
+LRRNA-REF-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Mouse: GENCODE M on GRCm39; convert coordinates before querying resources built on GRCm38, and use mouse-specific TSS and TES evidence.
+LRRNA-REP-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Samples, library and run:
+LRRNA-REP-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Basecalling and preprocessing:
+LRRNA-REP-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Quality control:
+LRRNA-REP-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Reference and alignment:
+LRRNA-REP-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Catalogue and curation:
+LRRNA-REP-006	active	RNASEQ_LONGREAD_GUIDELINES.md	Novelty:
+LRRNA-REP-007	active	RNASEQ_LONGREAD_GUIDELINES.md	Quantification and differential analyses:
+LRRNA-REP-008	active	RNASEQ_LONGREAD_GUIDELINES.md	Function, specialized assays and validation:
+LRRNA-REP-009	active	RNASEQ_LONGREAD_GUIDELINES.md	Deliverables:
+LRRNA-RQC-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Report per run and per sample: yield, length (median, N50), quality, mapping rate, and the fractions retained, rescued and discarded at each filter, with reaso…
+LRRNA-RQC-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Plot gene body coverage per sample and relate it, with integrity and full-length fraction, to group and batch.
+LRRNA-RQC-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Align spike-ins first and separately, and report detection and quantitative accuracy per sample.
+LRRNA-RQC-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Run multi-sample read-level QC with SQANTI-reads before combining samples.
+LRRNA-RQC-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Run sex and identity checks before combining samples (SEX_INFERENCE_GUIDELINES.md, SAMPLE_IDENTITY_GUIDELINES.md), excluding RNA-editing sites (REDIportal) fro…
+LRRNA-RQC-006	active	RNASEQ_LONGREAD_GUIDELINES.md	When starting from a GTF or a matrix, verify provenance and comparability, and mark raw-read QC as not assessable rather than passed.
+LRRNA-RQC-007	active	RNASEQ_LONGREAD_GUIDELINES.md	Compare with matched short reads at gene level first, and correct short reads for inferential variability before calling transcript-level discordance.
+LRRNA-SC-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Assign barcodes and UMIs with a dedicated tool, deduplicate UMIs, and report barcode, UMI, gene and isoform steps separately.
+LRRNA-SC-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Discover isoforms on pseudobulk, and treat transcripts seen only in single-cell data as false until bulk data support them.
+LRRNA-SC-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Keep the donor as the replicate unit in differential analyses (pseudobulk), as SC-DES-005.
+LRRNA-SC-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Expect lower sensitivity in nuclei and limits of 3′ or 5′ kits for transcript-level questions.
+LRRNA-SC-005	active	RNASEQ_LONGREAD_GUIDELINES.md	For usage between cell types, satuRn favours recall and DTUrtle precision; prefer DTUrtle in unbalanced designs, and do not aggregate cells into meta-cells.
+LRRNA-TGT-001	active	RNASEQ_LONGREAD_GUIDELINES.md	For candidate-gene questions use amplicon (RAPID) or capture designs with a pooled control processed in parallel; the control gives context, not between-donor …
+LRRNA-TGT-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Check that the gene is expressed in the accessible tissue, and design primers on the isoform expressed there, not necessarily MANE.
+LRRNA-TGT-003	active	RNASEQ_LONGREAD_GUIDELINES.md	Set display thresholds from detectability curves: 5% of the gene's reads, 1% for highly spliced or NMD-sensitive loci; they are not inference thresholds.
+LRRNA-TGT-004	active	RNASEQ_LONGREAD_GUIDELINES.md	Read as evidence a case-only transcript, loss of a control isoform, and reduction or escape from NMD, correcting proportions for PCR length bias.
+LRRNA-TGT-005	active	RNASEQ_LONGREAD_GUIDELINES.md	Apply ACMG and ACGS criteria so that RNA evidence replaces the in silico splice prediction and is not counted again as functional evidence.
+LRRNA-TGT-006	active	RNASEQ_LONGREAD_GUIDELINES.md	MUST NOT call nucleotide variants from targeted RNA reads; confirm them in DNA.
+LRRNA-VAL-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Plan validation by level (ends, junctions, other data sets, RT-PCR, proteomics) and report the level each claim reached; short reads support junctions, not iso…
+LRRNA-VAL-002	active	RNASEQ_LONGREAD_GUIDELINES.md	For RT-qPCR, check primer specificity against the unfiltered extended transcriptome, and use 2^−ΔCt, not 2^−ΔΔCt, for relative abundance within a gene.
+LRRNA-VAL-003	active	RNASEQ_LONGREAD_GUIDELINES.md	For proteomic support, re-verify peptide uniqueness against the search database and by blastp against RefSeq, and require more than five unique spectra.
+LRRNA-VAR-001	active	RNASEQ_LONGREAD_GUIDELINES.md	Use variant calls from long-read RNA only as supporting evidence, filter known editing sites, and benchmark them against DNA from the same donors.
+LRRNA-VAR-002	active	RNASEQ_LONGREAD_GUIDELINES.md	Test allele-specific isoform expression on variants phased within the same reads, reporting heterozygous sites and their coverage per donor.
 META-DATA-001	active	META_ANALYSIS_GUIDELINES.md	Reprocess raw data with one pipeline, genome build and annotation release
 META-DATA-002	active	META_ANALYSIS_GUIDELINES.md	Map genes to a common identifier set and report genes missing from each study; a gene absent from a study is missing, not zero.
 META-DATA-003	active	META_ANALYSIS_GUIDELINES.md	Curate study-level metadata into one table with controlled vocabulary

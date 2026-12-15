@@ -3,7 +3,7 @@
 > Companion to the omics guidelines (`RNASEQ_BULK_GUIDELINES.md`, `SCRNASEQ_GUIDELINES.md`, `SPATIAL_GUIDELINES.md`,
 > `META_ANALYSIS_GUIDELINES.md`, `SEX_INFERENCE_GUIDELINES.md`, `SAMPLE_IDENTITY_GUIDELINES.md`,
 > `DECONVOLUTION_GUIDELINES.md`, `HPC_GUIDELINES.md`,
-> `MICROBIAL_PROFILING_GUIDELINES.md`) in <https://github.com/alexmascension/agent-coding-guidelines>.
+> `MICROBIAL_PROFILING_GUIDELINES.md`, `RNASEQ_LONGREAD_GUIDELINES.md`) in <https://github.com/alexmascension/agent-coding-guidelines>.
 > Compiled 2026-10-14. DOIs and bibliographic data verified against Crossref; notes derived from the abstracts
 > (Europe PMC) or, where no abstract was available, from the article. BibTeX in `OMICS_REFERENCES.bib`. Software DOIs
 > (Zenodo) are checked against DataCite. Years are those of first publication, online or in print (Crossref's
@@ -291,7 +291,7 @@ Bracketed keys in the guides, e.g. `[Heumos 2023]`, refer to the bold key at the
   The Leiden algorithm should be used over Louvain for community detection, as it guarantees connected communities, runs faster, and produces better-quality partitions.
 - **[Zhang 2019]** Zhang et al. (2019). Probabilistic cell-type assignment of single-cell RNA-seq for tumor microenvironment profiling. *Nature Methods*. [doi:10.1038/s41592-019-0529-1](https://doi.org/10.1038/s41592-019-0529-1)  
   CellAssign, a probabilistic model using prior marker-gene knowledge, outperforms unsupervised clustering-plus-manual-annotation and reference-mapping approaches for scRNA-seq cell-type assignment, scaling to large datasets while controlling batch/sample effects—validated via simulations and tumor microenvironment profiling in high-grade serous ovarian cancer and follicular lymphoma.
-- **[Tang 2020]** Tang et al. (2020). Evaluating single-cell cluster stability using the Jaccard similarity index. *Bioinformatics*. [doi:10.1093/bioinformatics/btaa956](https://doi.org/10.1093/bioinformatics/btaa956)  
+- **[Tang 2020a]** Tang et al. (2020). Evaluating single-cell cluster stability using the Jaccard similarity index. *Bioinformatics*. [doi:10.1093/bioinformatics/btaa956](https://doi.org/10.1093/bioinformatics/btaa956)  
   The scclusteval R package and Snakemake workflow evaluate scRNA-seq cluster stability via subsampling and Jaccard similarity, guiding parameter selection for clustering algorithms sensitive to such choices.
 - **[Clarke 2021]** Clarke et al. (2021). Tutorial: guidelines for annotating single-cell transcriptomic maps using automated and manual methods. *Nature Protocols*. [doi:10.1038/s41596-021-00534-0](https://doi.org/10.1038/s41596-021-00534-0)  
   Annotating single-cell transcriptomic maps should follow a three-step workflow—automatic annotation where possible, manual annotation, and verification—supported by an accompanying R notebook implementing the recommended pipeline.
@@ -911,3 +911,126 @@ here.
   Guideline. STROBE-metagenomics: reporting of metagenomic studies.
 - **[Wilson 2019b]** Wilson et al. (2019). Clinical Metagenomic Sequencing for Diagnosis of Meningitis and Encephalitis. *New England Journal of Medicine*. [doi:10.1056/nejmoa1803396](https://doi.org/10.1056/nejmoa1803396)  
   Study. Clinical metagenomic sequencing for meningitis and encephalitis; diagnostic use outside this guide's scope.
+
+## Long-read RNA-seq (`RNASEQ_LONGREAD_GUIDELINES.md`)
+
+Compiled 2026-12-15. DOIs and bibliographic data checked against PubMed; four items not indexed there (Botta 2026,
+Evans 2024, Lio 2025, You 2025) against the publisher or Sciety pages. Notes derived from the PubMed abstracts or, for
+the commentary without abstract and the four items above, from the title and the citing context. Each note starts with
+the kind of evidence: benchmark, review, perspective, commentary, method, tool, pipeline, resource, study or case
+report; preprints are marked.
+
+### Benchmarks, reviews and commentary
+
+- **[Botta 2026]** Botta et al. (2026). Benchmarking long-read RNA-seq across modalities, methods, and sequencing depth in iNeurons. *bioRxiv*. [doi:10.64898/2026.04.01.715783](https://doi.org/10.64898/2026.04.01.715783)  
+  Benchmark (preprint). Matched bulk and single-cell Illumina, ONT and PacBio Kinnex data from iPSC-derived neurons: PacBio under-detects transcripts below 1.25 kb and ONT those above 5 kb; Isosceles, Miniquant and oarfish balance accuracy and efficiency.
+- **[Calvo-Roitberg 2024]** Calvo-Roitberg et al. (2024). Challenges in identifying mRNA transcript starts and ends from long-read sequencing data. *Genome Research*. [doi:10.1101/gr.279559.124](https://doi.org/10.1101/gr.279559.124)  
+  Study. Identifying transcript starts and ends from long reads: 5′ truncation and other artefacts make end calls unreliable without orthogonal support.
+- **[Chang 2025]** Chang et al. (2025). Using synthetic RNA to benchmark poly(A) length inference from direct RNA sequencing. *GigaScience*. [doi:10.1093/gigascience/giaf098](https://doi.org/10.1093/gigascience/giaf098)  
+  Benchmark. Synthetic RNAs with known tails to evaluate poly(A) length inference from ONT direct RNA; tool and Dorado version matter, and short-tail peaks need degradation ruled out.
+- **[Chen 2025]** Chen et al. (2025). A systematic benchmark of Nanopore long-read RNA sequencing for transcript-level analysis in human cell lines. *Nature Methods*. [doi:10.1038/s41592-025-02623-4](https://doi.org/10.1038/s41592-025-02623-4)  
+  Benchmark (SG-NEx). Seven human cell lines with short-read, ONT direct RNA, direct cDNA, PCR-cDNA and PacBio protocols plus spike-ins; protocol-specific biases in transcript-level quantification, including PCR effects on highly expressed genes.
+- **[Dong 2023]** Dong et al. (2023). Benchmarking long-read RNA-sequencing analysis tools using in silico mixtures. *Nature Methods*. [doi:10.1038/s41592-023-02026-3](https://doi.org/10.1038/s41592-023-02026-3)  
+  Benchmark. Two lung adenocarcinoma cell lines in triplicate with sequins and in silico mixtures, sequenced deeply on Illumina, ONT and PacBio; compares isoform detection, DTE and DTU workflows against built-in truth.
+- **[Ghohabi Esfahani 2026]** Ghohabi Esfahani et al. (2026). Assessment of nanopore RNA modification calling in human cell lines and synthetic systems. *Genome Biology*. [doi:10.1186/s13059-026-04096-w](https://doi.org/10.1186/s13059-026-04096-w)  
+  Benchmark. RNA002 against RNA004 direct RNA and Dorado modification calling in human cell lines and synthetic controls; in vitro transcribed controls and coverage and occupancy filters set the false-positive rate.
+- **[Hamraoui 2026]** Hamraoui et al. (2026). A systematic benchmark of bioinformatics methods for single-cell and spatial RNA-seq nanopore long reads data. *NAR Genomics and Bioinformatics*. [doi:10.1093/nargab/lqag070](https://doi.org/10.1093/nargab/lqag070)  
+  Benchmark. Methods for single-cell and spatial nanopore long reads, scored separately on barcode and UMI detection, demultiplexing, gene quantification and isoform reconstruction.
+- **[Jetzinger 2026]** Jetzinger et al. (2026). Handling biological replicates in long-read RNA sequencing data by joining or not joining. *Nature Communications*. [doi:10.1038/s41467-026-77367-6](https://doi.org/10.1038/s41467-026-77367-6)  
+  Benchmark. Join & Call (reads pooled before reconstruction) against Call & Join (per-sample models merged) for replicated long-read data; the better strategy depends on the tool and the goal.
+- **[Lane 2026]** Lane et al. (2026). Distinct 5' and 3' coverage biases shape transcriptome interpretation in Nanopore direct RNA versus PCR-cDNA sequencing. *BMC Genomics*. [doi:10.1186/s12864-026-13184-x](https://doi.org/10.1186/s12864-026-13184-x)  
+  Benchmark. ONT PCR-cDNA against direct RNA with ERCC spike-ins in myeloma cells: distinct 5′ and 3′ coverage biases that change isoform and differential conclusions.
+- **[Lio 2025]** Lio et al. (2025). Comprehensive benchmark of differential transcript usage analysis for bulk and single-cell RNA sequencing. *NAR Genomics and Bioinformatics*. [doi:10.1093/nargab/lqaf117](https://doi.org/10.1093/nargab/lqaf117)  
+  Benchmark. Differential transcript usage methods for bulk and single-cell data in static and time-course designs, including replicate number and unbalanced cell types.
+- **[Liu 2026]** Liu et al. (2026). TUSCO: benchmarking transcriptome reconstruction with endogenous single-isoform controls. *Nature Communications*. [doi:10.1038/s41467-026-72089-1](https://doi.org/10.1038/s41467-026-72089-1)  
+  Benchmark resource (TUSCO). Endogenous single-isoform genes as controls for transcriptome reconstruction from long reads, complementing synthetic spike-ins.
+- **[Monzó 2025a]** Monzó et al. (2025). Notable challenges posed by long-read sequencing for the study of transcriptional diversity and genome annotation. *Genome Research*. [doi:10.1101/gr.279865.124](https://doi.org/10.1101/gr.279865.124)  
+  Perspective. Separating real transcript diversity from technical noise in long reads; replication as the most effective strategy, with detection across replicates largely all-or-nothing.
+- **[Monzó 2025b]** Monzó et al. (2025). Transcriptomics in the era of long-read sequencing. *Nature Reviews Genetics*. [doi:10.1038/s41576-025-00828-z](https://doi.org/10.1038/s41576-025-00828-z)  
+  Review. Long-read transcriptomics: protocols, controls, depth, tools for discovery, quantification, differential analysis, poly(A), modifications, fusions and single cell, and open challenges.
+- **[Paniagua 2026]** Paniagua et al. (2026). Systematic evaluation of transcript normalization methods and quantification pipelines across long-read sequencing platforms. *bioRxiv*. [doi:10.64898/2026.10.10.757893](https://doi.org/10.64898/2026.10.10.757893)  
+  Benchmark (preprint). Normalization strategies and quantification pipelines across long-read platforms; length bias depends on the platform, so a short-read normalization does not transfer by default.
+- **[Pardo-Palacios 2024a]** Pardo-Palacios et al. (2024). Systematic assessment of long-read RNA-seq methods for transcript identification and quantification. *Nature Methods*. [doi:10.1038/s41592-024-02298-3](https://doi.org/10.1038/s41592-024-02298-3)  
+  Benchmark (LRGASP). Longer, more accurate reads gave more accurate transcript models than more depth, depth improved quantification, and reference-based tools did best in well-annotated genomes; replicates and orthogonal data are advised for rare and novel transcripts.
+- **[Prawer 2023]** Prawer et al. (2023). Pervasive effects of RNA degradation on Nanopore direct RNA sequencing. *NAR Genomics and Bioinformatics*. [doi:10.1093/nargab/lqad060](https://doi.org/10.1093/nargab/lqad060)  
+  Study. RNA degradation affects ONT direct RNA quantification pervasively, biasing towards short and 3′-truncated reads; moderate degradation can be corrected.
+- **[Su 2024]** Su et al. (2024). Comprehensive assessment of mRNA isoform detection methods for long-read sequencing data. *Nature Communications*. [doi:10.1038/s41467-024-48117-3](https://doi.org/10.1038/s41467-024-48117-3)  
+  Benchmark. Isoform detection methods for long reads on simulated and real data; precision depends on the tool and on the completeness of the annotation, and depth raises sensitivity more than precision.
+- **[Wissel 2026]** Wissel et al. (2026). A systematic benchmark of high-accuracy PacBio long-read RNA sequencing for transcript-level quantification. *Genome Biology*. [doi:10.1186/s13059-026-03988-1](https://doi.org/10.1186/s13059-026-03988-1)  
+  Benchmark. PacBio Kinnex against Illumina for transcript quantification; concordant once short reads are corrected for inferential variability, with oarfish the most efficient long-read quantifier on these data.
+- **[You 2025]** You et al. (2025). Benchmarking long-read RNA-sequencing technologies with LongBench: a cross-platform reference dataset profiling cancer cell lines with bulk and single-cell approaches. *bioRxiv*. [doi:10.1101/2025.09.11.675724](https://doi.org/10.1101/2025.09.11.675724)  
+  Benchmark (preprint, LongBench). Eight lung cancer cell lines with spike-ins, bulk, single-cell and single-nucleus data from ONT PCR-cDNA, ONT direct RNA, PacBio Kinnex and Illumina; gene-level results agree across protocols, transcript-level ones much less.
+- **[Zhang 2026]** Zhang et al. (2026). A Real-Data-Driven Framework for Evaluating Differential Transcript Usage Methods Across Long-Read Bulk, Single-Cell, and Spatial Transcriptomics. *Advanced Science*. [doi:10.1002/advs.77756](https://doi.org/10.1002/advs.77756)  
+  Benchmark. A real-data framework to evaluate DTU methods across long-read bulk, single-cell and spatial data, scoring ranking separately from false discovery control.
+- **[Zheng 2026c]** Zheng et al. (2026). The novel transcripts we keep rediscovering. *Nature Biotechnology*. [doi:10.1038/s41587-026-03321-y](https://doi.org/10.1038/s41587-026-03321-y)  
+  Commentary. Novelty in long-read studies reflects the reference and its definitions more than the transcript; proposes prioritizing candidates by technical credibility, context-specific prevalence, reproducibility, molecular consequence and phenotype.
+
+### Tools and pipelines
+
+- **[Aguzzoli Heberle 2025]** Aguzzoli Heberle et al. (2025). RNApysoforms: fast rendering interactive visualization of RNA isoform structure and expression in Python. *Bioinformatics Advances*. [doi:10.1093/bioadv/vbaf057](https://doi.org/10.1093/bioadv/vbaf057)  
+  Tool (RNApysoforms). Interactive plots of isoform structure and expression in Python.
+- **[Chen 2023]** Chen et al. (2023). Context-aware transcript quantification from long-read RNA-seq data with Bambu. *Nature Methods*. [doi:10.1038/s41592-023-01908-w](https://doi.org/10.1038/s41592-023-01908-w)  
+  Method (bambu). Machine-learning transcript discovery controlled by a novel discovery rate, for context-specific quantification from long reads.
+- **[De Coster 2023]** De Coster & Rademakers (2023). NanoPack2: population-scale evaluation of long-read sequencing data. *Bioinformatics*. [doi:10.1093/bioinformatics/btad311](https://doi.org/10.1093/bioinformatics/btad311)  
+  Tool (NanoPack2). Cramino, chopper, kyber and updated NanoPlot and NanoComp for population-scale QC and filtering of long reads.
+- **[Gao 2023]** Gao et al. (2023). ESPRESSO: Robust discovery and quantification of transcript isoforms from error-prone long-read RNA-seq data. *Science Advances*. [doi:10.1126/sciadv.abq5072](https://doi.org/10.1126/sciadv.abq5072)  
+  Method (ESPRESSO). Discovery and quantification of isoforms from error-prone long reads by correcting splice junctions jointly across reads.
+- **[García-Ruiz 2026]** García-Ruiz et al. (2026). ORFannotate: reproducible coding sequence annotation of transcriptome assemblies. *Bioinformatics*. [doi:10.1093/bioinformatics/btag082](https://doi.org/10.1093/bioinformatics/btag082)  
+  Tool (ORFannotate). ORF, CDS, UTR, uORF and NMD prediction written back into GTF transcript models.
+- **[Gleeson 2022]** Gleeson et al. (2022). Accurate expression quantification from nanopore direct RNA sequencing with NanoCount. *Nucleic Acids Research*. [doi:10.1093/nar/gkab1129](https://doi.org/10.1093/nar/gkab1129)  
+  Method (NanoCount). Expectation–maximization quantification for ONT direct RNA, with filters on 3′ end distance, strand and alignment score.
+- **[Gustavsson 2022]** Gustavsson et al. (2022). ggtranscript: an R package for the visualization and interpretation of transcript isoforms using ggplot2. *Bioinformatics*. [doi:10.1093/bioinformatics/btac409](https://doi.org/10.1093/bioinformatics/btac409)  
+  Tool (ggtranscript). ggplot2 extension to plot transcript structures and their differences.
+- **[Kabza 2024]** Kabza et al. (2024). Accurate long-read transcript discovery and quantification at single-cell, pseudo-bulk and bulk resolution with Isosceles. *Nature Communications*. [doi:10.1038/s41467-024-51584-3](https://doi.org/10.1038/s41467-024-51584-3)  
+  Method (Isosceles). Isoform detection and quantification from nanopore reads at single-cell, pseudobulk and bulk resolution.
+- **[Keil 2025]** Keil et al. (2025). Quality assessment of long read data in multisample lrRNA-seq experiments using SQANTI-reads. *Genome Research*. [doi:10.1101/gr.280021.124](https://doi.org/10.1101/gr.280021.124)  
+  Tool (SQANTI-reads). Read-level QC for replicated long-read experiments from SQANTI3 categories and unique junction chains across samples.
+- **[Kouam 2026]** Kouam et al. (2026). SALRR: Scalable Analysis of Long-Read RNA-Seq Enables Comprehensive Transcriptome Profiling in Human Brain. *bioRxiv*. [doi:10.64898/2026.08.27.747499](https://doi.org/10.64898/2026.08.27.747499)  
+  Pipeline (preprint, SALRR). Automated ONT cDNA library preparation and a Snakemake pipeline from signal to isoform quantification with SIRV calibration and multi-stage QC; 31,607 high-confidence isoforms in 10 postmortem frontal cortices.
+- **[Li 2018]** Li (2018). Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics*. [doi:10.1093/bioinformatics/bty191](https://doi.org/10.1093/bioinformatics/bty191)  
+  Method (minimap2). General-purpose aligner for long reads, including spliced alignment of cDNA and direct RNA.
+- **[Loving 2025]** Loving et al. (2025). Long-read sequencing transcriptome quantification with lr-kallisto. *PLOS Computational Biology*. [doi:10.1371/journal.pcbi.1013692](https://doi.org/10.1371/journal.pcbi.1013692)  
+  Method (lr-kallisto). Pseudoalignment-based quantification of long reads, accurate when read error is low.
+- **[Montgomery 2026]** Montgomery et al. (2026). RAPID: a targeted long-read RNA workflow for functional resolution of splicing variants in rare disease. *Genome Medicine*. [doi:10.1186/s13073-026-01754-3](https://doi.org/10.1186/s13073-026-01754-3)  
+  Method (RAPID). Targeted long-read RNA workflow from blood to resolve splice variants of uncertain significance in rare disease, with pooled controls and detectability curves.
+- **[Pardo-Palacios 2024b]** Pardo-Palacios et al. (2024). SQANTI3: curation of long-read transcriptomes for accurate identification of known and novel isoforms. *Nature Methods*. [doi:10.1038/s41592-024-02229-2](https://doi.org/10.1038/s41592-024-02229-2)  
+  Tool (SQANTI3). Quality descriptors, rules and machine-learning filters, and rescue for long-read transcript models, with orthogonal end and junction evidence.
+- **[Perdomo 2025]** Perdomo et al. (2025). LongReadSum: A fast and flexible quality control and signal summarization tool for long-read sequencing data. *Computational and Structural Biotechnology Journal*. [doi:10.1016/j.csbj.2025.01.019](https://doi.org/10.1016/j.csbj.2025.01.019)  
+  Tool (LongReadSum). QC and signal summaries for POD5, FAST5, basecall summaries, unaligned and aligned BAM and FASTQ.
+- **[Prjibelski 2023]** Prjibelski et al. (2023). Accurate isoform discovery with IsoQuant using long reads. *Nature Biotechnology*. [doi:10.1038/s41587-022-01565-y](https://doi.org/10.1038/s41587-022-01565-y)  
+  Method (IsoQuant). Intron-graph transcript reconstruction with or without annotation, with fewer false-positive novel transcripts than other tools.
+- **[Sethi 2025]** Sethi et al. (2025). PSQAN: a pipeline to prioritize novel and biologically relevant transcripts from long-read RNA sequencing. *Bioinformatics Advances*. [doi:10.1093/bioadv/vbaf293](https://doi.org/10.1093/bioadv/vbaf293)  
+  Tool (PSQAN). Prioritization of novel transcripts from long reads with normalized full-length reads, detectability curves and coding categories.
+- **[Shinder 2026]** Shinder et al. (2026). StringTie3 improves total RNA-seq assembly by resolving nascent and mature transcripts. *Nature Methods*. [doi:10.1038/s41592-026-03080-3](https://doi.org/10.1038/s41592-026-03080-3)  
+  Method (StringTie3). Assembly of total RNA-seq separating nascent and mature transcripts, with long-read poly(A) handling and hybrid long- and short-read assembly.
+- **[Tang 2020b]** Tang et al. (2020). Full-length transcript characterization of SF3B1 mutation in chronic lymphocytic leukemia reveals downregulation of retained introns. *Nature Communications*. [doi:10.1038/s41467-020-15171-6](https://doi.org/10.1038/s41467-020-15171-6)  
+  Method (FLAIR). Full-length isoform analysis of nanopore cDNA, applied to chronic lymphocytic leukaemia with and without SF3B1 mutation.
+- **[You 2023]** You et al. (2023). Identification of cell barcodes from long-read single-cell RNA-seq with BLAZE. *Genome Biology*. [doi:10.1186/s13059-023-02907-y](https://doi.org/10.1186/s13059-023-02907-y)  
+  Method (BLAZE). Identification of 10x cell barcodes from nanopore single-cell reads without matched short reads.
+- **[Zare Jousheghani 2025]** Zare Jousheghani et al. (2025). Oarfish: enhanced probabilistic modeling leads to improved accuracy in long read transcriptome quantification. *Bioinformatics*. [doi:10.1093/bioinformatics/btaf240](https://doi.org/10.1093/bioinformatics/btaf240)  
+  Method (oarfish). Probabilistic long-read transcript quantification that models read coverage, with bootstrap replicates.
+- **[Zheng 2026a]** Zheng et al. (2026). IsoMatch enables population-scale transcript integration and reveals reference-dependent isoform novelty. *bioRxiv*. [doi:10.64898/2026.10.09.758114](https://doi.org/10.64898/2026.10.09.758114)  
+  Method (preprint, IsoMatch). Merging and reference-based classification of transcript models with explicit structural tolerances and provenance; novelty depends on the reference and the tolerances.
+- **[Zheng 2026b]** Zheng et al. (2026). Population-scale interpretation of RNA isoform diversity enabled by Isopedia. *bioRxiv*. [doi:10.64898/2026.03.23.713667](https://doi.org/10.64898/2026.03.23.713667)  
+  Resource (preprint, Isopedia). Population index of 1,007 long-read data sets for reference-agnostic isoform annotation; population context reduces apparent novelty.
+- **[Zheng 2026d]** Zheng & Sedlazeck (2026). IsoAtlas: visual interpretation of known and novel transcript isoforms using population-scale long-read evidence. *Nucleic Acids Research*. [doi:10.1093/nar/gkag1228](https://doi.org/10.1093/nar/gkag1228)  
+  Resource (IsoAtlas). Interactive database of 1,035 human and 414 mouse long-read samples with support tiers, prevalence and human–mouse transcript links.
+
+### Studies and clinical applications
+
+- **[Aguzzoli Heberle 2024]** Aguzzoli Heberle et al. (2024). Mapping medically relevant RNA isoform diversity in the aged human frontal cortex with deep long-read RNA-seq. *Nature Biotechnology*. [doi:10.1038/s41587-024-02245-9](https://doi.org/10.1038/s41587-024-02245-9)  
+  Study. Deep ONT PCR-cDNA of 12 aged postmortem frontal cortices, one PromethION flow cell each, with bambu: multi-isoform medically relevant genes, new isoforms, spliced mitochondrial isoforms and isoforms differential in Alzheimer disease.
+- **[Evans 2024]** Evans et al. (2024). The diversity of SNCA transcripts in neurons, and its impact on antisense oligonucleotide therapeutics. *bioRxiv*. [doi:10.1101/2024.05.30.596437](https://doi.org/10.1101/2024.05.30.596437)  
+  Study (preprint). Targeted long-read RNA of SNCA in iPSC-derived dopaminergic neurons: most expression comes from unannotated transcripts with alternative untranslated regions, which informs antisense oligonucleotide design.
+- **[García-Ruiz 2025]** García-Ruiz et al. (2025). Splicing accuracy varies across human introns, tissues, age and disease. *Nature Communications*. [doi:10.1038/s41467-024-55607-x](https://doi.org/10.1038/s41467-024-55607-x)  
+  Study. Splicing accuracy in more than 14,000 GTEx samples: mis-splicing varies across introns and tissues and rises with age and in Alzheimer disease.
+- **[Glinos 2022]** Glinos et al. (2022). Transcriptome variation in human tissues revealed by long-read sequencing. *Nature*. [doi:10.1038/s41586-022-05035-y](https://doi.org/10.1038/s41586-022-05035-y)  
+  Study. ONT long-read RNA-seq of 88 GTEx samples across tissues, describing transcript structure variation and its genetic regulation.
+- **[Gustavsson 2024]** Gustavsson et al. (2024). The annotation of GBA1 has been concealed by its protein-coding pseudogene GBAP1. *Science Advances*. [doi:10.1126/sciadv.adk1296](https://doi.org/10.1126/sciadv.adk1296)  
+  Study. More than half of the short reads from GBA1 also map to its pseudogene GBAP1; targeted long reads in brain quantified both and found unannotated translated transcripts.
+- **[Wade 2026]** Wade et al. (2026). From Uncertainty to Pathogenicity: Resolving a CSF1R Variant of Uncertain Significance Using Long-Read Transcriptomics. *Movement Disorders*. [doi:10.1002/mds.70366](https://doi.org/10.1002/mds.70366)  
+  Case report. Targeted long-read RNA of blood showed exon skipping that reclassified a CSF1R splice-region variant from uncertain significance to likely pathogenic.
+- **[Xu 2025]** Xu et al. (2025). Long-read RNA-sequencing reveals transcript-specific regulation in human-derived cortical neurons. *Open Biology*. [doi:10.1098/rsob.250200](https://doi.org/10.1098/rsob.250200)  
+  Study. Nanopore long reads of fibroblasts, iPSCs and iPSC-derived cortical neurons: transcript diversity and transcript-specific regulation hidden at gene level.
+- **[Zhang 2024]** Zhang et al. (2024). CLN3 transcript complexity revealed by long-read RNA sequencing analysis. *BMC Medical Genomics*. [doi:10.1186/s12920-024-02017-z](https://doi.org/10.1186/s12920-024-02017-z)  
+  Study. CLN3 transcript complexity in public long-read data, including readthrough transcripts and isoforms predicted to undergo NMD that are translated.

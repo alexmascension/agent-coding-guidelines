@@ -41,6 +41,7 @@ PREFIX = {
     "AGENTIC_GUIDELINES.md": "AGT",
     "MANUSCRIPT_GUIDELINES.md": "MS",
     "MICROBIAL_PROFILING_GUIDELINES.md": "MPROF",
+    "RNASEQ_LONGREAD_GUIDELINES.md": "LRRNA",
 }
 # Topic code per section number. Sections absent from a map contain no rules: scope and audience
 # notes (§0 of the
@@ -217,6 +218,26 @@ TOPIC = {
         12: "STAT",
         13: "REP",
         14: "HPC",
+    },
+    "LRRNA": {
+        1: "DES",
+        2: "REF",
+        3: "RAW",
+        4: "RQC",
+        5: "ALN",
+        6: "ASM",
+        7: "IQC",
+        8: "NOV",
+        9: "QUANT",
+        10: "DE",
+        11: "FUN",
+        12: "VAL",
+        13: "DRNA",
+        14: "TGT",
+        15: "LOC",
+        16: "SC",
+        17: "VAR",
+        18: "REP",
     },
 }
 # Subsections with their own topic (overrides the section topic from the subsection heading on).
