@@ -74,6 +74,12 @@ general sources come first.
   Presenting a hypothesis based on the results as if it had been stated in advance; widely practised and widely seen as inappropriate.
 - **[Albers 2018]** Albers & Lakens (2018). When power analyses based on pilot data are biased: Inaccurate effect size estimators and follow-up bias. *Journal of Experimental Social Psychology*. [doi:10.1016/j.jesp.2017.09.004](https://doi.org/10.1016/j.jesp.2017.09.004)  
   Effect sizes from small pilots are inaccurate, and following up only pilots that make the main study look feasible (follow-up bias) leaves main studies underpowered; do not base sample size on pilot effect sizes.
+- **[Steegen 2016]** Steegen, Tuerlinckx, Gelman & Vanpaemel (2016). Increasing Transparency Through a Multiverse Analysis. *Perspectives on Psychological Science*. [doi:10.1177/1745691616658637](https://doi.org/10.1177/1745691616658637)  
+  A multiverse analysis runs the analysis on every reasonable way of constructing the data set, to show how much the conclusion depends on arbitrary choices and which choices matter most; a tool for transparency and exploration.
+- **[Simonsohn 2020]** Simonsohn, Simmons & Nelson (2020). Specification curve analysis. *Nature Human Behaviour*. [doi:10.1038/s41562-020-0912-z](https://doi.org/10.1038/s41562-020-0912-z)  
+  Specification curve: the set of theoretically justified, statistically valid and non-redundant specifications, the estimates of all of them, and a joint test over the set by permutation; the inference is the joint test, not the share of significant specifications.
+- **[Del Giudice & Gangestad 2021]** Del Giudice & Gangestad (2021). A Traveler's Guide to the Multiverse: Promises, Pitfalls, and a Framework for the Evaluation of Analytic Decisions. *Advances in Methods and Practices in Psychological Science*. [doi:10.1177/2515245920954925](https://doi.org/10.1177/2515245920954925)  
+  Multiverse-style results mislead when the specifications are not truly arbitrary; separate decisions of principled equivalence, principled non-equivalence (other estimands, or invalid choices such as conditioning on a collider) and uncertainty, and analyse only the first together.
 - **[Percie du Sert 2020]** Percie du Sert et al. (2020). The ARRIVE guidelines 2.0: Updated guidelines for reporting animal research. *PLOS Biology*. [doi:10.1371/journal.pbio.3000410](https://doi.org/10.1371/journal.pbio.3000410)  
   ARRIVE 2.0 'essential 10': design, sample size, inclusion/exclusion, randomisation, blinding, outcome measures, statistical methods.
 

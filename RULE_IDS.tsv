@@ -879,6 +879,7 @@ STAT-DES-009	active	STATISTICS_GUIDELINES.md	Fix the analysis plan before runnin
 STAT-DES-010	active	STATISTICS_GUIDELINES.md	Audit the forking paths.
 STAT-DES-011	active	STATISTICS_GUIDELINES.md	Departures from the plan are appended, never edited in.
 STAT-DES-012	active	STATISTICS_GUIDELINES.md	Pilot data decide feasibility, not the effect size of the power calculation.
+STAT-DES-013	active	STATISTICS_GUIDELINES.md	Across alternative specifications, include only those that validly estimate the same quantity, and read the spread of the estimates, not the share that is sign…
 STAT-EFF-001	active	STATISTICS_GUIDELINES.md	Every result reports an estimate with its uncertainty
 STAT-EFF-002	active	STATISTICS_GUIDELINES.md	p-values are graded evidence, not a verdict.
 STAT-EFF-003	active	STATISTICS_GUIDELINES.md	MUST NOT conclude "no effect" from $p > 0.05$.

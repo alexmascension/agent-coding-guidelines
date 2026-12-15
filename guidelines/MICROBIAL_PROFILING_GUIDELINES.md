@@ -1,6 +1,6 @@
 # Microbial profiling of host RNA-seq leftovers: guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.3 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 2.0.4 (2026-12-15)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Salter 2014]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Gloor 2017†]`, point to
@@ -555,8 +555,9 @@ classifiers, sample exclusions.
 * `MPROF-STAT-005` **One DA method is primary and named in the plan**: ANCOM-BC2 with a random effect for the donor
   where needed and its pseudocount sensitivity analysis [Lin 2023], or a linear mixed model on log-ratios such as
   LinDA [Zhou 2022b]. Other methods (ALDEx2 [Fernandes 2014], MaAsLin2 [Mallick 2021], ANCOM-BC [Lin 2020]) are
-  robustness checks; the report gives, per taxon, which methods agree in sign and significance. A t-test on log counts
-  is not a DA method.
+  robustness checks; the report gives, per taxon, which methods agree in sign and significance. That agreement
+  describes robustness to the method; it does not add evidence, and the claim rests on the primary method
+  (`STAT-DES-013`). A t-test on log counts is not a DA method.
   * *Why:* DA methods identify different numbers and sets of taxa on the same data, ALDEx2 and ANCOM-II were the most
     consistent, and a consensus across methods is recommended [Nearing 2022]. Simulations and data shuffling found an
     excess of false discoveries for many popular methods [Hawinkel 2017], and no method was best on every dataset
