@@ -7,6 +7,35 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-15 (RNASEQ_LONGREAD 1.0.1, recipes 0.15.0: long-read recipes)
+
+### RNASEQ_LONGREAD_GUIDELINES.md [1.0.1]
+
+#### Changed
+
+- `LRRNA-REF-003`, `LRRNA-IQC-005`, `LRRNA-IQC-007`, `LRRNA-NOV-007`, `LRRNA-DRNA-001`: inline `Recipe:` links to
+  `recipes/longread/`. PATCH: no rule changes what it requires.
+
+### Recipes [0.15.0]
+
+#### Added
+
+- `longread/curation.py`:
+  - `attrition_table` (`LRRNA-IQC-005`): models per curation step, structural category and exon class, with
+    entries, exits and reclassifications in and out, so that each row balances against the previous step.
+  - `expression_filter` and `threshold_sensitivity` (`LRRNA-IQC-007`): median CPM above a threshold (`robust`),
+    recurrence in at least *k* samples of one group (`subgroup`) or neither (`below`); denominators and their source
+    recorded; counts per status over several thresholds.
+- `longread/polya.py` (`LRRNA-DRNA-001`, `LRRNA-DRNA-002`): `tails_from_sam` (the `pt:i` tag of primary alignments),
+  `classify_reads` (used, failed, zero, ceiling; mitochondrial ceiling by contig), `summarize_tails` (density mode
+  with R's `bw.nrd0` bandwidth, at least 100 reads, second-peak ratio, flag near the floor) and
+  `check_dorado_version` (0.9.0 or later).
+- `longread/catalogue.py` (`LRRNA-NOV-007`, `LRRNA-REF-003`): `read_gtf`, `compare_catalogues` (locus, junction,
+  chain and chain with ends, reported separately; mono-exonic models by reciprocal overlap), `summarize_levels` and
+  `compare_by_reference`.
+- `tests/test_longread_recipes.py` (31 tests) on synthetic tables, reads and GTFs.
+- `recipes/README.md`: rows for the three modules and the external steps of the long-read guide.
+
 ## 2026-12-15 (long-read pointers: CODING 4.9.1, RNASEQ_BULK 4.1.1, SCRNASEQ 6.1.3)
 
 ### CODING_GUIDELINES.md [4.9.1]
