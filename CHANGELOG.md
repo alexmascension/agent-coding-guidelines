@@ -7,6 +7,32 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-15 (long-read pointers: CODING 4.9.1, RNASEQ_BULK 4.1.1, SCRNASEQ 6.1.3)
+
+### CODING_GUIDELINES.md [4.9.1]
+
+#### Changed
+
+- PATCH: §26 lists `RNASEQ_LONGREAD_GUIDELINES.md` among the related guidelines.
+
+### RNASEQ_BULK_GUIDELINES.md [4.1.1]
+
+#### Changed
+
+- PATCH: §0 names `RNASEQ_LONGREAD_GUIDELINES.md` as a companion for ONT or PacBio RNA reads and in the scope line;
+  `BULK-QUANT-001` notes that long reads do not go through `nf-core/rnaseq`.
+
+### SCRNASEQ_GUIDELINES.md [6.1.3]
+
+#### Changed
+
+- PATCH: §0 scope and `SC-QUANT-002` point long-read cells and nuclei to `RNASEQ_LONGREAD_GUIDELINES.md` §16.
+
+### Other files
+
+- `references/SOURCE_REPOS.toml`: IsoMatch, Isopedia, SALRR, RAPID, PSQAN and ORFannotate registered at the commits
+  the long-read guide follows (README files integrated, code that holds the cited defaults on watch).
+
 ## 2026-12-15 (RNASEQ_LONGREAD 1.0.0: new guide; SCRNASEQ 6.1.2: citation key)
 
 ### RNASEQ_LONGREAD_GUIDELINES.md [1.0.0]

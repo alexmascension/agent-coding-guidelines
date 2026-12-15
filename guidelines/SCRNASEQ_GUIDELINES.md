@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.2 (2026-12-15)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.3 (2026-12-15)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -23,7 +23,8 @@
   identity and pooled designs follow `SAMPLE_IDENTITY_GUIDELINES.md`.
 * Scope: droplet-based scRNA-seq (cells) and snRNA-seq (nuclei), human and mouse, from FASTQ to annotation,
   differential expression, abundance, communication, trajectories, and pathway and transcription-factor activity.
-  Multimodal assays (surface proteins, chromatin accessibility, immune repertoires) are out of scope.
+  Multimodal assays (surface proteins, chromatin accessibility, immune repertoires) are out of scope. Long-read
+  single-cell and single-nucleus RNA (ONT, PacBio Kinnex) adds `RNASEQ_LONGREAD_GUIDELINES.md` §16 to this guide.
 * Ecosystem: scverse (`anndata`, `scanpy`, `scvi-tools`, `pertpy`, `decoupler`, `cellrank`, `liana`) [Virshup 2023;
   Wolf 2018; Gayoso 2022]. R tools are called through scripts (`CODING_GUIDELINES.md` §3, languages). Seurat
   [Hao 2023] is the main R alternative and is not used unless a project requires it. Workflow references:
@@ -217,7 +218,7 @@ confounding with condition, single-donor data, cells or nuclei, power for differ
     acceptable alternatives when no BAM is needed; both run inside the same pipeline (`--aligner simpleaf`,
     `--aligner kallisto`).
 * `SC-QUANT-002` **Isoform-level questions** need full-length (e.g. Smart-seq) or long-read protocols [Lebrigand 2020], or analysis of
-  transcript compatibility counts [Ntranos 2019]. For full-length per-cell isoform quantification, use Salmon rather
+  transcript compatibility counts [Ntranos 2019]; long-read cells and nuclei follow `RNASEQ_LONGREAD_GUIDELINES.md` §16. For full-length per-cell isoform quantification, use Salmon rather
   than alevin. Full-length isoforms are not quantified from 3' tag data; poly(A)-site usage (alternative
   polyadenylation, APA) can be studied from it with dedicated methods, e.g. scAPAtrap [Wu 2020], ten of which were
   benchmarked in [Bi 2026].
