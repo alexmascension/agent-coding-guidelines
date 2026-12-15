@@ -7,6 +7,29 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-15 (RNASEQ_LONGREAD 1.0.0: new guide; SCRNASEQ 6.1.2: citation key)
+
+### RNASEQ_LONGREAD_GUIDELINES.md [1.0.0]
+
+#### Added
+
+- New guide for long-read RNA-seq of human and mouse, ONT first with PacBio where it differs: scope and activation,
+  design and protocol, reference and annotation, raw signal and basecalling, read and sample QC, alignment, discovery
+  and catalogue merging (IsoQuant, StringTie, IsoMatch), structural curation (SQANTI3), novelty and population
+  context (Isopedia, IsoAtlas), quantification (oarfish, IsoQuant), DGE/DTE/DTU, molecular consequence, validation,
+  poly(A) and modifications, targeted clinical splicing (RAPID), difficult loci and fusions, single cell, variants,
+  reporting and implementation (106 rules, prefix `LRRNA`).
+- Merged from two consensus drafts (one by Claude, one by Antigravity), each built from three agent proposals.
+- `OMICS_REFERENCES.md` and `.bib`: section "Long-read RNA-seq" with 53 entries checked against PubMed (four against
+  publisher or Sciety pages); `tools/rule_ids.py`: prefix `LRRNA` and its topics; `README.md`: new row (draft).
+
+### SCRNASEQ_GUIDELINES.md [6.1.2]
+
+#### Changed
+
+- PATCH: `[Tang 2020]` renamed `[Tang 2020a]` (no change in content) because the long-read guide cites another Tang
+  et al. (2020) as `[Tang 2020b]`.
+
 ## 2026-12-15 (STATISTICS 3.2.0, MICROBIAL_PROFILING 2.0.4: multiverse and specification curves)
 
 ### STATISTICS_GUIDELINES.md [3.2.0]
