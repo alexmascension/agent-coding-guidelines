@@ -120,6 +120,23 @@ variants), or interpret significant results of small studies.
     structure, and that judgement is itself recorded before the outcome is seen.
   * *Deviate when:* the multiverse is a declared exploration of which choices matter [Steegen 2016]; report it whole,
     as exploratory, without a confirmatory claim.
+  * *Examples:*
+    * Correct (bulk RNA-seq). The plan fixes DESeq2 with `~ batch + condition` as primary, and a smallest effect of
+      interest of |log2FC| = 0.5. It lists alternatives that estimate the same contrast: three low-count filters and
+      two LFC shrinkage estimators. The report shows, for each candidate gene, the six estimates with their intervals
+      against ±0.5, and the claim cites the primary result.
+    * Correct (scRNA-seq, cell-type abundance). The set crosses the QC threshold (3 or 5 MADs) with the number of PCs
+      ($p - 5$, $p$, $p + 5$) used before annotation. The proportion difference between conditions is reported for all
+      six specifications. A joint test permutes condition labels among donors, never among cells, and recomputes the
+      whole curve each time.
+    * Incorrect. Estimates with and without adjusting for the cell-type composition deconvolved from bulk are put in
+      one curve, although the condition changes that composition. The two estimates answer different questions: the
+      total effect, and the effect within cell types. Report them apart; the adjusted one is not a robustness check
+      of the other.
+    * Incorrect. An agent runs 48 combinations of normalization, filter and DE tool (one of them a t-test on log
+      counts) and reports gene X as "significant in 83% of specifications". The variants share the data, so their
+      agreement is not a test. The t-test is not a valid alternative. The 30 runs the agent discarded are not in the
+      log.
 * `STAT-DES-011` **Departures from the plan are appended, never edited in.** Record each one, dated: what changed,
   why, and whether it was decided before or after the relevant results were seen; the original plan stays as
   written. Report the planned analysis next to the changed one when both can be run, and treat the results of a

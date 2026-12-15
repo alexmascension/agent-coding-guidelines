@@ -24,6 +24,11 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
   - Agreement among specifications on the same data is not replication.
   - Every variant run is recorded, including those an agent runs and does not report.
   - *Deviate when:* a declared exploratory multiverse [Steegen 2016].
+  - *Examples:* two correct uses and two incorrect ones. Correct: a bulk RNA-seq set of filters and shrinkage
+    estimators read against the smallest effect of interest; a scRNA-seq abundance curve with a joint test that
+    permutes condition among donors. Incorrect: composition-adjusted and unadjusted estimates in one curve; an agent
+    reporting the share of 48 variants that are significant, with an invalid test among them and discarded runs
+    missing from the log.
 - §1 *Read when* names analyses under several alternative choices; `STAT-DES-010` points to the new rule.
 - MINOR: a new rule; overrides still apply.
 
