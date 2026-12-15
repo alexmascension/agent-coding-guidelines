@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.9.0 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.9.1 (2026-12-15)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -1192,6 +1192,8 @@ Available in the same repository; copy the ones relevant to the project:
 * `STATISTICS_GUIDELINES.md` — experimental design, test choice, multiple testing, reporting.
 * `FIGURE_GUIDELINES.md` — chart choice, colour, layout, export (planned; not yet available).
 * `RNASEQ_BULK_GUIDELINES.md` — bulk RNA-seq from reads to differential expression and enrichment.
+* `RNASEQ_LONGREAD_GUIDELINES.md` — long-read RNA-seq (ONT cDNA and direct RNA, PacBio Iso-Seq and Kinnex): isoform
+  discovery and curation, novelty, quantification and differential transcript analyses.
 * `SCRNASEQ_GUIDELINES.md` — single-cell and single-nucleus RNA-seq.
 * `SPATIAL_GUIDELINES.md` — spatial transcriptomics (Visium, Xenium, MERFISH: multiplexed error-robust fluorescence in situ hybridization).
 * `META_ANALYSIS_GUIDELINES.md` — combining results across studies, including omics data.

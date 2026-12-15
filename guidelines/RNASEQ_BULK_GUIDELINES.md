@@ -1,6 +1,6 @@
 # Bulk RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.1.0 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.1.1 (2026-12-15)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Conesa 2016]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Schurch 2016†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -20,9 +20,10 @@ Python and R tools.
   `SCRNASEQ_GUIDELINES.md` when modeling repeated samples per donor (`BULK-DES-001` references `SC-DES-005`), and any
   related guides that apply: `SEX_INFERENCE_GUIDELINES.md` (sex checks and sex-matched references),
   `SAMPLE_IDENTITY_GUIDELINES.md` (duplicates, swaps), `DECONVOLUTION_GUIDELINES.md` (cell composition),
-  `MICROBIAL_PROFILING_GUIDELINES.md` (microbial reads among the unmapped reads).
+  `MICROBIAL_PROFILING_GUIDELINES.md` (microbial reads among the unmapped reads), `RNASEQ_LONGREAD_GUIDELINES.md` (any
+  sample sequenced with ONT or PacBio RNA reads, alone or in a hybrid design).
 * Scope: short-read bulk RNA-seq of human and mouse, from FASTQ to gene- and transcript-level differential analysis and
-  enrichment. Workflow references: [Conesa 2016; Love 2016a; Chen 2016; Law 2014†].
+  enrichment. Long reads follow `RNASEQ_LONGREAD_GUIDELINES.md`, which reuses §7 to §9 here for differential analysis. Workflow references: [Conesa 2016; Love 2016a; Chen 2016; Law 2014†].
 * Language: Python first (`pydeseq2`, `gseapy`, `decoupler`); R packages through scripts (`CODING_GUIDELINES.md` §3).
 
 ## 1. Design
@@ -113,6 +114,7 @@ alignment BAM or CRAM files.
   * *Deviate when:* no BAMs are needed: Salmon in selective-alignment mode with the genome as decoys is faster and
     nearly as accurate [Srivastava 2020]; kallisto is similar [Bray 2016]. In benchmarks the differences between
     modern quantifiers are smaller than those caused by the annotation [Teng 2016; Zhang 2017; Zhao 2015].
+  * Long reads (ONT, PacBio) do not go through `nf-core/rnaseq`: `RNASEQ_LONGREAD_GUIDELINES.md` §5 and §9.
 * `BULK-QUANT-002` **Salmon options: `--seqBias --gcBias` always; `--numGibbsSamples 20` (or bootstraps) whenever transcript-level
   analysis is possible.** With nf-core: `--extra_salmon_quant_args '--seqBias --gcBias --numGibbsSamples 20'`.
   * *Why `--seqBias`:* random-hexamer priming over-represents some fragment starts; Salmon learns the pattern per

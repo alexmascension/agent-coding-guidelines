@@ -491,3 +491,144 @@ into = "MICROBIAL_PROFILING_GUIDELINES §4, §9 (host removal, flag score)"
 glob = "*"
 status = "not-integrated"
 into = "installation and environment files"
+
+# Long-read RNA-seq (RNASEQ_LONGREAD_GUIDELINES.md 1.0.0): tools whose defaults the guide adopts. The commits are
+# those cited by the guide (IsoMatch, Isopedia, SALRR) or the heads read on 2026-12-15 (RAPID, PSQAN, ORFannotate).
+
+[[repo]]
+name = "isomatch"
+url = "https://github.com/zhengxinchang/isomatch"
+branch = "main"
+licence = "MIT"
+reviewed_commit = "27f467d02a8819b08640c97372c5b9410f77f4ed"
+reviewed_on = "2026-12-15"
+
+[[repo.path]]
+glob = "README.md"
+status = "integrated"
+into = "RNASEQ_LONGREAD (LRRNA-ASM-006 merge tolerances and outputs, LRRNA-REF-003, LRRNA-IQC-001, LRRNA-RQC-003)"
+
+[[repo.path]]
+glob = "src/*"
+status = "watch"
+into = "command-line defaults behind the tolerances cited in LRRNA-ASM-006"
+
+[[repo.path]]
+glob = "*"
+status = "not-integrated"
+into = "analysis, docs, evidence and examples: not adapted"
+
+[[repo]]
+name = "isopedia"
+url = "https://github.com/zhengxinchang/isopedia"
+branch = "main"
+licence = "MIT"
+reviewed_commit = "8994620e56645380d8a40b0c276c404f1fd1471f"
+reviewed_on = "2026-12-15"
+
+[[repo.path]]
+glob = "README.md"
+status = "integrated"
+into = "RNASEQ_LONGREAD (LRRNA-NOV-003, LRRNA-NOV-004 support tiers, LRRNA-LOC-004 fusion mode)"
+
+[[repo.path]]
+glob = "*"
+status = "not-integrated"
+into = "index building, scripts and documentation: not adapted"
+
+[[repo]]
+name = "SALRR"
+url = "https://github.com/NIH-CARD/SALRR"
+branch = "main"
+licence = "none declared"
+reviewed_commit = "03fb5796d3456e450f38827d670c224d93bab459"
+reviewed_on = "2026-12-15"
+
+[[repo.path]]
+glob = "snakefile"
+status = "integrated"
+into = "RNASEQ_LONGREAD (reference route: LRRNA-RAW-002 to LRRNA-RAW-005, LRRNA-ALN-001, LRRNA-ALN-002, LRRNA-ASM-001, LRRNA-ASM-003)"
+
+[[repo.path]]
+glob = "scripts/*"
+status = "integrated"
+into = "RNASEQ_LONGREAD (LRRNA-ASM-003 pre-merge filter, LRRNA-QUANT-003, LRRNA-NOV-007, LRRNA-DRNA-002)"
+
+[[repo.path]]
+glob = "config/*"
+status = "integrated"
+into = "RNASEQ_LONGREAD (tool versions and parameters cited as SALRR's)"
+
+[[repo.path]]
+glob = "*"
+status = "not-integrated"
+into = "cluster profiles, test data and spike-in sheets: not adapted"
+
+[[repo]]
+name = "RAPID"
+url = "https://github.com/KylieMontgomery/RAPID"
+branch = "main"
+licence = "Apache-2.0"
+reviewed_commit = "4901f89f15652cf85dfb9b47f3bd51bb4ee202cd"
+reviewed_on = "2026-12-15"
+
+[[repo.path]]
+glob = "README.md"
+status = "integrated"
+into = "RNASEQ_LONGREAD §14 (LRRNA-TGT-001 to LRRNA-TGT-004)"
+
+[[repo.path]]
+glob = "Snakefile"
+status = "watch"
+into = "targeted workflow steps (cutadapt, minimap2, StringTie merge) summarized in LRRNA-TGT-001"
+
+[[repo.path]]
+glob = "*"
+status = "not-integrated"
+into = "scripts, environment and test data: not adapted"
+
+[[repo]]
+name = "PSQAN"
+url = "https://github.com/sid-sethi/PSQAN"
+branch = "main"
+licence = "GPL-3.0"
+reviewed_commit = "475cfa43dfe11527a2cd080f86f67d5eb6c28f70"
+reviewed_on = "2026-12-15"
+
+[[repo.path]]
+glob = "README.md"
+status = "integrated"
+into = "RNASEQ_LONGREAD (LRRNA-IQC-007 detectability curves, LRRNA-FUN-003 categories)"
+
+[[repo.path]]
+glob = "workflow/*"
+status = "watch"
+into = "default filters (intra-priming, NFLR) cited in LRRNA-IQC-002 and LRRNA-IQC-007"
+
+[[repo.path]]
+glob = "*"
+status = "not-integrated"
+into = "configuration, tests and example output: not adapted"
+
+[[repo]]
+name = "ORFannotate"
+url = "https://github.com/egustavsson/ORFannotate"
+branch = "master"
+licence = "GPL-3.0"
+reviewed_commit = "cfd9145e9d3e1e56a9e64f27dbf80d186d54e4a4"
+reviewed_on = "2026-12-15"
+
+[[repo.path]]
+glob = "README.md"
+status = "integrated"
+into = "RNASEQ_LONGREAD (LRRNA-FUN-001)"
+
+[[repo.path]]
+glob = "orfannotate/*"
+status = "watch"
+into = "CPAT, Kozak and NMD defaults cited in LRRNA-FUN-001"
+
+[[repo.path]]
+glob = "*"
+status = "not-integrated"
+into = "environment, data and tests: not adapted"
