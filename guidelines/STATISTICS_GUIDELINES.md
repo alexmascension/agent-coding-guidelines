@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.1.0 (2026-12-07)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.2.0 (2026-12-15)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -32,7 +32,8 @@ belongs to this guide or to an omics or figure guide, or resolve a conflict betw
 
 *Read when:* you plan a study or experiment, state its question, count experimental units or replicates, justify a
 sample size, plan controls or batches, write or depart from an analysis plan, use pilot data, choose analysis settings
-after seeing outcomes, or interpret significant results of small studies.
+after seeing outcomes, run an analysis under several alternative choices (multiverse, specification curve, many model
+variants), or interpret significant results of small studies.
 
 * `STAT-DES-001` **Write down the question as a comparison before touching the data**: what is compared with
   what, in which units, and which result would count as an effect. Record it in
@@ -93,12 +94,32 @@ after seeing outcomes, or interpret significant results of small studies.
   filters, covariates, normalization, subsets of samples or cell types, clustering resolution, gene sets, the
   comparison reported) and, for each, whether it was fixed before the outcome was seen. A choice made afterwards is
   either justified independently of the outcome and reported as made afterwards, or analysed under each plausible
-  alternative, with every result reported.
+  alternative, with every result reported (`STAT-DES-013`).
   * *Why:* when the details of an analysis depend on the data, there are many potential comparisons even if only
     one test is run and no one searches through the data deliberately, and the reported p-values are invalid
     [Gelman & Loken 2014; Simmons 2011].
   * *Example:* the clustering resolution at which the condition separates best, or the fold-change cutoff that gives
     the cleanest enrichment, selected after seeing the result.
+* `STAT-DES-013` **Across alternative specifications, include only those that validly estimate the same quantity, and
+  read the spread of the estimates, not the share that is significant.**
+  * Fix the set of alternatives with the plan (`STAT-DES-009`). An alternative that changes the estimand or is known
+    to bias it is not an alternative: analyse it apart or drop it. Examples: a covariate affected by the condition, a
+    collider, a filter that removes the effect [Del Giudice & Gangestad 2021].
+  * Report every estimate with its interval against the smallest effect of interest. The claim rests on the analysis
+    fixed as primary, or on a joint test over the whole set [Simonsohn 2020]. MUST NOT summarise the set as the
+    proportion of significant specifications.
+  * Agreement among specifications on the same data is not replication: they share the data and its biases.
+    Independent support comes from other samples, cohorts or assays.
+  * Record every variant run, including those run cheaply by an agent and not reported; each one is a forking path
+    (`STAT-DES-010`).
+  * *Why:* a set of specifications that mixes defensible alternatives with invalid ones or with other estimands can
+    hide or fabricate an effect, and its spread then measures the mixture rather than the arbitrariness of the
+    choices [Del Giudice & Gangestad 2021]. Running many variants does not repair a design, and the share of
+    significant variants is not a test: the variants are correlated and their errors are not controlled as a family.
+  * *Trade-off:* deciding which alternatives are equivalent takes judgement about the estimand and the causal
+    structure, and that judgement is itself recorded before the outcome is seen.
+  * *Deviate when:* the multiverse is a declared exploration of which choices matter [Steegen 2016]; report it whole,
+    as exploratory, without a confirmatory claim.
 * `STAT-DES-011` **Departures from the plan are appended, never edited in.** Record each one, dated: what changed,
   why, and whether it was decided before or after the relevant results were seen; the original plan stays as
   written. Report the planned analysis next to the changed one when both can be run, and treat the results of a

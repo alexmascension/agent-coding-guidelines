@@ -7,6 +7,49 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-15 (STATISTICS 3.2.0, MICROBIAL_PROFILING 2.0.4: multiverse and specification curves)
+
+### STATISTICS_GUIDELINES.md [3.2.0]
+
+#### Added
+
+- §1 (`STAT-DES-013`): when a choice is analysed under several alternatives (the multiverse that `STAT-DES-010` asks
+  for when a choice was made after seeing the outcome, a specification curve, or many model variants run by an
+  agent), the set holds only alternatives that estimate the same quantity validly, fixed with the plan.
+  - Alternatives that change the estimand or bias it (a covariate affected by the condition, a collider, a filter
+    that removes the effect) are analysed apart or dropped [Del Giudice & Gangestad 2021].
+  - Every estimate is reported with its interval against the smallest effect of interest. The claim rests on the
+    primary analysis or on a joint test over the set [Simonsohn 2020], never on the proportion of significant
+    specifications.
+  - Agreement among specifications on the same data is not replication.
+  - Every variant run is recorded, including those an agent runs and does not report.
+  - *Deviate when:* a declared exploratory multiverse [Steegen 2016].
+- §1 *Read when* names analyses under several alternative choices; `STAT-DES-010` points to the new rule.
+- MINOR: a new rule; overrides still apply.
+
+#### Note
+
+Prompted by a post by Rosana Ferrero (LinkedIn, December 2026) on the limits of specification curve and multiverse
+analyses when AI makes running many variants cheap. The rule rests on the three peer-reviewed sources cited. The
+post's attributions to Lakens and Mayo were not checked against primary sources and are not cited; the points they
+support (variants are not a joint test; correlated agreement is not independent evidence) are stated without them.
+
+### MICROBIAL_PROFILING_GUIDELINES.md [2.0.4]
+
+#### Changed
+
+- `MPROF-STAT-005`: the agreement of the robustness methods in sign and significance describes robustness to the
+  method; it does not add evidence, and the claim rests on the primary method (`STAT-DES-013`). PATCH: it states how
+  to read what the rule already reports.
+
+### Repository
+
+#### Added
+
+- `references/STATISTICS_REFERENCES.md` and `.bib`: Steegen 2016, Simonsohn 2020, Del Giudice & Gangestad 2021
+  (§B). Crossref was not reachable from the session that added them; the bibliographic data come from the
+  publishers' and indexing pages and should be checked against Crossref.
+
 ## 2026-12-07 (STATISTICS 3.1.0: Anderson–Darling default for EDF/CDF tests and tail-sensitive Q–Q bands)
 
 ### STATISTICS_GUIDELINES.md [3.1.0]
