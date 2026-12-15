@@ -30,7 +30,7 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `guidelines/hpc_sites/` | Site profiles (facts of one cluster, dated): `DIPC_HYPERION.md` | — |
 | `guidelines/FIGURE_GUIDELINES.md` | Figures | planned |
 | `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`, `MAINTAINABILITY_REFERENCES.md`, `SOURCE_REPOS.toml` (maintenance only) | — |
-| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.14.1 |
+| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.15.0 |
 | `templates/CODE_MAP.template.md` | Adaptable human reading guide: dependencies, walkthrough and common edits | stable |
 | `CHANGELOG.md` | Changes per guide (semantic versioning per file) | — |
 | `TODO.md` | Planned work not yet in the guides, recipes or tooling | — |

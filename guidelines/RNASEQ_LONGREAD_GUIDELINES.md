@@ -1,6 +1,6 @@
 # Long-read RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.0.0 (2026-12-15)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.0.1 (2026-12-15)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Pardo-Palacios 2024a]` point to `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`.
@@ -191,6 +191,8 @@ CHESS, decide how to treat pseudogenes or readthrough loci, use MANE, or work wi
     combined reference, full-splice matches rose from 12.0–13.6% to 18.0% in 119 PacBio transcriptomes
     [Zheng 2026a]: an effect of the reference on the label, not a measure of accuracy. Restrict query and reference to
     primary chromosomes [Zheng 2026c].
+  * Recipe: `recipes/longread/catalogue.py` (`compare_by_reference`: the highest level reached against each
+    reference, with the levels of `LRRNA-NOV-007`).
 * `LRRNA-REF-004` **Use MANE Select as the anchor for display and clinical description, not as the analysis catalogue.**
   * *Why:* restricting analysis to MANE removes the biology that motivated discovery [Zheng 2026c]. MANE transcripts
     are mostly supported by long reads (about 92.8% in Isopedia) [Zheng 2026b], but other reference transcripts can
@@ -401,6 +403,8 @@ filters, or judge whether novel junctions are noise.
   structural category.**
   * Reference QC with `--min_ref_len 0`; rescue reassigned about 89% of artefacts to valid models
     [Pardo-Palacios 2024b]. Table: raw, filtered, rescued, expression-filtered, with mono-exonic rows apart.
+  * Recipe: `recipes/longread/curation.py` (`attrition_table`: models per step, category and exon class, with
+    entries, exits and reclassifications).
 * `LRRNA-IQC-006` **Treat low-support novel partial junctions as splicing noise until recurrence or orthogonal evidence
   shows otherwise.**
   * GTEx had about 14 novel junctions per annotated intron, mostly noise, more at 3′ than at 5′ sites and rising with
@@ -414,6 +418,8 @@ filters, or judge whether novel junctions are noise.
     in at least *k* samples of one group, with *k* recorded, and keep such candidates with per-donor evidence if they
     pass the technical filters.
   * Keep the extended catalogue and the robust subset as separate outputs [Aguzzoli Heberle 2024].
+  * Recipe: `recipes/longread/curation.py` (`expression_filter`: robust, subgroup or below, with the denominators
+    recorded; `threshold_sensitivity`: counts per status over several thresholds).
 
 ## 8. Novelty, recurrence and prioritization
 
@@ -471,6 +477,7 @@ interpret population prevalence, compare with an external catalogue, or choose i
   and end agreement separately.**
   * *Why:* SALRR counted any gffcompare class other than `u` as overlap with a previous catalogue [Kouam 2026];
     genomic overlap does not make two models the same isoform.
+  * Recipe: `recipes/longread/catalogue.py` (`compare_catalogues`, `summarize_levels`; mono-exonic models apart).
 
 ## 9. Quantification
 
@@ -610,6 +617,8 @@ pseudouridine or other modifications from direct RNA, or choose controls for mod
   tails by their density mode (`maxpeak`) over at least 100 reads.**
   * *Why:* tails are bimodal through fragmentation, so mean and median mislead; Dorado before 0.5.3 had severe errors;
     tailfindr does not read Dorado output from POD5 [Chang 2025].
+  * Recipe: `recipes/longread/polya.py` (`summarize_tails` with `LRRNA-DRNA-002`; `check_dorado_version`;
+    `tails_from_sam` reads the `pt:i` tag).
 * `LRRNA-DRNA-002` **Exclude failed, zero and ceiling tail estimates, and do not read tails near the detection floor as
   deadenylation.**
   * cDNA in SALRR: ceilings 400 nt nuclear and 250 nt mitochondrial, floor about 6 nt [Kouam 2026]. Direct RNA: the
