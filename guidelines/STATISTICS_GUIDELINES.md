@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.2.0 (2026-12-15)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.3.0 (2026-12-17)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -416,6 +416,24 @@ inspect a p-value histogram.
   * *Deviate when:* a machine-readable recipe schema defines a fixed column name such as `p_adjusted`
     (`RNASEQ_BULK_GUIDELINES.md`, `BULK-DE-006`); record the procedure in the table metadata and label the column by
     procedure in reports or whenever a table holds more than one adjustment method.
+* `STAT-MT-010` **Genomic inflation λ MAY be reported as a descriptive diagnostic; it MUST NOT rescale the statistics
+  by default.** Report it next to the p-value histogram of the family (`STAT-MT-006`). For tests with one degree of
+  freedom, $\lambda = \operatorname{median}(z^2) / 0.4549$, where 0.4549 is the median of a $\chi^2_1$
+  distribution (not its mean, 1) [Devlin 1999]. Report λ with the share of tests without effect that the analysis
+  implies (for example $\pi_0$) and, when the design allows, the global null with permuted condition labels.
+  * *Why:* the median of $z^2$ is robust to a minority of true effects, so λ ≈ 1 means that the typical test behaves
+    as under the null. λ > 1 has several causes that λ cannot separate: many true effects (broad biology, polygenic
+    signal), confounding by an unmodelled variable associated with the condition, or miscalibrated standard errors
+    [Yang 2011; van Iterson 2017]. A permutation of the condition labels separates miscalibration (discoveries with
+    permuted labels) from the other two; it does not separate broad biology from confounding, because permuting the
+    labels also breaks their association with the confounder.
+  * *Misreadings to avoid:* dividing by 1 instead of 0.4549; reading λ = 1.2 as "every statistic is 20 % too large"
+    (λ compares one median with the null median; the scale of $z$ is about $\sqrt{\lambda}$, and single statistics
+    vary around it); dividing every $z^2$ by λ ("genomic control") because λ was computed. Rescaling changes every
+    p-value and needs a stated reason; when it is wanted, estimate the empirical null (for example with `bacon`
+    [van Iterson 2017]) and report both results.
+  * *Deviate when:* the tests do not have one degree of freedom (use the median of the matching $\chi^2$
+    distribution), or most tests are expected to carry a true effect (λ then says little about calibration).
 
 ## 8. Effect sizes and uncertainty
 

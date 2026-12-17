@@ -227,6 +227,12 @@ general sources come first.
   TREAT: test whether |log fold change| exceeds a threshold, instead of filtering significant genes by fold change post hoc.
 - **[Phipson 2010]** Phipson & Smyth (2010). Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn. *Statistical Applications in Genetics and Molecular Biology*. [doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)  
   Permutation p-values must be $(b+1)/(m+1)$, never zero, where $b$ is the number of permutation statistics at least as extreme and $m$ the number of permutations.
+- **[Devlin 1999]** Devlin & Roeder (1999). Genomic control for association studies. *Biometrics*. [doi:10.1111/j.0006-341x.1999.00997.x](https://doi.org/10.1111/j.0006-341x.1999.00997.x)  
+  Genomic control: the inflation factor λ as the median of the association statistics over the median of their null distribution; origin of λ as a diagnostic.
+- **[Yang 2011]** Yang et al. (2011). Genomic inflation factors under polygenic inheritance. *European Journal of Human Genetics*. [doi:10.1038/ejhg.2011.39](https://doi.org/10.1038/ejhg.2011.39)  
+  Many true effects inflate λ without any artefact: λ > 1 alone does not show confounding or miscalibration.
+- **[van Iterson 2017]** van Iterson et al. (2017). Controlling bias and inflation in epigenome- and transcriptome-wide association studies using the empirical null distribution. *Genome Biology*. [doi:10.1186/s13059-016-1131-9](https://doi.org/10.1186/s13059-016-1131-9)  
+  Transcriptome-wide association studies show bias and inflation not removed by confounder adjustment; `bacon` estimates the empirical null instead of rescaling by λ.
 
 ### H. Effect sizes, uncertainty and their display
 
@@ -257,6 +263,8 @@ general sources come first.
   DESeq2: negative binomial GLM with dispersion and fold-change shrinkage; reference for bulk RNA-seq DE.
 - **[Law 2014]** Law et al. (2014). voom: precision weights unlock linear model analysis tools for RNA-seq read counts. *Genome Biology*. [doi:10.1186/gb-2014-15-2-r29](https://doi.org/10.1186/gb-2014-15-2-r29)  
   voom: precision weights allow linear models (limma) on log-CPM RNA-seq data.
+- **[Liu 2015]** Liu et al. (2015). Why weight? Modelling sample and observational level variability improves power in RNA-seq analyses. *Nucleic Acids Research*. [doi:10.1093/nar/gkv412](https://doi.org/10.1093/nar/gkv412)  
+  `voomWithQualityWeights`: sample-level variance weights combined with voom's observation weights, for samples of uneven quality.
 - **[Smyth 2004]** Smyth (2004). Linear Models and Empirical Bayes Methods for Assessing Differential Expression in Microarray Experiments. *Statistical Applications in Genetics and Molecular Biology*. [doi:10.2202/1544-6115.1027](https://doi.org/10.2202/1544-6115.1027)  
   limma: empirical Bayes moderation of variances, important with few replicates.
 

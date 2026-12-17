@@ -137,6 +137,7 @@ BULK-HF-001	active	RNASEQ_BULK_GUIDELINES.md	Known covariates first
 BULK-HF-002	active	RNASEQ_BULK_GUIDELINES.md	Hidden factors MAY be estimated and added as covariates
 BULK-HF-003	active	RNASEQ_BULK_GUIDELINES.md	Number of factors
 BULK-HF-004	active	RNASEQ_BULK_GUIDELINES.md	MUST NOT use batch-corrected matrices for testing
+BULK-HF-005	active	RNASEQ_BULK_GUIDELINES.md	When hidden factors are associated with the condition, check what they capture before interpreting either model, and report the DE with and without them.
 BULK-NORM-001	active	RNASEQ_BULK_GUIDELINES.md	Filter low-count genes
 BULK-NORM-002	active	RNASEQ_BULK_GUIDELINES.md	Use the normalization of the DE method
 BULK-NORM-003	active	RNASEQ_BULK_GUIDELINES.md	Gene length bias can be sample-specific
@@ -1032,6 +1033,7 @@ STAT-MT-006	active	STATISTICS_GUIDELINES.md	Inspect the histogram of raw p-value
 STAT-MT-007	active	STATISTICS_GUIDELINES.md	MUST NOT combine an FDR cut-off with an effect-size cut-off
 STAT-MT-008	active	STATISTICS_GUIDELINES.md	Contrasts within one model
 STAT-MT-009	active	STATISTICS_GUIDELINES.md	Name the column of adjusted values after the procedure that produced it
+STAT-MT-010	active	STATISTICS_GUIDELINES.md	Genomic inflation λ MAY be reported as a descriptive diagnostic; it MUST NOT rescale the statistics by default.
 STAT-REP-001	active	STATISTICS_GUIDELINES.md	Question and unit:
 STAT-REP-002	active	STATISTICS_GUIDELINES.md	Sample size:
 STAT-REP-003	active	STATISTICS_GUIDELINES.md	Model:

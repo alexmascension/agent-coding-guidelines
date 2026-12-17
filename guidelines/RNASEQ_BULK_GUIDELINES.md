@@ -1,6 +1,6 @@
 # Bulk RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.1.1 (2026-12-15)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.2.0 (2026-12-17)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Conesa 2016]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Schurch 2016†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -204,7 +204,7 @@ RUV, SVA, PCA) or choose how many, or consider batch-corrected counts such as Co
 
   | Method | Use when | Main risk |
   |---|---|---|
-  | **qSVA** (quality surrogate variable analysis) [Jaffe 2017] | Postmortem brain, RNA quality correlated with diagnosis | Developed in cortex; transfer to other tissues (e.g. spinal cord) is untested |
+  | **qSVA** (quality surrogate variable analysis) [Jaffe 2017] | Postmortem brain, RNA quality correlated with diagnosis | Developed in cortex; transfer to other tissues (e.g. spinal cord) is untested. The factors can also follow cell composition; when the condition changes composition, they remove part of its effect (`BULK-HF-005`) |
   | **RUV** with control genes, replicate samples (RUVs), or RUV-III with pseudo-replicates (PRPS) for large multi-batch cohorts [Gagnon-Bartsch 2011; Risso 2014; Molania 2022] | Negative controls or replicate samples exist | Poor controls absorb biology |
   | **SVA** (surrogate variable analysis) / svaseq [Leek 2007; Leek 2014] | No controls, moderate sample size | Removes real biological signal not in the model (e.g. sex, copy number) [Jaffe 2015] |
   | **PCA of expression** | QTL (quantitative trait locus) mapping (no single condition of interest) | In DE, PCs can absorb the condition; SVA and RUV protect it |
@@ -237,6 +237,37 @@ RUV, SVA, PCA) or choose how many, or consider batch-corrected counts such as Co
     0.059–0.067, as for ComBat on logCPM, when batches did not differ in dispersion, a case the authors call
     unrealistic [Zhang 2020†]. The guide keeps the covariate for the reason above, not
     because the adjusted counts were shown to fail.
+* `BULK-HF-005` **When hidden factors are associated with the condition, check what they capture before
+  interpreting either model, and report the DE with and without them.** Pre-specify these checks with the analysis
+  plan:
+  1. **Direction of the nuisance process.** Correlate the per-gene DE statistic with the per-gene statistic of the
+     nuisance process. For RNA degradation, use the degradation t-statistics of `qsvaR` (`degradation_tstats`,
+     `DEqual`) [Jaffe 2017]. A clear correlation without the factors and none with them shows that the factors remove
+     that process; no correlation does not show that nothing else is confounded.
+  2. **Composition.** Regress each factor on cell-type proportions (`DECONVOLUTION_GUIDELINES.md`; marker scores only
+     as a coarse substitute) and on the measured quality covariates (RIN, postmortem interval). Repeat the test of
+     association between factors and condition with the proportions added: if the association drops, the factors
+     carry composition.
+  3. **Loadings.** Correlate the loadings of each factor with the nuisance statistic of (1). Factors whose loadings
+     do not follow it are not, on this evidence, quality factors.
+  4. **Calibration.** Run the global null (`BULK-DE-005`; `STATISTICS_GUIDELINES.md`, `STAT-MT-010`) with the factors
+     in the model and with the DE engine that will be reported. Factors whose estimation uses the condition labels
+     (for example axes fitted on the control samples only) MUST be re-estimated inside every permutation; fixed
+     factors estimated with the real labels leak them into the null.
+  * *Why:* hidden factors are estimated from expression, so they absorb any source of variation that moves the
+    features they are built from, including biology of the condition. In postmortem spinal cord, ALS shifts glial and
+    oligodendrocyte markers, and qSVA factors followed these shifts more than RIN did; adding them removed most of
+    the differential expression, including part that may be disease biology. In the same cohort, a model with
+    factors fitted on control axes was calibrated under one engine and not under another with the same permutations.
+    The checks show which reading the data support; they do not decide it. Whether the DE should be adjusted for
+    composition is a question of the estimand (change at equal composition, or total change in the tissue), stated
+    in the plan.
+  * *MUST NOT* drop individual factors after looking at their association with the condition or at the DE results.
+    A rule that keeps or removes factors (for example, only factors whose loadings follow the degradation statistic)
+    is fixed before the DE with that rule is fitted, applied to every stratum and reported as a sensitivity analysis
+    (`STATISTICS_GUIDELINES.md`, `STAT-DES-010`).
+  * *Deviate when:* the factors are not associated with the condition: they then cost precision but do not bias the
+    contrast, and the checks are optional.
 
 ## 8. Differential expression
 
@@ -264,6 +295,10 @@ or compare log fold changes, run a permuted-label check on a large cohort, or wr
     of permutations with discoveries.
   * Passing the diagnostic shows that the pipeline does not create discoveries from nothing; it does not establish
     FDR control when some genes are truly DE.
+  * When the diagnostic fails, compare engines on the same design, genes and permutations before changing the model
+    (for example limma-voom with `voomWithQualityWeights` and `eBayes(robust = TRUE)` [Law 2014†; Liu 2015†]): it
+    separates the calibration of the engine from that of the model. Report the engine comparison next to the
+    chosen model.
   * Recipe: `recipes/bulk/fdr_calibration.py`.
 * `BULK-DE-006` **Write the DE results table with these columns.** Results table: `gene_id`, `gene_symbol`, `base_mean`,
   `log2_fold_change`, `lfc_se`, `log2_fold_change_shrunk`, `stat`, `p_value`, `p_adjusted`, contrast name. Record the

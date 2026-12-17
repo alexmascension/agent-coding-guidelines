@@ -7,6 +7,31 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-17 (STATISTICS 3.3.0, RNASEQ_BULK 4.2.0: genomic inflation diagnostic; hidden factors associated with the condition)
+
+### STATISTICS_GUIDELINES.md [3.3.0]
+
+#### Added
+
+- §7 (`STAT-MT-010`): genomic inflation λ as a descriptive diagnostic of a family of tests, with its definition for
+  one-degree-of-freedom tests, the causes it cannot separate, the role of the global null, and a rule against
+  rescaling by default. References [Devlin 1999], [Yang 2011], [van Iterson 2017].
+
+### RNASEQ_BULK_GUIDELINES.md [4.2.0]
+
+#### Added
+
+- §7 (`BULK-HF-005`): checks when hidden factors are associated with the condition (direction of the nuisance
+  process, composition, loadings, calibration with the reported engine, label-dependent factors re-estimated in every
+  permutation), reporting with and without the factors, and a rule against dropping factors after looking at
+  results.
+
+#### Changed
+
+- §7 (`BULK-HF-002`): the qSVA row of the method table names the composition risk.
+- §8 (`BULK-DE-005`): when the global null fails, compare engines on the same design, genes and permutations before
+  changing the model (reference [Liu 2015]).
+
 ## 2026-12-15 (RNASEQ_LONGREAD 1.0.1, recipes 0.15.0: long-read recipes)
 
 ### RNASEQ_LONGREAD_GUIDELINES.md [1.0.1]
