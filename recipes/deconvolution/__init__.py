@@ -1,0 +1,41 @@
+"""Deconvolution baselines and perturbation-based stability recipes."""
+
+from .stability import (
+    DEFAULT_N_NOISE_REPS,
+    DEFAULT_N_SEEDS,
+    DEFAULT_NMF_MAX_ITER,
+    DEFAULT_NMF_TOL,
+    DEFAULT_NOISE_TAU,
+    PERTURBATION_QUANTILES,
+    STRESS_NOISE_TAU,
+    NNLSResult,
+    SemiNMFResult,
+    StabilityResult,
+    evaluate_stability_grid,
+    leave_one_donor_out_splits,
+    nnls_deconvolve,
+    perturb_bulk_counts_fixed_libsize,
+    perturb_bulk_tpm_fixed_sum,
+    plot_dual_interval_scatter,
+    semi_supervised_nmf_baseline,
+)
+
+__all__ = [
+    "DEFAULT_NMF_MAX_ITER",
+    "DEFAULT_NMF_TOL",
+    "DEFAULT_NOISE_TAU",
+    "DEFAULT_N_NOISE_REPS",
+    "DEFAULT_N_SEEDS",
+    "NNLSResult",
+    "PERTURBATION_QUANTILES",
+    "STRESS_NOISE_TAU",
+    "SemiNMFResult",
+    "StabilityResult",
+    "evaluate_stability_grid",
+    "leave_one_donor_out_splits",
+    "nnls_deconvolve",
+    "perturb_bulk_counts_fixed_libsize",
+    "perturb_bulk_tpm_fixed_sum",
+    "plot_dual_interval_scatter",
+    "semi_supervised_nmf_baseline",
+]
