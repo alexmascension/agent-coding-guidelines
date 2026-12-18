@@ -387,14 +387,16 @@ DECON-DOWN-003	active	DECONVOLUTION_GUIDELINES.md	Cell-type-specific expression
 DECON-EST-001	active	DECONVOLUTION_GUIDELINES.md	The estimand depends on the method; record it.
 DECON-EST-002	active	DECONVOLUTION_GUIDELINES.md	Method contract table
 DECON-EST-003	retired	DECONVOLUTION_GUIDELINES.md	Accuracy depends on how distinct the cell types are
-DECON-METH-001	active	DECONVOLUTION_GUIDELINES.md	Default for brain tissue with an snRNA-seq reference: Bisque
-DECON-METH-002	active	DECONVOLUTION_GUIDELINES.md	Run a second, methodologically different method
+DECON-EST-004	active	DECONVOLUTION_GUIDELINES.md	Treat the Unknown / unexplained fraction as unattributed bulk signal, not directly as "% missing cells".
+DECON-METH-001	active	DECONVOLUTION_GUIDELINES.md	Prefer open-simplex (unknown-aware) methods as the primary estimator; deprioritize closed-simplex methods as standalone estimators.
+DECON-METH-002	active	DECONVOLUTION_GUIDELINES.md	Run a tiered sensitivity suite
 DECON-METH-003	active	DECONVOLUTION_GUIDELINES.md	Use other methods when a benchmark on comparable data supports them.
 DECON-METH-004	retired	DECONVOLUTION_GUIDELINES.md	Take cross-platform settings into account when choosing a method.
 DECON-METH-005	active	DECONVOLUTION_GUIDELINES.md	Justify the method choice by benchmarks on similar tissue or by local validation.
 DECON-PREP-001	active	DECONVOLUTION_GUIDELINES.md	Use the input scale that each method documents.
 DECON-PREP-002	active	DECONVOLUTION_GUIDELINES.md	Use the same gene identifiers and annotation release in reference and bulk; keep genes measured in both.
 DECON-PREP-003	active	DECONVOLUTION_GUIDELINES.md	Normalize only as the method requires
+DECON-PREP-004	active	DECONVOLUTION_GUIDELINES.md	Retain unnormalized bulk raw counts alongside normalized matrices
 DECON-REFR-001	active	DECONVOLUTION_GUIDELINES.md	Same tissue and, ideally, same region
 DECON-REFR-002	active	DECONVOLUTION_GUIDELINES.md	Contains all cell types expected in the tissue
 DECON-REFR-003	active	DECONVOLUTION_GUIDELINES.md	Several donors
@@ -403,17 +405,20 @@ DECON-REFR-005	active	DECONVOLUTION_GUIDELINES.md	Nuclei versus whole-tissue bul
 DECON-REFR-006	active	DECONVOLUTION_GUIDELINES.md	Marker selection
 DECON-REFR-007	active	DECONVOLUTION_GUIDELINES.md	Reference QC (quality control)
 DECON-REP-001	active	DECONVOLUTION_GUIDELINES.md	Reference:
-DECON-REP-002	active	DECONVOLUTION_GUIDELINES.md	Marker selection method and number of genes per cell type.
-DECON-REP-003	active	DECONVOLUTION_GUIDELINES.md	Bulk input scale and normalization.
-DECON-REP-004	active	DECONVOLUTION_GUIDELINES.md	Methods, versions and parameters; baseline results.
-DECON-REP-005	active	DECONVOLUTION_GUIDELINES.md	Validation design and error per cell type; cell types excluded from interpretation.
+DECON-REP-002	active	DECONVOLUTION_GUIDELINES.md	Marker selection method and number of genes per cell type
+DECON-REP-003	active	DECONVOLUTION_GUIDELINES.md	Bulk input scale and normalization
+DECON-REP-004	active	DECONVOLUTION_GUIDELINES.md	Methods, versions, contract table (DECON-EST-002) and parameters; open-simplex, closed-simplex contrast, and baseline results (NNLS and semi-NMF).
+DECON-REP-005	active	DECONVOLUTION_GUIDELINES.md	Validation design and error per cell type
 DECON-REP-006	active	DECONVOLUTION_GUIDELINES.md	Downstream use:
+DECON-REP-007	active	DECONVOLUTION_GUIDELINES.md	Stability, residuals and identifiability:
 DECON-SPAT-001	active	DECONVOLUTION_GUIDELINES.md	Carry these rules over to spatial spot deconvolution.
 DECON-SPAT-002	active	DECONVOLUTION_GUIDELINES.md	For what differs in spots, follow SPATIAL_GUIDELINES.md §7.
-DECON-VAL-001	active	DECONVOLUTION_GUIDELINES.md	Pseudobulk validation
+DECON-VAL-001	active	DECONVOLUTION_GUIDELINES.md	Pseudobulk validation (complete reference and LOCTO)
 DECON-VAL-002	active	DECONVOLUTION_GUIDELINES.md	Orthogonal measurements
-DECON-VAL-003	active	DECONVOLUTION_GUIDELINES.md	Sanity checks
-DECON-VAL-004	active	DECONVOLUTION_GUIDELINES.md	Report the uncertainty
+DECON-VAL-003	active	DECONVOLUTION_GUIDELINES.md	Sanity checks and residual diagnostics
+DECON-VAL-004	active	DECONVOLUTION_GUIDELINES.md	Report uncertainty, QC-flag anomalous Unknown, and exclude failed types
+DECON-VAL-005	active	DECONVOLUTION_GUIDELINES.md	Stability and perturbation analysis (LODO × bulk-noise / seeds)
+DECON-VAL-006	active	DECONVOLUTION_GUIDELINES.md	Distinguish estimator stability from target identifiability under incomplete references.
 HPC-AGENT-001	active	HPC_GUIDELINES.md	MUST NOT run computations on login nodes.
 HPC-AGENT-002	active	HPC_GUIDELINES.md	MUST ask before
 HPC-AGENT-003	active	HPC_GUIDELINES.md	Cancel only own jobs, by job ID

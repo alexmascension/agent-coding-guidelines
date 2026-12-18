@@ -7,6 +7,54 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-18 (DECONVOLUTION 4.0.0, recipes 0.16.0: open-simplex unknown fraction, stability grid and semi-NMF baseline)
+
+### DECONVOLUTION_GUIDELINES.md [4.0.0]
+
+#### Added
+
+- §1 (`DECON-EST-004`): defines the `Unknown` / unexplained fraction estimand, warns that it conflates missing cell
+  types, snRNA-seq/bulk material mismatch (`DECON-REFR-005`), disease state shifts and scaling differences, and forbids
+  interpreting raw `Unknown` as "% missing cells" without baseline-floor calibration and residual-gene inspection.
+- §3 (`DECON-PREP-004`): retain unnormalized bulk raw counts alongside normalized matrices for count-level perturbation
+  stability checks.
+- §5 (`DECON-VAL-005`): stability and perturbation protocol separating LODO donor stability, algorithmic seed variance
+  ($S \ge 10$) and library-size-preserving Gamma–Multinomial bulk count perturbation ($\tau = 0.10$ default,
+  $\tau = 0.25$ stress test), factorial LODO × bulk-noise/seed grid, dual 95% empirical perturbation-interval scatter
+  plots, and a `MUST NOT` rule against averaging noise-perturbed bulk replicates into final point predictions (Recipe:
+  `recipes/deconvolution/stability.py`).
+- §5 (`DECON-VAL-006`): separates estimator precision from target identifiability under incomplete references and notes
+  `fitdrop` as an optional audit tool ([Jiang 2026]).
+- §7 (`DECON-REP-007`): reporting requirements for stability parameters, perturbation intervals, residual-correlated
+  genes and identifiability bounds.
+
+#### Changed
+
+- §1 (`DECON-EST-001`, `DECON-EST-002`): expanded the method contract table with simplex constraint (`open` vs.
+  `closed`) and determinism columns, adding Rectangle ([Eder 2026]), Deconomix ([Mensching-Buhr 2026]), DICEPro
+  ([Ba 2026]), DeconX ([Fan 2026]), BLEND ([Huang 2025]) and the 1-component semi-supervised NMF baseline.
+- §4 (`DECON-METH-001`, `DECON-METH-002`, `DECON-METH-003`, `DECON-METH-005`): MAJOR change prioritizing open-simplex
+  (unknown-aware) methods with Rectangle as primary default, deprioritizing closed-simplex methods to sensitivity
+  contrasts (`BLEND` / `Bisque` / `hspe`), and pairing NNLS with a 1-component semi-supervised NMF baseline; added
+  `omnideconv` ([Dietrich 2026]).
+- §2 (`DECON-REFR-002`, `DECON-REFR-003`, `DECON-REFR-005`, `DECON-REFR-006`), §5 (`DECON-VAL-001`, `DECON-VAL-003`,
+  `DECON-VAL-004`), §6 (`DECON-DOWN-001`, `DECON-DOWN-002`), §7 (`DECON-REP-002`–`006`) and §9: integrated complete
+  versus LOCTO `Unknown` calibration, residual diagnostics ([Ivich 2025]), compositional handling of `Unknown` in
+  downstream DE/DA, and updated implementation table.
+
+### Recipes [0.16.0]
+
+#### Added
+
+- `deconvolution/stability.py` (`DECON-METH-002`, `DECON-VAL-005`): `nnls_deconvolve`,
+  `semi_supervised_nmf_baseline` (1-component open-simplex baseline via alternating NNLS),
+  `perturb_bulk_counts_fixed_libsize` and `perturb_bulk_tpm_fixed_sum` (Gamma–Multinomial library-size-preserving
+  perturbation), `leave_one_donor_out_splits`, `evaluate_stability_grid` (factorial and cross modes enforcing
+  unperturbed final predictions), and `plot_dual_interval_scatter`.
+- `recipes/tests/test_deconvolution_stability.py` (7 tests) covering baselines, LOCTO recovery, exact library-size
+  invariance, CV/TV calibration, unperturbed final-prediction enforcement and dual-interval plotting.
+- `recipes/README.md`: updated `DECONVOLUTION` row from `planned` to `implemented`.
+
 ## 2026-12-17 (STATISTICS 3.3.0, RNASEQ_BULK 4.2.0: genomic inflation diagnostic; hidden factors associated with the condition)
 
 ### STATISTICS_GUIDELINES.md [3.3.0]
