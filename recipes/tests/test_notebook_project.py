@@ -1,4 +1,4 @@
-"""Tests for the standalone DVC notebook example, checked with recipes/common/workspace.py."""
+"""Tests for the standalone DVC notebook example, checked with recipes/common/workspace/."""
 
 import shutil
 from pathlib import Path

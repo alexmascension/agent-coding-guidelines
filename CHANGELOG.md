@@ -7,6 +7,21 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-24 (workspace tool as a package)
+
+### AGENTIC_GUIDELINES.md [1.7.1]
+
+- `AGT-EXP-002`: points to `recipes/common/workspace/`.
+
+### CODING_GUIDELINES.md [4.11.1]
+
+- `CODE-PROJ-009`, `CODE-EXP-001`, `CODE-PROV-003`: point to `recipes/common/workspace/`.
+
+### recipes [0.18.1]
+
+- `common/workspace.py` becomes the package `common/workspace/` (`core`, `research`, `notebooks`, `runs`, `cli`),
+  one module per command group; the command line, `open_run` and every public name are unchanged.
+
 ## 2026-12-24 (optional DVC versioning)
 
 ### CODING_GUIDELINES.md [4.11.0]

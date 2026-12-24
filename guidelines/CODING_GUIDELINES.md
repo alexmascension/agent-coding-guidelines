@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.11.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.11.1 (2026-12-24)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -219,7 +219,7 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    and environment; procedure and parameters; observed outcome, labelled provisional; whether the criterion was
    chosen after seeing the data (`AGT-CLAIM-005`); verdict; reproducibility (`reproducible_from_src`,
    `promoted_minimal_code` or `findings_only`). The commit of `src/` is recorded only with `reproducible_from_src`.
-   `workspace research decision` writes the entry (`recipes/common/workspace.py`).
+   `workspace research decision` writes the entry (`recipes/common/workspace/`).
 
 * `CODE-PROJ-017` **Keep `PROJECT_CONTEXT.md` synchronized with the code.** A change that alters a convention, an interface, a
   threshold or a data invariant MUST update `PROJECT_CONTEXT.md` in the same change.
@@ -683,7 +683,7 @@ GEO), or deposit data, code or containers in an archive.
     maintained artefacts. Prevent reverse dependencies via imports, globs, shared state, symlinks, environment
     variables, caches, trial environments or manual steps. Exclude exploratory paths from automatic discovery and
     ignore them in Git.
-  * `workspace research check` (`recipes/common/workspace.py`, in CI) finds references from maintained code, links
+  * `workspace research check` (`recipes/common/workspace/`, in CI) finds references from maintained code, links
     into exploratory roots and missing `.gitignore` entries; the clean-checkout run of `CODE-EXP-002` remains the
     real test.
 * `CODE-EXP-002` **Adopt the steps needed to reproduce a result.**
@@ -727,7 +727,7 @@ GEO), or deposit data, code or containers in an archive.
   * Name runs `YYYYMMDD_<descriptor>`, adding `_2`, `_3` for more runs of one name on the same day
     (`results/20261224_qc-min100/`), and their files `<analysis-id>_<content>.<ext>`
     (`filter_retained-samples.parquet`). Commit, parameters and environment go to the provenance file, not into
-    names. Notebooks and scripts write through `open_run` of `recipes/common/workspace.py`, which creates the
+    names. Notebooks and scripts write through `open_run` of `recipes/common/workspace/`, which creates the
     directory and its provenance and refuses writes to a sealed run; `workspace runs new` does the same from the shell.
 * `CODE-PROV-004` **Write outputs atomically (write to a temporary file in the same directory, then rename) so a
   failed run never leaves a valid-looking partial file.**

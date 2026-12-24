@@ -1,0 +1,652 @@
+"""Analysis runs: registry, provenance, execution, sealing and status.
+
+Rules ``CODE-PROV-003`` to ``CODE-PROV-007``.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import platform
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import time
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+from .core import (
+    DEFAULT_MAX_OPEN_DAYS,
+    DEV_RUN,
+    EXPLORATORY_ROOTS,
+    MAINTAINED_DIRS,
+    NOTEBOOK_DIR,
+    PROVENANCE,
+    RESULTS,
+    RUN_ID,
+    RUN_TOKEN,
+    RUNS_FILE,
+    RUNS_HEADER,
+    STATUSES,
+    SUPERSEDED,
+    TEXT_SUFFIXES,
+    WORK_LINKS,
+    Finding,
+    RunClosedError,
+    WorkspaceError,
+    _atomic_write_text,
+    _code_text,
+    _date_token,
+    _error,
+    _git,
+    _iso,
+    _iter_files,
+    _rel,
+    _today,
+    _warning,
+    allowed_tags,
+    code_hash,
+    find_root,
+    heavy_thresholds,
+)
+from .notebooks import (
+    Notebook,
+    discover_notebooks,
+)
+
+
+def read_registry(root: Path) -> dict[str, dict[str, str]]:
+    """Return the rows of ``RUNS.tsv`` keyed by run ID (empty when the file does not exist)."""
+    path = root / RUNS_FILE
+    if not path.is_file():
+        return {}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or tuple(lines[0].split("\t")) != RUNS_HEADER:
+        raise WorkspaceError(f"{RUNS_FILE}: header must be {' '.join(RUNS_HEADER)}")
+    rows = {}
+    for number, line in enumerate(lines[1:], start=2):
+        if not line.strip():
+            continue
+        values = line.split("\t")
+        if len(values) != len(RUNS_HEADER):
+            raise WorkspaceError(
+                f"{RUNS_FILE}:{number}: expected {len(RUNS_HEADER)} tab-separated fields"
+            )
+        row = dict(zip(RUNS_HEADER, values, strict=True))
+        rows[row["run_id"]] = row
+    return rows
+
+
+def write_registry(root: Path, rows: dict[str, dict[str, str]]) -> None:
+    """Write ``RUNS.tsv`` sorted by run ID; tabs and newlines in values become spaces."""
+    lines = ["\t".join(RUNS_HEADER)]
+    for run_id in sorted(rows):
+        row = rows[run_id]
+        lines.append("\t".join(" ".join(str(row.get(k, "")).split()) for k in RUNS_HEADER))
+    _atomic_write_text(root / RUNS_FILE, "\n".join(lines) + "\n")
+
+
+def _run_dir(root: Path, run_id: str) -> Path:
+    return root / RESULTS / run_id
+
+
+def _read_provenance(run_dir: Path) -> dict:
+    path = run_dir / PROVENANCE
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_provenance(run_dir: Path, data: dict) -> None:
+    path = run_dir / PROVENANCE
+    if path.exists() and not os.access(path, os.W_OK):
+        raise RunClosedError(f"{path} is read-only: the run is sealed")
+    _atomic_write_text(path, json.dumps(data, indent=2, sort_keys=True) + "\n")
+
+
+def _record_writer(run_dir: Path, writer: str, entry: dict) -> None:
+    data = _read_provenance(run_dir)
+    data.setdefault("writers", {})[writer] = entry
+    _write_provenance(run_dir, data)
+
+
+def new_run(root: Path, descriptor: str, *, date: str | None = None) -> str:
+    """Create ``results/YYYYMMDD_<descriptor>[_N]/`` with provenance and an ``open`` row.
+
+    Parameters
+    ----------
+    root : Path
+        Project root.
+    descriptor : str
+        Lowercase words joined by hyphens, e.g. ``qc-min100``.
+    date : str, optional
+        Date of the run; today by default.
+
+    Returns
+    -------
+    str
+        The run ID; ``_2``, ``_3`` ... are added when the same name exists on that day.
+    """
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", descriptor):
+        raise WorkspaceError(f"descriptor {descriptor!r} must be lowercase words joined by '-'")
+    token = _date_token(date)
+    rows = read_registry(root)
+    base_id = f"{token}_{descriptor}"
+    run_id, number = base_id, 1
+    while (
+        run_id in rows
+        or _run_dir(root, run_id).exists()
+        or (root / RESULTS / SUPERSEDED / run_id).exists()
+    ):
+        number += 1
+        run_id = f"{base_id}_{number}"
+    run_dir = _run_dir(root, run_id)
+    run_dir.mkdir(parents=True)
+    commit = _git(root, "rev-parse", "HEAD")
+    dirty = _git(root, "status", "--porcelain")
+    _write_provenance(
+        run_dir,
+        {
+            "run_id": run_id,
+            "created": dt.datetime.now().isoformat(timespec="seconds"),
+            "commit": commit,
+            "dirty": bool(dirty) if dirty is not None else None,
+            "python": sys.version.split()[0],
+            "platform": platform.platform(),
+            "writers": {},
+        },
+    )
+    rows[run_id] = {
+        "run_id": run_id,
+        "status": "open",
+        "tags": "",
+        "date": _iso(token),
+        "reason": "",
+        "link": "",
+    }
+    write_registry(root, rows)
+    return run_id
+
+
+@dataclass
+class Run:
+    """An open run directory that notebooks and scripts write into."""
+
+    run_id: str
+    root: Path
+    overwrite: bool = False
+
+    @property
+    def dir(self) -> Path:
+        """Directory of the run (``results/<run_id>/``)."""
+        return _run_dir(self.root, self.run_id)
+
+    def _target(self, name: str) -> Path:
+        relative = Path(name)
+        if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+            raise WorkspaceError(f"{name!r} must be a relative path inside the run")
+        return self.dir / relative
+
+    def path(self, name: str) -> Path:
+        """Return the path of an output inside the run, refusing to overwrite by accident.
+
+        Raises
+        ------
+        FileExistsError
+            If the file exists and the run was opened without ``overwrite`` (``CODE-PROV-005``).
+        """
+        target = self._target(name)
+        if target.exists() and not self.overwrite:
+            raise FileExistsError(
+                f"{target} exists; open the run with overwrite=True to replace it"
+            )
+        target.parent.mkdir(parents=True, exist_ok=True)
+        return target
+
+    @contextmanager
+    def atomic(self, name: str) -> Iterator[Path]:
+        """Yield a temporary path that is renamed to ``name`` when the block succeeds."""
+        target = self.path(name)
+        tmp = target.with_name(f".{target.name}.tmp-{os.getpid()}")
+        try:
+            yield tmp
+            os.replace(tmp, target)
+        finally:
+            if tmp.exists():
+                tmp.unlink()
+
+
+def open_run(
+    run_id: str = DEV_RUN,
+    *,
+    root: Path | str | None = None,
+    writer: str | None = None,
+    overwrite: bool = False,
+) -> Run:
+    """Open a run for writing from a notebook or a script (``CODE-PROV-003``, ``CODE-PROV-007``).
+
+    ``dev`` (the default of the parameters cell) is a scratch run in ``results/dev/`` that is
+    never registered or sealed and may be overwritten. Any other ID is created with its ``open``
+    row when it does not exist yet. Writing to a sealed, key or superseded run is refused.
+
+    Parameters
+    ----------
+    run_id : str, default "dev"
+        Run ID, ``YYYYMMDD_<descriptor>[_N]``.
+    root : Path or str, optional
+        Project root; found from the current directory by default.
+    writer : str, optional
+        Path of the script or notebook that writes (scripts pass ``__file__``). Inside
+        ``runs execute`` the notebook is recorded automatically.
+    overwrite : bool, default False
+        Allow replacing existing files of an open run.
+
+    Returns
+    -------
+    Run
+        The run to write into.
+
+    Raises
+    ------
+    RunClosedError
+        If the run is sealed, key or superseded.
+    """
+    base = find_root(Path(root) if root else None)
+    if run_id == DEV_RUN:
+        run = Run(DEV_RUN, base, overwrite=True)
+        run.dir.mkdir(parents=True, exist_ok=True)
+        return run
+    if not RUN_ID.fullmatch(run_id):
+        raise WorkspaceError(f"run ID {run_id!r} must be YYYYMMDD_<descriptor>[_N] or 'dev'")
+    rows = read_registry(base)
+    row = rows.get(run_id)
+    if row is None:
+        match = RUN_ID.fullmatch(run_id)
+        created = new_run(base, match.group("desc"), date=match.group("date"))
+        if created != run_id:
+            raise WorkspaceError(f"run {run_id} could not be created (got {created})")
+        row = read_registry(base)[run_id]
+    if row["status"] != "open":
+        raise RunClosedError(f"run {run_id} is {row['status']}; open a new run to write")
+    run = Run(run_id, base, overwrite=overwrite or os.environ.get("WORKSPACE_OVERWRITE") == "1")
+    if os.environ.get("WORKSPACE_EXECUTION") != "1":
+        name = _rel(base, Path(writer)) if writer else "interactive"
+        _record_writer(
+            run.dir,
+            name,
+            {
+                "kind": "notebook"
+                if name.endswith(".ipynb") or name == "interactive"
+                else "script",
+                "clean": bool(writer) and not name.endswith(".ipynb"),
+                "written_at": dt.datetime.now().isoformat(timespec="seconds"),
+            },
+        )
+    return run
+
+
+def read_run(run_id: str, *, root: Path | str | None = None) -> Path:
+    """Return the directory of a run to read, refusing superseded runs (``CODE-PROV-006``)."""
+    base = find_root(Path(root) if root else None)
+    row = read_registry(base).get(run_id)
+    run_dir = _run_dir(base, run_id)
+    if (row and row["status"] == "superseded") or (run_dir / "DO_NOT_USE.md").exists():
+        raise WorkspaceError(f"run {run_id} is superseded; read its replacement")
+    if not run_dir.is_dir():
+        raise WorkspaceError(f"run {run_id} not found in {RESULTS}/")
+    return run_dir
+
+
+def is_heavy(root: Path, notebook: Notebook) -> bool:
+    """Return whether the notebook's declared runtime or memory exceeds the project thresholds."""
+    minutes, gigabytes = heavy_thresholds(root)
+    return bool(
+        (notebook.runtime_min is not None and notebook.runtime_min > minutes)
+        or (notebook.memory_gb is not None and notebook.memory_gb > gigabytes)
+    )
+
+
+def execute(
+    root: Path,
+    notebooks: Sequence[str],
+    run_id: str,
+    *,
+    parameters: dict[str, object] | None = None,
+    overwrite: bool = False,
+    allow_heavy: bool = False,
+    kernel: str | None = None,
+) -> list[Path]:
+    """Run notebooks top to bottom with papermill into an open run and export their HTML.
+
+    Each notebook gets ``RUN_ID`` (and ``OVERWRITE``) injected after its ``parameters`` cell,
+    runs in a fresh kernel from the project root, and leaves its executed copy and HTML in
+    ``results/<run>/notebooks/`` with the same relative path as in ``src/notebooks/``
+    (``CODE-NB-014``). The code hash, duration and parameters are recorded in the provenance.
+
+    Returns
+    -------
+    list[Path]
+        The HTML files written.
+
+    Raises
+    ------
+    WorkspaceError
+        If the run is not open, a notebook is heavy without ``allow_heavy``, a notebook lives in
+        exploratory work, an output exists without ``overwrite``, or a command is missing.
+    """
+    row = read_registry(root).get(run_id)
+    if row is None:
+        raise WorkspaceError(f"run {run_id} is not in {RUNS_FILE}; create it with `runs new`")
+    if row["status"] != "open":
+        raise RunClosedError(f"run {run_id} is {row['status']}; open a new run")
+    for tool in ("papermill", "jupyter"):
+        if shutil.which(tool) is None:
+            raise WorkspaceError(f"'{tool}' not found; install papermill and nbconvert")
+    known = {nb.rel: nb for nb in discover_notebooks(root, allow_two_digit=True)[0]}
+    run_dir = _run_dir(root, run_id)
+    written = []
+    for name in notebooks:
+        source = (root / name).resolve()
+        rel = _rel(root, source)
+        if Path(rel).parts[0] in (*EXPLORATORY_ROOTS, *WORK_LINKS):
+            raise WorkspaceError(f"{rel} is exploratory; adopt it before running it into a run")
+        if not source.is_file():
+            raise WorkspaceError(f"{rel} not found")
+        notebook = known.get(rel)
+        if notebook is not None and is_heavy(root, notebook) and not allow_heavy:
+            raise WorkspaceError(
+                f"{rel} is heavy (declared runtime or memory above the project threshold); "
+                "ask the user, then rerun with --yes-heavy"
+            )
+        try:
+            inside = source.relative_to((root / NOTEBOOK_DIR).resolve())
+        except ValueError:
+            inside = Path(rel)
+        executed = run_dir / "notebooks" / inside
+        html = executed.with_suffix(".html")
+        if (executed.exists() or html.exists()) and not overwrite:
+            raise WorkspaceError(f"{_rel(root, executed)} exists; pass --overwrite to replace it")
+        executed.parent.mkdir(parents=True, exist_ok=True)
+        values = {"RUN_ID": run_id, "OVERWRITE": overwrite, **(parameters or {})}
+        command = [
+            "papermill",
+            str(source),
+            str(executed),
+            "-y",
+            json.dumps(values),
+            "--cwd",
+            str(root),
+        ]
+        if kernel:
+            command += ["-k", kernel]
+        env = {
+            **os.environ,
+            "WORKSPACE_EXECUTION": "1",
+            "WORKSPACE_WRITER": rel,
+            "WORKSPACE_RUN": run_id,
+            "WORKSPACE_OVERWRITE": "1" if overwrite else "0",
+        }
+        start = time.monotonic()
+        subprocess.run(command, check=True, env=env)
+        duration = time.monotonic() - start
+        subprocess.run(
+            ["jupyter", "nbconvert", "--to", "html", "--output", html.name, str(executed)],
+            check=True,
+            env=env,
+        )
+        _record_writer(
+            run_dir,
+            rel,
+            {
+                "kind": "notebook",
+                "clean": True,
+                "code_hash": code_hash(source),
+                "executed_at": dt.datetime.now().isoformat(timespec="seconds"),
+                "duration_s": round(duration, 1),
+                "parameters": values,
+                "executed_notebook": _rel(root, executed),
+                "html": _rel(root, html),
+            },
+        )
+        written.append(html)
+    return written
+
+
+def _make_read_only(run_dir: Path) -> None:
+    for path in _iter_files(run_dir):
+        if path.is_file() and not path.is_symlink():
+            mode = path.stat().st_mode
+            path.chmod(mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
+
+
+def seal(
+    root: Path,
+    run_id: str,
+    *,
+    reason: str,
+    link: str = "",
+    tags: Sequence[str] = (),
+    key: bool = False,
+    promote: bool = False,
+) -> list[str]:
+    """Seal an open run: check its HTML, make its files read-only and update ``RUNS.tsv``.
+
+    A run is sealed only when every notebook that wrote into it ran cleanly through
+    ``runs execute`` and left its HTML (``CODE-NB-014``). Tags come from the ``Run tags:`` list
+    of ``PROJECT_CONTEXT.md``. ``key`` marks a milestone that is never deleted; with ``promote``
+    it is also copied to ARCHIVE with ``recipes/hpc/promote.sh``.
+
+    Returns
+    -------
+    list[str]
+        Messages for the user (next steps).
+
+    Raises
+    ------
+    WorkspaceError
+        If the run is not open or not ready to seal.
+    """
+    rows = read_registry(root)
+    row = rows.get(run_id)
+    if row is None:
+        raise WorkspaceError(f"run {run_id} is not in {RUNS_FILE}")
+    if row["status"] != "open":
+        raise WorkspaceError(f"run {run_id} is already {row['status']}")
+    if not reason.strip():
+        raise WorkspaceError("state the reason: what uses this run (decision, figure, promotion)")
+    run_dir = _run_dir(root, run_id)
+    if not run_dir.is_dir():
+        raise WorkspaceError(f"{_rel(root, run_dir)} not found")
+    allowed = allowed_tags(root)
+    if tags:
+        if allowed is None:
+            raise WorkspaceError(
+                "declare the closed list `Run tags: a, b` in PROJECT_CONTEXT.md first"
+            )
+        unknown = sorted(set(tags) - allowed)
+        if unknown:
+            raise WorkspaceError(f"tags not in the project list: {', '.join(unknown)}")
+    writers = _read_provenance(run_dir).get("writers", {})
+    if not writers:
+        raise WorkspaceError("no recorded writer: write outputs through open_run or runs execute")
+    problems = []
+    for name, entry in sorted(writers.items()):
+        if not entry.get("clean"):
+            problems.append(f"{name}: written interactively; rerun it with `runs execute`")
+        elif entry.get("kind") == "notebook" and not (root / entry.get("html", "")).is_file():
+            problems.append(f"{name}: HTML missing; rerun it with `runs execute`")
+    if problems:
+        raise WorkspaceError("run not ready to seal:\n  " + "\n  ".join(problems))
+    _make_read_only(run_dir)
+    row.update(
+        status="key" if key else "sealed",
+        tags=",".join(tags),
+        date=_today().isoformat(),
+        reason=reason,
+        link=link,
+    )
+    write_registry(root, rows)
+    messages = [f"{run_id} is {row['status']}; its files are now read-only"]
+    if key:
+        script = root / "recipes" / "hpc" / "promote.sh"
+        if promote:
+            if not script.is_file():
+                raise WorkspaceError("recipes/hpc/promote.sh not found in the project")
+            subprocess.run(["bash", str(script), run_id], check=True, cwd=root)
+            messages.append(f"{run_id} copied to ARCHIVE")
+        else:
+            messages.append(
+                f"on a cluster, copy it to ARCHIVE: recipes/hpc/promote.sh {run_id} (HPC-FLOW-002)"
+            )
+    return messages
+
+
+def supersede(root: Path, run_id: str, *, by: str, reason: str) -> Path:
+    """Move a run to ``results/_superseded/`` with ``DO_NOT_USE.md`` (``CODE-PROV-006``)."""
+    rows = read_registry(root)
+    row = rows.get(run_id)
+    if row is None or row["status"] == "superseded":
+        raise WorkspaceError(f"run {run_id} is not an active run in {RUNS_FILE}")
+    if by not in rows or by == run_id:
+        raise WorkspaceError(f"replacement run {by} is not in {RUNS_FILE}")
+    if not reason.strip():
+        raise WorkspaceError("state why the run must no longer be used")
+    source = _run_dir(root, run_id)
+    target = root / RESULTS / SUPERSEDED / run_id
+    if source.is_dir():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(source, target)
+        _atomic_write_text(
+            target / "DO_NOT_USE.md",
+            f"# Do not use {run_id}\n\n- Reason: {reason}\n- Replaced by: {by}\n"
+            f"- Date: {_today().isoformat()}\n",
+        )
+    row.update(
+        status="superseded", reason=reason, link=f"replaced by {by}", date=_today().isoformat()
+    )
+    write_registry(root, rows)
+    return target
+
+
+def _cited_runs(root: Path, run_ids: set[str]) -> dict[str, list[str]]:
+    citations: dict[str, list[str]] = {}
+    for folder in MAINTAINED_DIRS:
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for path in _iter_files(base):
+            if path.suffix.lower() not in TEXT_SUFFIXES:
+                continue
+            for number, line in enumerate(_code_text(path).splitlines(), start=1):
+                for token in RUN_TOKEN.findall(line):
+                    if token in run_ids:
+                        citations.setdefault(token, []).append(f"{_rel(root, path)}:{number}")
+    return citations
+
+
+def run_status(
+    root: Path, *, registry_only: bool = False, max_open_days: int = DEFAULT_MAX_OPEN_DAYS
+) -> list[Finding]:
+    """Check the run registry, the sealed runs and the runs cited by maintained code.
+
+    With ``registry_only`` (for CI, where ``results/`` does not exist) only ``RUNS.tsv``, its
+    tags and the citations are checked. Otherwise sealed runs without their HTML, runs missing
+    from the registry, old open runs, and cited runs produced by code that has changed since
+    are reported too; the last one is a warning, because a sealed run of older code is valid
+    history.
+    """
+    findings: list[Finding] = []
+    try:
+        rows = read_registry(root)
+    except WorkspaceError as exc:
+        return [_error("CODE-PROV-007", RUNS_FILE, str(exc))]
+    allowed = allowed_tags(root)
+    for run_id, row in rows.items():
+        where = f"{RUNS_FILE}:{run_id}"
+        if not RUN_ID.fullmatch(run_id):
+            findings.append(
+                _error("CODE-PROV-007", where, "run ID is not YYYYMMDD_<descriptor>[_N]")
+            )
+        if row["status"] not in STATUSES:
+            findings.append(_error("CODE-PROV-007", where, f"unknown status '{row['status']}'"))
+        tags = {t for t in row["tags"].split(",") if t}
+        if tags and (allowed is None or tags - allowed):
+            findings.append(_error("CODE-PROV-007", where, "tags outside the `Run tags:` list"))
+        if registry_only:
+            continue
+        run_dir = _run_dir(root, run_id)
+        if row["status"] in ("sealed", "key"):
+            if not run_dir.is_dir():
+                level = _error if row["status"] == "key" else _warning
+                findings.append(
+                    level(
+                        "CODE-PROV-007", where, "folder missing (purged?); restore it from ARCHIVE"
+                    )
+                )
+                continue
+            for name, entry in _read_provenance(run_dir).get("writers", {}).items():
+                if (
+                    entry.get("kind") == "notebook"
+                    and not (root / entry.get("html", "")).is_file()
+                ):
+                    findings.append(_error("CODE-NB-014", where, f"HTML of {name} missing"))
+        if row["status"] == "open" and row["date"]:
+            try:
+                age = (_today() - dt.date.fromisoformat(row["date"])).days
+            except ValueError:
+                age = 0
+            if age > max_open_days:
+                findings.append(
+                    _warning("CODE-PROV-007", where, f"open for {age} days; seal it or delete it")
+                )
+    if not registry_only and (root / RESULTS).is_dir():
+        for child in sorted((root / RESULTS).iterdir()):
+            if child.is_dir() and RUN_ID.fullmatch(child.name) and child.name not in rows:
+                findings.append(
+                    _warning(
+                        "CODE-PROV-007",
+                        _rel(root, child),
+                        "run folder not in RUNS.tsv; create runs with `runs new`",
+                    )
+                )
+    for run_id, places in sorted(_cited_runs(root, set(rows)).items()):
+        status = rows[run_id]["status"]
+        for place in places:
+            if status == "superseded":
+                findings.append(_error("CODE-PROV-006", place, f"cites superseded run {run_id}"))
+            elif status == "open":
+                findings.append(
+                    _warning(
+                        "CODE-PROV-007",
+                        place,
+                        f"cites open run {run_id}; seal it before relying on it",
+                    )
+                )
+        if status in ("sealed", "key") and not registry_only:
+            writers = _read_provenance(_run_dir(root, run_id)).get("writers", {})
+            for name, entry in writers.items():
+                source = root / name
+                if (
+                    entry.get("code_hash")
+                    and source.is_file()
+                    and code_hash(source) != entry["code_hash"]
+                ):
+                    findings.append(
+                        _warning(
+                            "CODE-NB-014",
+                            places[0],
+                            f"{run_id} was produced by an older version of {name}; "
+                            "figures from it do not reflect today's code",
+                        )
+                    )
+    return sorted(set(findings))
+
+
+# ---------------------------------------------------------------------------------------------
+# Command line
+# ---------------------------------------------------------------------------------------------

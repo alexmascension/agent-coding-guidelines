@@ -1,4 +1,4 @@
-"""Tests for recipes/common/workspace.py: exploration, notebooks and runs."""
+"""Tests for recipes/common/workspace/: exploration, notebooks and runs."""
 
 import json
 import os

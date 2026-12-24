@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.7.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.7.1 (2026-12-24)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
 > e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
@@ -89,7 +89,7 @@ work, or are about to launch an expensive run.
   * Every question folder has a `notes.md`: question, date and who asked, inputs and the `_sandbox/` environment
     used, what was tried, status (`open`, `clarified`, `discarded` or `promoted to <path>`) and the link to its
     decisions-log entry (`CODE-PROJ-009`). It lets another session or agent take over without opening the notebooks.
-    `workspace research init` creates it (`recipes/common/workspace.py`).
+    `workspace research init` creates it (`recipes/common/workspace/`).
   * Keep a simple question flat. Add `scripts/`, `notebooks/`, `data/`, `results/` and `figures/` only when the agent
     or the user proposes it; the agent waits for the user's yes before reorganizing. `data/` inside a question holds
     derived or provisional tables, never copies of raw inputs.

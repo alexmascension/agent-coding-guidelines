@@ -14,13 +14,13 @@ Status: **implemented** (module and tests here), **external** (run with the cite
 [filter](notebook_project/src/notebooks/010_quality/020_filter.ipynb) run independently.
 [Summarize](notebook_project/src/notebooks/020_reporting/010_summarize.ipynb) consumes both outputs.
 The example versions its data and results with DVC (`CODE-EXP-003`), so its outputs have stable paths instead of
-run directories, and it is checked with `common/workspace.py`. Its optional dependencies live in the example's own
+run directories, and it is checked with `common/workspace/`. Its optional dependencies live in the example's own
 environment; the example is excluded from the recipes wheel. The [tests](tests/test_notebook_project.py) cover the
 reading route, links, input checks and synthetic counts.
 
 ## Exploration, notebooks and runs
 
-`common/workspace.py` is one command, `python -m recipes.common.workspace`, for the rules on exploratory work
+`common/workspace/` is one command, `python -m recipes.common.workspace`, for the rules on exploratory work
 (`AGENTIC_GUIDELINES.md` §2), maintained notebooks (`CODING_GUIDELINES.md` §22) and analysis runs (§13). It needs only
 the standard library; the `workspace` extra adds PyYAML (to read `dvc.yaml`), papermill and nbconvert (for
 `runs execute`).
@@ -57,7 +57,7 @@ that picks up exploratory samples, personal configuration, symbolic links, kerne
 
 | Guideline | Procedure | Status | Module | Test scope and limits |
 |---|---|---|---|---|
-| CODING §13, §22; AGENTIC §2 (`AGT-EXP-001`, `CODE-EXP-001`, `CODE-NB-011` to `CODE-NB-014`, `CODE-PROV-007`) | Exploratory folders and notes, independence check, decisions-log entries; notebook names, outputs, parameters cell, anti-patterns and README route; run directories, `RUNS.tsv`, papermill execution with HTML, sealing and superseding | implemented | `common/workspace.py` | Synthetic projects in a temporary Git repository: references from code and notebook code cells, links into `_research/`, missing `.gitignore` entries; duplicate positions, legacy names, outputs kept, repeated upper-case variables and functions, cycles, order violations, `dvc.yaml` against headers; run suffixes, overwrite refusal, interactive writes blocking the seal, read-only files, closed tag list, superseded runs refused, citations of open or superseded runs, changed code hash. One real papermill and nbconvert run when both are installed. Globs, environment variables and caches are not detected |
+| CODING §13, §22; AGENTIC §2 (`AGT-EXP-001`, `CODE-EXP-001`, `CODE-NB-011` to `CODE-NB-014`, `CODE-PROV-007`) | Exploratory folders and notes, independence check, decisions-log entries; notebook names, outputs, parameters cell, anti-patterns and README route; run directories, `RUNS.tsv`, papermill execution with HTML, sealing and superseding | implemented | `common/workspace/` | Synthetic projects in a temporary Git repository: references from code and notebook code cells, links into `_research/`, missing `.gitignore` entries; duplicate positions, legacy names, outputs kept, repeated upper-case variables and functions, cycles, order violations, `dvc.yaml` against headers; run suffixes, overwrite refusal, interactive writes blocking the seal, read-only files, closed tag list, superseded runs refused, citations of open or superseded runs, changed code hash. One real papermill and nbconvert run when both are installed. Globs, environment variables and caches are not detected |
 | SCRNASEQ §1.1 (`SC-DATA-004`) | Input layer per step (QC, doublets: `counts`; normalization, pseudobulk: `counts_ambient_corrected` if it exists, else `counts`); integer check for count-based DE; count layers protected from derived output | implemented | `scrnaseq/layers.py` | Objects with deliberately different layers: defaults follow the table, explicit layers honoured; a non-integer corrected layer refused with its name and the remedies (explicit rounding recorded, or `layer="counts"`); derived layers refused on count layers |
 | SCRNASEQ §1.3 | Annotation from GTF, stable IDs, marker resolution | implemented | `common/gene_ids.py` | Ensembl/GENCODE versions, PAR suffix, duplicated and missing symbols |
 | SCRNASEQ §3 | STARsolo mapping and counting | external | — | — |

@@ -2,7 +2,7 @@
 
 Copy this directory into an **empty, separate project**. Run the commands from that copy, and keep the path of the
 source checkout of `agent-coding-guidelines` at hand: its `workspace` tool checks the notebooks and writes the README
-route below (`recipes/common/workspace.py`).
+route below (`recipes/common/workspace/`).
 
 This project versions data and results with DVC, so its outputs have stable paths that `dvc repro` overwrites
 (`CODE-EXP-003`); it does not use dated run directories.
