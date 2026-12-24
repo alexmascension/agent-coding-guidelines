@@ -19,6 +19,14 @@ Installation, supported domains and CI are described in [README.md](README.md).
    [Rule registry tool](tools/rule_ids.py): start at `main` for assignment versus validation.
 5. [Tool tests](tools/tests/) and [recipe tests](recipes/tests/): locate the behaviour you are changing.
 
+### Notebook project
+
+For the [standalone example](recipes/notebook_project/README.md), edit the question and declared file edges
+in `recipes/notebook_project/dvc.yaml`. The stage IDs survive notebook moves. Run
+`python -m recipes.common.workspace notebooks index --write` from the example directory and review the generated
+table. The checker reads declarations and local Markdown links; it does not execute notebooks. Use the clean clone
+exercise for that and [the unit tests](recipes/tests/test_notebook_project.py) for structural and input failures.
+
 ## Responsibilities and dependency boundaries
 
 | Location | Responsibility | Inputs / outputs |

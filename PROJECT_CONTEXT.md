@@ -21,6 +21,7 @@ documentation/routing maintenance tools (`tools/`). See [`README.md`](README.md)
   verbatim by downstream projects (`CODE-USE-001`).
 - `guidelines/routing/`: gitignored in this upstream repo; generated in adopting projects by `tools/build_core.py`.
 - `recipes/`: tested Python/R/shell reference implementations (`recipes/README.md` indexes coverage).
+- `recipes/notebook_project/`: standalone DVC example with its own environment, excluded from the recipes wheel.
 - `tools/`: stdlib validation, registry, CI-scoping, lookup and routing-tier generators (`tools/tests/`).
 - `references/`: literature notes (`*_REFERENCES.md` / `.bib`), maintainability notes and `SOURCE_REPOS.toml`.
 - `templates/`: adaptable project templates (`CODE_MAP.template.md`).

@@ -236,6 +236,7 @@ CODE-DOC-016	active	CODING_GUIDELINES.md	Cross-references state what they point 
 CODE-DOC-017	active	CODING_GUIDELINES.md	Introduce non-trivial modules.
 CODE-EXP-001	active	CODING_GUIDELINES.md	The maintained analysis MUST run from documented inputs to declared outputs with every exploratory root absent.
 CODE-EXP-002	active	CODING_GUIDELINES.md	Adopt the steps needed to reproduce a result.
+CODE-EXP-003	active	CODING_GUIDELINES.md	Use DVC selectively where versioned inputs or checkpoints justify the storage cost.
 CODE-EXT-001	active	CODING_GUIDELINES.md	Call external tools with subprocess.run([...], check=True) using an argument list. MUST NOT use shell=True with interpolated values.
 CODE-EXT-002	active	CODING_GUIDELINES.md	Check that required executables exist (shutil.which) before starting long work, and fail with a message naming the missing tool.
 CODE-EXT-003	active	CODING_GUIDELINES.md	Log the exact command line and the tool version for every external call that produces a result

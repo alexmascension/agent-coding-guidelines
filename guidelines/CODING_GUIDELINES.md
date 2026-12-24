@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.10.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.11.0 (2026-12-24)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -673,7 +673,7 @@ release.
 
 ## 13. Data management and provenance
 
-*Read when:* you adopt exploratory work, handle raw inputs, decide what goes into git, name, write, seal, re-run
+*Read when:* you adopt exploratory work, version data with DVC, handle raw inputs, decide what goes into git, name, write, seal, re-run
 or supersede run outputs, write provenance files, download files from public archives (ENA, SRA, Synapse, EGA,
 GEO), or deposit data, code or containers in an archive.
 
@@ -697,6 +697,17 @@ GEO), or deposit data, code or containers in an archive.
   * A tool tried in `_sandbox/` is adopted by moving its specification into the maintained environment, with pinned
     versions and a lockfile, and rebuilding that environment; the pipeline never points at the trial environment.
   * Worked example of a hidden dependency (an exclusion table built in a draft): `recipes/README.md`.
+* `CODE-EXP-003` **Use DVC selectively where versioned inputs or checkpoints justify the storage cost.**
+  By default a project does not use DVC; adopt it per project when a persistent remote authorized for the data
+  exists. Keep code, parameters, `.dvc` pointers, `dvc.yaml` and `dvc.lock` in Git as applicable, and the data in
+  approved storage. Configure site paths and credentials locally (`CODE-CONF-007`). Push data before publishing the
+  Git commit. Verify recovery from another checkout. For reproduction, fetch inputs only and rebuild without a
+  populated cache.
+  * A project that versions results with DVC uses stable output paths that `dvc repro` overwrites, instead of the
+    dated run directories of `CODE-PROV-007`; do not mix both in one project.
+  * A large file that changes frequently can consume substantial storage: each version is stored whole. Prefer
+    existing workflow managers for the stages they already own. The standalone example in
+    `recipes/notebook_project/` uses synthetic data.
 
 * `CODE-PROV-001` **Raw inputs of record are read-only.** The copy of record of each raw input (`data/raw/` or
   equivalent; `ARCHIVE/data/raw` on clusters, `HPC-FLOW-001`) MUST NOT be modified, overwritten or deleted. A
@@ -749,6 +760,7 @@ GEO), or deposit data, code or containers in an archive.
   * The agent seals the runs it uses and says so; marking a run `key` is the user's decision or the agent's
     proposal. At the end of a work session the agent runs `workspace runs status` and reports the open runs. Open
     runs that nobody used may be deleted under the retention policy; sealed runs only with the user's confirmation.
+  * A project that versions its results with DVC uses stable paths instead (`CODE-EXP-003`).
 
 ### Downloads from public archives
 

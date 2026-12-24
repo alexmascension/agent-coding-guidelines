@@ -1,6 +1,6 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.7.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.8.0 (2026-12-24)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Bonfield 2022]` point to `OMICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a project).
@@ -74,6 +74,8 @@ caches go, write paths in code or site files, or run the storage setup script.
   never makes it canonical. Reserve `NODE` for job-local files.
   * Always warn before a purge can remove wanted work; when the site profile gives no purge period, say that `WORK`
     may be purged without a known notice.
+  * With DVC (`CODE-EXP-003`), keep the cache in `WORK` and the remote in separate approved persistent storage.
+    Respect job write boundaries and quotas, and verify access from a clean checkout.
 
 ## 2. Data flow, staging and backups
 

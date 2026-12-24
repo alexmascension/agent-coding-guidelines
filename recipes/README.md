@@ -7,6 +7,17 @@ validity of a method on real data.
 Status: **implemented** (module and tests here), **external** (run with the cited tool; the guide describes how),
 **planned** (not yet available).
 
+## Standalone notebook project
+
+[Git and DVC walkthrough](notebook_project/README.md). Copy the project from a source checkout.
+[Inspect](notebook_project/src/notebooks/010_quality/010_inspect.ipynb) and
+[filter](notebook_project/src/notebooks/010_quality/020_filter.ipynb) run independently.
+[Summarize](notebook_project/src/notebooks/020_reporting/010_summarize.ipynb) consumes both outputs.
+The example versions its data and results with DVC (`CODE-EXP-003`), so its outputs have stable paths instead of
+run directories, and it is checked with `common/workspace.py`. Its optional dependencies live in the example's own
+environment; the example is excluded from the recipes wheel. The [tests](tests/test_notebook_project.py) cover the
+reading route, links, input checks and synthetic counts.
+
 ## Exploration, notebooks and runs
 
 `common/workspace.py` is one command, `python -m recipes.common.workspace`, for the rules on exploratory work
