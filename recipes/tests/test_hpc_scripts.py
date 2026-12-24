@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 HPC = Path(__file__).resolve().parents[1] / "hpc"
+EXPLORATORY = ("_research", "_sandbox", "_research_work", "_sandbox_work")
 pytestmark = pytest.mark.skipif(
     any(shutil.which(tool) is None for tool in ("bash", "git", "rsync", "sha256sum")),
     reason="needs bash, git, rsync and sha256sum",
@@ -59,7 +60,10 @@ def project(tmp_path: Path) -> dict[str, Path]:
     (repo / "config" / "sites").mkdir(parents=True)
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     (repo / ".gitignore").write_text(
-        "\n".join(f"/{d}" for d in ("data", "work", "results", "logs", "images", "archive")) + "\n"
+        "\n".join(
+            f"/{d}" for d in ("data", "work", "results", "logs", "images", "archive", *EXPLORATORY)
+        )
+        + "\n"
     )
     work = tmp_path / "scratch" / "user" / "myrepo"
     archive = tmp_path / "data" / "user" / "myrepo"
@@ -88,13 +92,29 @@ def test_setup_creates_roles_and_links(project):
     result = _run("setup_storage.sh", repo)
     assert result.returncode == 0, result.stderr
     assert "not ignored" not in result.stderr
-    for d in ("data/raw", "work", "results", "logs/slurm", "images", "conda", "cache"):
+    for d in (
+        "data/raw",
+        "work",
+        "results",
+        "_research",
+        "_sandbox",
+        "logs/slurm",
+        "images",
+        "conda",
+        "cache",
+    ):
         assert (work / d).is_dir()
     for d in ("data/raw", "results", "images"):
         assert (archive / d).is_dir()
     for link in ("data", "work", "results", "logs", "images"):
         assert (repo / link).is_symlink()
         assert (repo / link).resolve() == (work / link).resolve()
+    for link, target in (("_research_work", "_research"), ("_sandbox_work", "_sandbox")):
+        assert (repo / link).is_symlink()
+        assert (repo / link).resolve() == (work / target).resolve()
+    assert not (
+        repo / "_research"
+    ).exists()  # code and notes of a question live in CODE, created on demand
     assert (repo / "archive").resolve() == archive.resolve()
     again = _run("setup_storage.sh", repo)
     assert again.returncode == 0 and "WARNING" not in again.stderr
@@ -115,7 +135,18 @@ def test_local_site_uses_real_directories(project):
     result = _run("setup_storage.sh", repo, site="local")
     assert result.returncode == 0, result.stderr
     assert (repo / "data" / "raw").is_dir() and not (repo / "data").is_symlink()
+    assert (repo / "_research").is_dir() and not (repo / "_research").is_symlink()
+    assert (repo / "_research_work").resolve() == (repo / "_research").resolve()
     assert (repo / "archive" / "results").is_dir()
+
+
+def test_setup_warns_when_exploratory_roots_are_not_ignored(project):
+    repo = project["repo"]
+    (repo / ".gitignore").write_text("/data\n/work\n/results\n/logs\n/images\n/archive\n")
+    result = _run("setup_storage.sh", repo)
+    assert result.returncode == 0
+    for name in EXPLORATORY:
+        assert f"'{name}' is not ignored by git" in result.stderr
 
 
 def test_stage_copies_verifies_and_logs(staged):

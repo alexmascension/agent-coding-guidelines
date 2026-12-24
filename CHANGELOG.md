@@ -7,6 +7,52 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-24 (exploratory work, maintained notebooks and analysis runs)
+
+Merges the two proposals compared in the project's decision document (exploration in `_research/`, three-digit
+notebook positions, generated README route; decisions-log fields, relaxed-versus-kept table and audit tool), with
+the decisions taken on each step.
+
+### AGENTIC_GUIDELINES.md [1.7.0]
+
+- `AGT-EXP-001` (core): classify each task before writing files, with a table of destinations (maintained tree,
+  `_research/YYYYMMDD_<question>/`, `_sandbox/YYYYMMDD_<name>/` for trial environments); always ask when the
+  destination or notebook versus script is uncertain; defer the step in unattended work.
+- `AGT-EXP-002`: what exploration relaxes and what it always keeps; mandatory `notes.md`; folders inside a question
+  on proposal; trial environments keep their specification, built environments may be deleted.
+- `AGT-EXP-003`: starting structure by project type (new, branch of a long project, exploratory idea).
+- `AGT-INTENT-010`: drafts retained under `AGT-EXP-001`; adoption through `CODE-EXP-002`.
+
+### CODING_GUIDELINES.md [4.10.0]
+
+- `CODE-EXP-001` (core): the maintained analysis runs with every exploratory root absent; `workspace research check`.
+- `CODE-EXP-002`: adopt only the steps needed to reproduce a result, close the adoption, adopt trial environments by
+  their specification.
+- `CODE-PROJ-003`, `CODE-PROJ-009`: project type and credentials folder in the layout; two levels of decisions-log
+  entry for explorations, commit of `src/` only with `reproducible_from_src`.
+- `CODE-PROV-003`, `CODE-PROV-005`, `CODE-PROV-006`; new `CODE-PROV-007`: run and file names, `open_run`; open runs
+  overwritable, sealed runs never; run life cycle (open, sealed, key, superseded) in `RUNS.tsv` at the repository
+  root, closed tag list, read-only on sealing.
+- `CODE-NB-001`, `CODE-NB-003`, `CODE-NB-007`, `CODE-NB-009`: reasoning visible in the notebook; figures in the run
+  with a stable analysis ID; `parameters` cell tagged for papermill; executed copy as the run's HTML.
+- New `CODE-NB-010` to `CODE-NB-014`: notebook versus script; three-digit reading positions (010 onwards, 001 to 009
+  transversal, `NNN_topic/` past 20 notebooks, legacy names kept); README route from `dvc.yaml` or headers;
+  anti-patterns at the final check; HTML of every notebook inside each run, heavy-notebook threshold.
+- `CODE-VCS-005`, `CODE-CONF-007`: exploratory roots in `.gitignore`; one credentials folder outside repositories.
+
+### HPC_GUIDELINES.md [1.7.0]
+
+- `HPC-EXP-001`: one exploratory identifier across roles, `_research_work/` and `_sandbox_work/` links, purge
+  warning always.
+- `HPC-STOR-002`, `HPC-STOR-004`, `HPC-FLOW-002`: `WORK/_research/` and `WORK/_sandbox/`; their links; exploratory
+  material never promoted as a run, `key` runs promoted when sealed.
+
+### recipes [0.17.0]
+
+- `common/workspace.py`: `research`, `notebooks` and `runs` commands and `open_run`, with tests; `workspace` extra.
+- `hpc/setup_storage.sh`: creates `WORK/_research/` and `WORK/_sandbox/` and their links, and warns when they are not
+  ignored by Git.
+
 ## 2026-12-18 (DECONVOLUTION 4.0.0, recipes 0.16.0: open-simplex unknown fraction, stability grid and semi-NMF baseline)
 
 ### DECONVOLUTION_GUIDELINES.md [4.0.0]

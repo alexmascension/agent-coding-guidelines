@@ -38,6 +38,9 @@ AGT-EVID-004	active	AGENTIC_GUIDELINES.md	Prefer primary sources, and trace deri
 AGT-EVID-005	active	AGENTIC_GUIDELINES.md	A status file, meeting note or handoff is a dated snapshot
 AGT-EVID-006	active	AGENTIC_GUIDELINES.md	Read papers and long documents as text converted on the machine
 AGT-EVID-007	active	AGENTIC_GUIDELINES.md	Read the current text of an instruction before applying it
+AGT-EXP-001	active	AGENTIC_GUIDELINES.md	Classify project files before writing them. Always ask the user if the destination is uncertain.
+AGT-EXP-002	active	AGENTIC_GUIDELINES.md	Keep exploration lightweight, its safeguards intact and its folders documented.
+AGT-EXP-003	active	AGENTIC_GUIDELINES.md	Choose the starting structure from the project type, and revisit it when the type changes.
 AGT-INSTR-001	active	AGENTIC_GUIDELINES.md	Write an instruction to correct an observed failure.
 AGT-INSTR-002	active	AGENTIC_GUIDELINES.md	Match the form of the instruction to the failure.
 AGT-INSTR-003	active	AGENTIC_GUIDELINES.md	Keep a working instruction short and unqualified.
@@ -231,6 +234,8 @@ CODE-DOC-014	active	CODING_GUIDELINES.md	Fenced code blocks always declare their
 CODE-DOC-015	active	CODING_GUIDELINES.md	Inline equations use $...$; display equations use $$...$$ on their own lines.
 CODE-DOC-016	active	CODING_GUIDELINES.md	Cross-references state what they point to.
 CODE-DOC-017	active	CODING_GUIDELINES.md	Introduce non-trivial modules.
+CODE-EXP-001	active	CODING_GUIDELINES.md	The maintained analysis MUST run from documented inputs to declared outputs with every exploratory root absent.
+CODE-EXP-002	active	CODING_GUIDELINES.md	Adopt the steps needed to reproduce a result.
 CODE-EXT-001	active	CODING_GUIDELINES.md	Call external tools with subprocess.run([...], check=True) using an argument list. MUST NOT use shell=True with interpolated values.
 CODE-EXT-002	active	CODING_GUIDELINES.md	Check that required executables exist (shutil.which) before starting long work, and fail with a message naming the missing tool.
 CODE-EXT-003	active	CODING_GUIDELINES.md	Log the exact command line and the tool version for every external call that produces a result
@@ -263,15 +268,20 @@ CODE-NAME-003	active	CODING_GUIDELINES.md	Loop and comprehension variables stay 
 CODE-NAME-004	active	CODING_GUIDELINES.md	Use short names only for standard notation, notation from a cited reference, or labels defined in PROJECT_CONTEXT.md.
 CODE-NAME-005	active	CODING_GUIDELINES.md	For hierarchical information, order name components from broader to more specific (gene_copy_count, not count_copy_gene).
 CODE-NAME-006	active	CODING_GUIDELINES.md	Controlled vocabulary has a single source of truth.
-CODE-NB-001	active	CODING_GUIDELINES.md	Notebooks orchestrate and plot. Logic lives in the project package and is imported.
+CODE-NB-001	active	CODING_GUIDELINES.md	Keep scientific reasoning visible in the notebook and reusable methods in the project package.
 CODE-NB-002	active	CODING_GUIDELINES.md	The first code cell resolves the project root (see §14, paths) and enables %load_ext autoreload / %autoreload 2.
-CODE-NB-003	active	CODING_GUIDELINES.md	Figures go to results/figures/<notebook-prefix>_<name>.svg (vector by default) and follow FIGURE_GUIDELINES.md when present.
+CODE-NB-003	active	CODING_GUIDELINES.md	Figures go to results/<run>/figures/<analysis-id>_<name>.svg (vector by default) and follow FIGURE_GUIDELINES.md when present.
 CODE-NB-004	active	CODING_GUIDELINES.md	Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.
 CODE-NB-005	active	CODING_GUIDELINES.md	Notebooks are excluded from ruff and exempt from the docstring rules.
 CODE-NB-006	active	CODING_GUIDELINES.md	Write a navigable analysis.
 CODE-NB-007	active	CODING_GUIDELINES.md	Expose what the reader can change.
 CODE-NB-008	active	CODING_GUIDELINES.md	Keep imported logic discoverable.
 CODE-NB-009	active	CODING_GUIDELINES.md	Verify execution separately from presentation.
+CODE-NB-010	active	CODING_GUIDELINES.md	Develop interactive scientific analysis in the notebook the reader will use; move heavy or batch computation to scripts.
+CODE-NB-011	active	CODING_GUIDELINES.md	Assign stable three-digit reading positions on adoption.
+CODE-NB-012	active	CODING_GUIDELINES.md	Publish the maintained notebook route in the root README.
+CODE-NB-013	active	CODING_GUIDELINES.md	Before handing over a notebook, remove its anti-patterns.
+CODE-NB-014	active	CODING_GUIDELINES.md	Keep, inside each run, an HTML of every notebook that wrote into it, executed top to bottom in a fresh kernel.
 CODE-NUM-001	active	CODING_GUIDELINES.md	Make units, coordinate systems, normalization conventions and statistical assumptions explicit when they are not obvious.
 CODE-NUM-002	active	CODING_GUIDELINES.md	Avoid exact floating-point equality unless mathematically guaranteed; use tolerances.
 CODE-NUM-003	active	CODING_GUIDELINES.md	Handle NaN, null, infinity and empty inputs deliberately.
@@ -325,6 +335,7 @@ CODE-PROV-003	active	CODING_GUIDELINES.md	Each analysis run writes to its own di
 CODE-PROV-004	active	CODING_GUIDELINES.md	Write outputs atomically (write to a temporary file in the same directory, then rename) so a failed run never leaves a valid-looking partial file.
 CODE-PROV-005	active	CODING_GUIDELINES.md	Scripts MUST NOT overwrite existing outputs unless an explicit --overwrite flag is given.
 CODE-PROV-006	active	CODING_GUIDELINES.md	Results that must no longer be used are marked and refused.
+CODE-PROV-007	active	CODING_GUIDELINES.md	Seal a run as soon as it is used, and keep the status of every run in RUNS.tsv.
 CODE-RCP-001	active	CODING_GUIDELINES.md	Non-obvious procedures of the domain guidelines MAY have a reference implementation in recipes/ of the same repository
 CODE-RCP-002	active	CODING_GUIDELINES.md	When a guideline links a recipe, use it instead of re-implementing the procedure
 CODE-RCP-003	retired	CODING_GUIDELINES.md	Adapt a recipe through its parameters and named constants. A change to its logic
@@ -379,7 +390,7 @@ CODE-VCS-001	active	CODING_GUIDELINES.md	Each commit is one logical change; an i
 CODE-VCS-002	active	CODING_GUIDELINES.md	Commit message: a summary line in the imperative, capitalized, at most 50 characters, without a trailing period
 CODE-VCS-003	active	CODING_GUIDELINES.md	At the end of each meaningful operation or code change, propose a commit: a summary of the diff and the commit message.
 CODE-VCS-004	active	CODING_GUIDELINES.md	MUST NOT commit until the user has approved the proposed diff and message. MUST NOT push without explicit approval.
-CODE-VCS-005	active	CODING_GUIDELINES.md	Maintain a .gitignore covering data, results, environment directories and caches.
+CODE-VCS-005	active	CODING_GUIDELINES.md	Maintain a .gitignore covering data, results, exploratory roots, environment directories and caches.
 CODE-VCS-006	active	CODING_GUIDELINES.md	MUST NOT rewrite published history or force-push shared branches unless the user asks.
 DECON-DOWN-001	active	DECONVOLUTION_GUIDELINES.md	As covariates in DE (differential expression)
 DECON-DOWN-002	active	DECONVOLUTION_GUIDELINES.md	Comparing proportions between groups
@@ -434,6 +445,7 @@ HPC-ENV-001	active	HPC_GUIDELINES.md	Default: one Apptainer (Singularity) image 
 HPC-ENV-002	active	HPC_GUIDELINES.md	Record the image digest (sha256sum of the .sif) with every result
 HPC-ENV-003	active	HPC_GUIDELINES.md	Redirect every cache to WORK/cache/
 HPC-ENV-004	active	HPC_GUIDELINES.md	GPU jobs run images with --nv; the CUDA version of the image MUST be supported by the node driver
+HPC-EXP-001	active	HPC_GUIDELINES.md	Use the same exploratory identifier across project storage roles.
 HPC-FLOW-001	active	HPC_GUIDELINES.md	Raw inputs live once in ARCHIVE/data/raw and are read-only
 HPC-FLOW-002	active	HPC_GUIDELINES.md	Jobs write only to WORK (and NODE).
 HPC-FLOW-003	active	HPC_GUIDELINES.md	Assume nothing on the cluster is backed up unless the site profile says so.
