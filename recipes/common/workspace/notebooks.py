@@ -6,6 +6,7 @@ Rules ``CODE-NB-010`` to ``CODE-NB-014``.
 from __future__ import annotations
 
 import ast
+import json
 from dataclasses import dataclass, field
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
@@ -55,6 +56,47 @@ class Notebook:
     header_outputs: list[str] | None = None
     runtime_min: float | None = None
     memory_gb: float | None = None
+
+
+def parameter_defaults(path: Path) -> tuple[dict[str, object], dict[str, str]]:
+    """Return the values assigned in the cell tagged ``parameters``.
+
+    Literal values (numbers, strings, lists, dictionaries) come back as values; any other
+    expression comes back as its source text, because evaluating it would run notebook code.
+
+    Returns
+    -------
+    tuple[dict[str, object], dict[str, str]]
+        Literal defaults by name, and the source of the other defaults by name.
+    """
+    literal: dict[str, object] = {}
+    other: dict[str, str] = {}
+    for cell in _notebook_cells(path):
+        if cell.get("cell_type") != "code" or "parameters" not in _tags(cell):
+            continue
+        source = _source(cell)
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            return literal, other
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target, value = node.targets[0], node.value
+            elif isinstance(node, ast.AnnAssign) and node.value is not None:
+                target, value = node.target, node.value
+            else:
+                continue
+            if not isinstance(target, ast.Name):
+                continue
+            try:
+                parsed = ast.literal_eval(value)
+                json.dumps(parsed)
+            except (ValueError, TypeError, SyntaxError):
+                other[target.id] = ast.get_source_segment(source, value) or ""
+            else:
+                literal[target.id] = parsed
+        break
+    return literal, other
 
 
 def _paths_in(value: str) -> list[str]:

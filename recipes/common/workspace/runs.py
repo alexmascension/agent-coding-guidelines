@@ -15,6 +15,7 @@ import stat
 import subprocess
 import sys
 import time
+import warnings
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -57,6 +58,19 @@ from .core import (
 from .notebooks import (
     Notebook,
     discover_notebooks,
+    parameter_defaults,
+    resolve_declarations,
+)
+from .provenance import (
+    ToolError,
+    accounting,
+    cache_findings,
+    call,
+    environment,
+    input_checksums,
+    job,
+    require_results_in_work,
+    store_environment,
 )
 
 
@@ -115,6 +129,25 @@ def _record_writer(run_dir: Path, writer: str, entry: dict) -> None:
     _write_provenance(run_dir, data)
 
 
+def _update_writer(
+    run_dir: Path, writer: str, fields: dict, *, env: dict | None = None, reset: bool = False
+) -> None:
+    """Merge ``fields`` (and an environment, stored once) into a writer's provenance entry."""
+    data = _read_provenance(run_dir)
+    writers = data.setdefault("writers", {})
+    entry = {} if reset else writers.get(writer, {})
+    entry.update(fields)
+    if env is not None:
+        entry["environment"] = store_environment(data, env)
+    writers[writer] = entry
+    _write_provenance(run_dir, data)
+
+
+def _warn_caches(root: Path) -> None:
+    for finding in cache_findings(root):
+        warnings.warn(f"{finding.rule} {finding.path}: {finding.message}", stacklevel=3)
+
+
 def new_run(root: Path, descriptor: str, *, date: str | None = None) -> str:
     """Create ``results/YYYYMMDD_<descriptor>[_N]/`` with provenance and an ``open`` row.
 
@@ -134,6 +167,7 @@ def new_run(root: Path, descriptor: str, *, date: str | None = None) -> str:
     """
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", descriptor):
         raise WorkspaceError(f"descriptor {descriptor!r} must be lowercase words joined by '-'")
+    require_results_in_work(root)
     token = _date_token(date)
     rows = read_registry(root)
     base_id = f"{token}_{descriptor}"
@@ -180,6 +214,7 @@ class Run:
     run_id: str
     root: Path
     overwrite: bool = False
+    writer: str = ""
 
     @property
     def dir(self) -> Path:
@@ -220,6 +255,50 @@ class Run:
             if tmp.exists():
                 tmp.unlink()
 
+    def call(
+        self,
+        command: Sequence[str | os.PathLike],
+        *,
+        version_args: tuple[str, ...] = ("--version",),
+        cwd: Path | None = None,
+        env: dict[str, str] | None = None,
+        stdout=None,
+    ) -> subprocess.CompletedProcess:
+        """Run an external tool and record its command and version in the run's provenance.
+
+        The command is an argument list, never a shell string (``CODE-EXT-001``). A missing
+        executable fails before the tool starts (``CODE-EXT-002``); every call is recorded under
+        ``commands`` with the tool's version (``CODE-EXT-003``); a non-zero exit raises
+        :class:`ToolError` with the tail of stderr (``CODE-EXT-004``). ``version_args`` is what
+        makes the tool print its version (``("version",)`` for some). Pass ``stdout`` (an open
+        file) for tools that write their result to standard output.
+
+        Raises
+        ------
+        ToolError
+            If the tool exits with a non-zero status; the call is recorded first.
+        """
+        try:
+            result, record = call(
+                command if isinstance(command, (str, bytes)) else list(command),
+                version_args=version_args,
+                cwd=cwd,
+                env=env,
+                stdout=stdout,
+            )
+        except ToolError as exc:
+            self._log_command(exc.record)
+            raise
+        self._log_command(record)
+        return result
+
+    def _log_command(self, record: dict) -> None:
+        if self.run_id == DEV_RUN:
+            return
+        data = _read_provenance(self.dir)
+        data.setdefault("commands", []).append({"writer": self.writer, **record})
+        _write_provenance(self.dir, data)
+
 
 def open_run(
     run_id: str = DEV_RUN,
@@ -227,6 +306,7 @@ def open_run(
     root: Path | str | None = None,
     writer: str | None = None,
     overwrite: bool = False,
+    inputs: Sequence[str] = (),
 ) -> Run:
     """Open a run for writing from a notebook or a script (``CODE-PROV-003``, ``CODE-PROV-007``).
 
@@ -245,6 +325,14 @@ def open_run(
         ``runs execute`` the notebook is recorded automatically.
     overwrite : bool, default False
         Allow replacing existing files of an open run.
+    inputs : sequence of str, optional
+        Project-relative paths a script reads; their checksums go to the provenance. Notebooks
+        run by ``runs execute`` get theirs from their declared inputs.
+
+    The writer's entry also records the Python environment with its package versions and, in a
+    Slurm job, the job, node and container image (``HPC-PROV-001``). On a cluster site the run
+    is refused when ``results/`` does not resolve into ``WORK`` (``HPC-FLOW-002``), and caches
+    outside ``WORK`` raise a warning (``HPC-ENV-003``).
 
     Returns
     -------
@@ -257,6 +345,8 @@ def open_run(
         If the run is sealed, key or superseded.
     """
     base = find_root(Path(root) if root else None)
+    require_results_in_work(base)
+    _warn_caches(base)
     if run_id == DEV_RUN:
         run = Run(DEV_RUN, base, overwrite=True)
         run.dir.mkdir(parents=True, exist_ok=True)
@@ -273,20 +363,25 @@ def open_run(
         row = read_registry(base)[run_id]
     if row["status"] != "open":
         raise RunClosedError(f"run {run_id} is {row['status']}; open a new run to write")
-    run = Run(run_id, base, overwrite=overwrite or os.environ.get("WORKSPACE_OVERWRITE") == "1")
-    if os.environ.get("WORKSPACE_EXECUTION") != "1":
-        name = _rel(base, Path(writer)) if writer else "interactive"
-        _record_writer(
-            run.dir,
-            name,
-            {
-                "kind": "notebook"
-                if name.endswith(".ipynb") or name == "interactive"
-                else "script",
-                "clean": bool(writer) and not name.endswith(".ipynb"),
-                "written_at": dt.datetime.now().isoformat(timespec="seconds"),
-            },
-        )
+    overwrite = overwrite or os.environ.get("WORKSPACE_OVERWRITE") == "1"
+    if os.environ.get("WORKSPACE_EXECUTION") == "1":
+        # Inside `runs execute`: the kernel records its own environment; execute adds the rest.
+        name = os.environ.get("WORKSPACE_WRITER", "")
+        run = Run(run_id, base, overwrite=overwrite, writer=name)
+        if name:
+            _update_writer(run.dir, name, {"job": job()}, env=environment())
+        return run
+    name = _rel(base, Path(writer)) if writer else "interactive"
+    run = Run(run_id, base, overwrite=overwrite, writer=name)
+    entry = {
+        "kind": "notebook" if name.endswith(".ipynb") or name == "interactive" else "script",
+        "clean": bool(writer) and not name.endswith(".ipynb"),
+        "written_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "job": job(),
+    }
+    if inputs:
+        entry["inputs"] = input_checksums(base, list(inputs), run_id)
+    _update_writer(run.dir, name, entry, env=environment(), reset=True)
     return run
 
 
@@ -326,7 +421,9 @@ def execute(
     Each notebook gets ``RUN_ID`` (and ``OVERWRITE``) injected after its ``parameters`` cell,
     runs in a fresh kernel from the project root, and leaves its executed copy and HTML in
     ``results/<run>/notebooks/`` with the same relative path as in ``src/notebooks/``
-    (``CODE-NB-014``). The code hash, duration and parameters are recorded in the provenance.
+    (``CODE-NB-014``). The provenance records, per notebook, the code hash, start and end time,
+    the parameters (the cell's defaults overridden by those passed), the checksums of the
+    declared inputs, the kernel's environment and, in a Slurm job, the job and node.
 
     Returns
     -------
@@ -347,7 +444,12 @@ def execute(
     for tool in ("papermill", "jupyter"):
         if shutil.which(tool) is None:
             raise WorkspaceError(f"'{tool}' not found; install papermill and nbconvert")
-    known = {nb.rel: nb for nb in discover_notebooks(root, allow_two_digit=True)[0]}
+    require_results_in_work(root)
+    for finding in cache_findings(root):
+        print(finding, file=sys.stderr)
+    discovered = discover_notebooks(root, allow_two_digit=True)[0]
+    resolve_declarations(root, discovered)
+    known = {nb.rel: nb for nb in discovered}
     run_dir = _run_dir(root, run_id)
     written = []
     for name in notebooks:
@@ -391,6 +493,13 @@ def execute(
             "WORKSPACE_RUN": run_id,
             "WORKSPACE_OVERWRITE": "1" if overwrite else "0",
         }
+        defaults, unevaluated = parameter_defaults(source)
+        _update_writer(
+            run_dir,
+            rel,
+            {"kind": "notebook", "clean": False, "started_at": _now(), "job": job()},
+            reset=True,
+        )
         start = time.monotonic()
         subprocess.run(command, check=True, env=env)
         duration = time.monotonic() - start
@@ -399,22 +508,31 @@ def execute(
             check=True,
             env=env,
         )
-        _record_writer(
-            run_dir,
-            rel,
-            {
-                "kind": "notebook",
-                "clean": True,
-                "code_hash": code_hash(source),
-                "executed_at": dt.datetime.now().isoformat(timespec="seconds"),
-                "duration_s": round(duration, 1),
-                "parameters": values,
-                "executed_notebook": _rel(root, executed),
-                "html": _rel(root, html),
-            },
+        fields = {
+            "clean": True,
+            "code_hash": code_hash(source),
+            "executed_at": _now(),
+            "duration_s": round(duration, 1),
+            "parameters": {**defaults, **values},
+            "inputs": input_checksums(root, notebook.inputs if notebook else [], run_id),
+            "executed_notebook": _rel(root, executed),
+            "html": _rel(root, html),
+        }
+        if unevaluated:
+            fields["parameters_unevaluated"] = {
+                k: v for k, v in unevaluated.items() if k not in values
+            }
+        recorded = _read_provenance(run_dir).get("writers", {}).get(rel, {})
+        # A notebook that never opens the run leaves no kernel environment; use this one.
+        _update_writer(
+            run_dir, rel, fields, env=None if "environment" in recorded else environment()
         )
         written.append(html)
     return written
+
+
+def _now() -> str:
+    return dt.datetime.now().isoformat(timespec="seconds")
 
 
 def _make_read_only(run_dir: Path) -> None:
@@ -482,6 +600,23 @@ def seal(
             problems.append(f"{name}: HTML missing; rerun it with `runs execute`")
     if problems:
         raise WorkspaceError("run not ready to seal:\n  " + "\n  ".join(problems))
+    notes = []
+    data = _read_provenance(run_dir)
+    job_ids = sorted(
+        {
+            entry["job"]["job_id"]
+            for entry in writers.values()
+            if isinstance(entry.get("job"), dict) and entry["job"].get("job_id")
+        }
+    )
+    if job_ids:
+        rows_used = accounting(job_ids)
+        if rows_used is None:
+            notes.append("sacct not available: requested and used resources not recorded")
+        else:
+            data["slurm_accounting"] = rows_used
+            data["sealed_at"] = _now()
+            _write_provenance(run_dir, data)
     _make_read_only(run_dir)
     row.update(
         status="key" if key else "sealed",
@@ -491,7 +626,7 @@ def seal(
         link=link,
     )
     write_registry(root, rows)
-    messages = [f"{run_id} is {row['status']}; its files are now read-only"]
+    messages = [f"{run_id} is {row['status']}; its files are now read-only", *notes]
     if key:
         script = root / "recipes" / "hpc" / "promote.sh"
         if promote:

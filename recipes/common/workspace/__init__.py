@@ -24,6 +24,7 @@ Inside notebooks and scripts, write outputs through :func:`open_run`::
     from recipes.common.workspace import open_run
     run = open_run(RUN_ID)  # RUN_ID comes from the cell tagged "parameters"
     table.write_parquet(run.path("filter_retained-samples.parquet"))
+    run.call(["samtools", "index", run.path("align_sorted.bam")])  # recorded with its version
 
 Only the standard library is required. Reading ``dvc.yaml`` needs PyYAML; ``runs execute`` needs
 the ``papermill`` and ``jupyter nbconvert`` commands. Checks print one finding per line and exit
@@ -81,8 +82,14 @@ from .notebooks import (
     build_index,
     check_notebooks,
     discover_notebooks,
+    parameter_defaults,
     resolve_declarations,
     update_index,
+)
+from .provenance import (
+    ToolError,
+    cache_findings,
+    input_checksums,
 )
 from .research import (
     REPRODUCIBILITY,
@@ -144,6 +151,7 @@ __all__ = [
     "SUPERSEDED",
     "TEXT_SUFFIXES",
     "TOPIC",
+    "ToolError",
     "UPPER_NAME",
     "VERDICTS",
     "WORKFLOW_PARAMETERS",
@@ -151,6 +159,7 @@ __all__ = [
     "WorkspaceError",
     "allowed_tags",
     "build_index",
+    "cache_findings",
     "check_exploration",
     "check_notebooks",
     "code_hash",
@@ -160,10 +169,12 @@ __all__ = [
     "find_root",
     "heavy_thresholds",
     "init_exploration",
+    "input_checksums",
     "is_heavy",
     "main",
     "new_run",
     "open_run",
+    "parameter_defaults",
     "read_registry",
     "read_run",
     "resolve_declarations",

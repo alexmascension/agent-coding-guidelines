@@ -7,6 +7,28 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-24 (complete run provenance)
+
+### CODING_GUIDELINES.md [4.12.0]
+
+- `CODE-PROV-003`: `open_run` and `runs execute` record package versions, input checksums and the parameters with
+  the defaults of the `parameters` cell; new setting `Input checksum limit:` in `PROJECT_CONTEXT.md`.
+- `CODE-EXT-003`: `run.call([...])` applies `CODE-EXT-001` to `CODE-EXT-004` and records each call in the run.
+
+### HPC_GUIDELINES.md [1.9.0]
+
+- `HPC-PROV-001`: the run's `provenance.json` is the manifest; Slurm job, node and image are recorded, and
+  `runs seal` adds the `sacct` rows.
+- `HPC-FLOW-002`, `HPC-ENV-003`: on a cluster site, runs outside `WORK` are refused and caches outside `WORK` are
+  reported.
+
+### recipes [0.19.0]
+
+- `common/workspace/provenance.py`: environment, input checksums with a cache, Slurm job and image, `sacct`,
+  cache and `WORK` checks, and `call` for external tools; `Run.call`, `open_run(inputs=...)` and
+  `parameter_defaults`.
+- `hpc/job.slurm` exports `PROJECT_IMAGE` and `PROJECT_IMAGE_SHA256`.
+
 ## 2026-12-24 (workspace tool as a package)
 
 ### AGENTIC_GUIDELINES.md [1.7.1]

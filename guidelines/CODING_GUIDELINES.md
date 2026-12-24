@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.11.1 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.12.0 (2026-12-24)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -597,6 +597,8 @@ release.
   with a message naming the missing tool.**
 * `CODE-EXT-003` **Log the exact command line and the tool version for every external call that produces a
   result**; store the version with the outputs (see §13, provenance).
+  * Inside an analysis run, `run.call([...])` of `recipes/common/workspace/` applies `CODE-EXT-001` to
+    `CODE-EXT-004` and records each call, with the tool's version, in the run's provenance file.
 * `CODE-EXT-004` **Capture stderr and include its tail in the error message when a tool fails.**
 * `CODE-EXT-005` **Parse tool outputs in dedicated parser functions that convert to internal conventions (see
   §11, coordinate convention) and return typed tables.**
@@ -729,6 +731,9 @@ GEO), or deposit data, code or containers in an archive.
     (`filter_retained-samples.parquet`). Commit, parameters and environment go to the provenance file, not into
     names. Notebooks and scripts write through `open_run` of `recipes/common/workspace/`, which creates the
     directory and its provenance and refuses writes to a sealed run; `workspace runs new` does the same from the shell.
+  * `open_run` and `workspace runs execute` record per writer the installed package versions, the checksums of
+    the declared inputs and the parameters, including the defaults of the `parameters` cell. Inputs larger than
+    `Input checksum limit:` in `PROJECT_CONTEXT.md` (5 GB by default) are identified by size and date.
 * `CODE-PROV-004` **Write outputs atomically (write to a temporary file in the same directory, then rename) so a
   failed run never leaves a valid-looking partial file.**
 * `CODE-PROV-005` **Scripts MUST NOT overwrite existing outputs unless an explicit `--overwrite` flag is given.**

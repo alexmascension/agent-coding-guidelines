@@ -1,5 +1,6 @@
 """Tests for recipes/common/workspace/: exploration, notebooks and runs."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -52,6 +53,20 @@ def project(tmp_path: Path) -> Path:
     (root / "README.md").write_text(f"# Project\n\n{ws.README_START}\n{ws.README_END}\n\nNotes.\n")
     (root / "PROJECT_CONTEXT.md").write_text("# Context\n\n- Run tags: qc-final, envio-v1\n")
     return root
+
+
+@pytest.fixture(autouse=True)
+def _no_cluster(monkeypatch):
+    """Run every test as on a laptop, even when the suite runs inside a Slurm job."""
+    names = (*ws.provenance.SLURM_FIELDS.values(), *ws.provenance.CACHE_VARIABLES)
+    for name in (
+        "PROJECT_WORK",
+        "PROJECT_IMAGE",
+        "PROJECT_IMAGE_SHA256",
+        "SLURMD_NODENAME",
+        *names,
+    ):
+        monkeypatch.delenv(name, raising=False)
 
 
 # --- research --------------------------------------------------------------------------------
@@ -490,7 +505,7 @@ def test_execute_runs_notebook_into_run_and_seals(project, monkeypatch):
         project / "src" / "notebooks" / "010_qc.ipynb",
         [
             _cell("markdown", _header("Kept?", "none", "`results/<run>/qc_kept.txt`")),
-            _params("RUN_ID = 'dev'\nOVERWRITE = False\nMIN_READS = 100"),
+            _params("RUN_ID = 'dev'\nOVERWRITE = False\nMIN_READS = 100\nSEED = 7"),
             _cell(
                 "code",
                 "from recipes.common.workspace import open_run\n"
@@ -510,14 +525,137 @@ def test_execute_runs_notebook_into_run_and_seals(project, monkeypatch):
     run_dir = project / "results" / run_id
     assert (run_dir / "qc_kept.txt").read_text() == "101"
     assert html == run_dir / "notebooks" / "010_qc.html" and html.is_file()
-    entry = json.loads((run_dir / "provenance.json").read_text())["writers"][
-        "src/notebooks/010_qc.ipynb"
-    ]
+    data = json.loads((run_dir / "provenance.json").read_text())
+    entry = data["writers"]["src/notebooks/010_qc.ipynb"]
     assert entry["clean"] and entry["parameters"]["MIN_READS"] == 101
+    assert entry["parameters"]["SEED"] == 7  # default of the parameters cell, not passed
+    assert "ipykernel" in data["environments"][entry["environment"]]["packages"]  # the kernel's
+    assert entry["started_at"] <= entry["executed_at"] and entry["inputs"] == {}
     with pytest.raises(ws.WorkspaceError, match="--overwrite"):
         ws.execute(project, [ws._rel(project, nb)], run_id)
     ws.execute(project, [ws._rel(project, nb)], run_id, overwrite=True)
     assert ws.seal(project, run_id, reason="QC figure")[0].startswith(run_id)
+
+
+# --- provenance ------------------------------------------------------------------------------
+
+
+def _provenance(run):
+    return json.loads((run.dir / "provenance.json").read_text())
+
+
+def test_open_run_records_environment_inputs_and_job(project, monkeypatch):
+    (project / "data" / "raw").mkdir(parents=True)
+    (project / "data" / "raw" / "counts.csv").write_text("sample,reads\nA,10\n")
+    for name, value in {
+        "SLURM_JOB_ID": "123",
+        "SLURM_ARRAY_TASK_ID": "4",
+        "SLURMD_NODENAME": "node7",
+        "PROJECT_IMAGE": "images/analysis.sif",
+        "PROJECT_IMAGE_SHA256": "abc",
+    }.items():
+        monkeypatch.setenv(name, value)
+    inputs = ["data/raw/counts.csv", "data/raw/missing.csv", "data/raw"]
+    writer = str(project / "scripts" / "qc.py")
+    run = ws.open_run("20261224_qc", root=project, writer=writer, inputs=inputs)
+    data = _provenance(run)
+    entry = data["writers"]["scripts/qc.py"]
+    assert "pytest" in data["environments"][entry["environment"]]["packages"]
+    digest = hashlib.sha256(b"sample,reads\nA,10\n").hexdigest()
+    assert entry["inputs"]["data/raw/counts.csv"]["sha256"] == digest
+    assert entry["inputs"]["data/raw/missing.csv"] == {"missing": True}
+    assert entry["inputs"]["data/raw"]["files"] == 1
+    assert entry["job"] == {
+        "job_id": "123",
+        "array_task_id": "4",
+        "node": "node7",
+        "image": "images/analysis.sif",
+        "image_sha256": "abc",
+    }
+    ws.open_run("20261224_qc", root=project, writer=writer)
+    assert len(_provenance(run)["environments"]) == 1  # stored once, referenced by ID
+
+
+def test_input_checksums_cache_and_size_limit(project, monkeypatch):
+    (project / "results").mkdir()
+    path = project / "data" / "big.bin"
+    path.parent.mkdir()
+    path.write_bytes(b"x" * 10)
+    calls = []
+    original = ws.provenance._sha256
+    monkeypatch.setattr(ws.provenance, "_sha256", lambda p: calls.append(p) or original(p))
+    first = ws.input_checksums(project, ["data/big.bin"], "20261224_qc")
+    again = ws.input_checksums(project, ["data/big.bin"], "20261224_qc")
+    assert first == again and len(calls) == 1  # hashed once per size and date
+    path.write_bytes(b"y" * 11)
+    assert ws.input_checksums(project, ["data/big.bin"], "r")["data/big.bin"]["size"] == 11
+    assert len(calls) == 2
+    with (project / "PROJECT_CONTEXT.md").open("a") as handle:
+        handle.write("- Input checksum limit: 0.000000001 GB\n")
+    entry = ws.input_checksums(project, ["data/big.bin"], "r")["data/big.bin"]
+    assert "sha256" not in entry and entry["size"] == 11 and "mtime_ns" in entry
+
+
+def test_run_call_records_command_version_and_failures(project):
+    run = ws.open_run("20261224_tools", root=project, writer=str(project / "scripts" / "t.py"))
+    result = run.call([sys.executable, "-c", "print('ok')"], stdout=subprocess.PIPE)
+    assert result.stdout == "ok\n"
+    with pytest.raises(ws.ToolError, match="boom"):
+        run.call([sys.executable, "-c", "import sys; sys.stderr.write('boom\\n'); sys.exit(3)"])
+    first, failed = _provenance(run)["commands"]
+    assert first["writer"] == "scripts/t.py" and first["version"].startswith("Python")
+    assert first["returncode"] == 0 and failed["returncode"] == 3
+    with pytest.raises(ws.WorkspaceError, match="list of arguments"):
+        run.call("ls -l")
+    with pytest.raises(ws.WorkspaceError, match="not found on PATH"):
+        run.call(["no-such-tool-for-workspace"])
+
+
+def test_parameter_defaults(tmp_path):
+    code = "RUN_ID = 'dev'\nSEED: int = 7\nRES = [0.5, 1.0]\nOUT = Path('x')\nA, B = 1, 2"
+    nb = _notebook(tmp_path / "010_a.ipynb", [_params(code)])
+    literal, other = ws.parameter_defaults(nb)
+    assert literal == {"RUN_ID": "dev", "SEED": 7, "RES": [0.5, 1.0]}
+    assert other == {"OUT": "Path('x')"}
+
+
+def test_cluster_site_refuses_results_outside_work_and_warns_on_caches(
+    project, monkeypatch, tmp_path
+):
+    work = tmp_path / "scratch" / "proj"
+    (work / "results").mkdir(parents=True)
+    monkeypatch.setenv("PROJECT_WORK", str(work))
+    (project / "results").mkdir()
+    with pytest.raises(ws.WorkspaceError, match="PROJECT_WORK"):
+        ws.new_run(project, "qc", date="2026-12-24")
+    (project / "results").rmdir()
+    (project / "results").symlink_to(work / "results")
+    for name in ws.provenance.CACHE_VARIABLES:
+        monkeypatch.setenv(name, str(work / "cache" / name.lower()))
+    monkeypatch.setenv("PIP_CACHE_DIR", str(tmp_path / "home" / ".cache" / "pip"))
+    assert [f.path for f in ws.cache_findings(project)] == ["PIP_CACHE_DIR"]
+    with pytest.warns(UserWarning, match="PIP_CACHE_DIR"):
+        run = ws.open_run("20261224_qc", root=project, writer=str(project / "scripts" / "a.py"))
+    assert run.dir.resolve().is_relative_to(work)
+    monkeypatch.setenv("PROJECT_WORK", str(project))  # the local site: every role in the clone
+    assert ws.cache_findings(project) == []
+
+
+def test_seal_records_slurm_accounting(project, monkeypatch, tmp_path):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    sacct = bin_dir / "sacct"
+    sacct.write_text("#!/bin/sh\necho '123|COMPLETED|s|e|00:01:00|00:00:50|1G|4G|4|node7'\n")
+    sacct.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("SLURM_JOB_ID", "123")
+    run = ws.open_run("20261224_job", root=project, writer=str(project / "scripts" / "a.py"))
+    ws.seal(project, run.run_id, reason="QC figure")
+    (row,) = _provenance(run)["slurm_accounting"]
+    assert row["JobID"] == "123" and row["State"] == "COMPLETED" and row["NodeList"] == "node7"
+    other = ws.open_run("20261224_job2", root=project, writer=str(project / "scripts" / "a.py"))
+    monkeypatch.setattr(ws.runs, "accounting", lambda job_ids: None)
+    assert "sacct not available" in ws.seal(project, other.run_id, reason="x")[1]
 
 
 def test_cli_exit_codes(project, capsys):

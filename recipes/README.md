@@ -35,6 +35,20 @@ Notebooks and scripts write outputs through `open_run(RUN_ID)`, with `RUN_ID` fr
 (`"dev"` by default, a scratch run never registered). The agent runs `runs status` at the end of a session and
 seals the runs it used; the user decides which runs are `key`.
 
+Each run's `provenance.json` holds, besides commit and dirty state, one entry per writer:
+
+| Field | Comes from |
+|---|---|
+| `environment` | Python, platform and installed package versions of the process that wrote (the kernel, under `runs execute`), stored once under `environments` |
+| `parameters` | The defaults of the `parameters` cell overridden by those passed to `runs execute`; non-literal defaults go to `parameters_unevaluated` as source text |
+| `inputs` | SHA-256 of the declared inputs (`dvc.yaml` or the header's `Inputs:`; `open_run(inputs=...)` for scripts), cached in `results/.workspace/`; size and date above `Input checksum limit:` |
+| `job` | Slurm job, array index, node and image digest (`PROJECT_IMAGE_SHA256` from `hpc/job.slurm`); empty outside a job |
+| `commands` | Every `run.call([...])`: command, executable, version, exit status and timing |
+| `slurm_accounting` | `sacct` rows of the recorded jobs, added by `runs seal` |
+
+On a cluster site (`$PROJECT_WORK` outside the clone) a run whose `results/` does not resolve into `WORK` is
+refused, and caches outside `WORK` raise a warning.
+
 ### Worked example: a hidden dependency on a draft
 
 A draft notebook writes `_research/20261201_doublets/excluded_cells.tsv`, and the maintained analysis starts to
@@ -57,7 +71,7 @@ that picks up exploratory samples, personal configuration, symbolic links, kerne
 
 | Guideline | Procedure | Status | Module | Test scope and limits |
 |---|---|---|---|---|
-| CODING §13, §22; AGENTIC §2 (`AGT-EXP-001`, `CODE-EXP-001`, `CODE-NB-011` to `CODE-NB-014`, `CODE-PROV-007`) | Exploratory folders and notes, independence check, decisions-log entries; notebook names, outputs, parameters cell, anti-patterns and README route; run directories, `RUNS.tsv`, papermill execution with HTML, sealing and superseding | implemented | `common/workspace/` | Synthetic projects in a temporary Git repository: references from code and notebook code cells, links into `_research/`, missing `.gitignore` entries; duplicate positions, legacy names, outputs kept, repeated upper-case variables and functions, cycles, order violations, `dvc.yaml` against headers; run suffixes, overwrite refusal, interactive writes blocking the seal, read-only files, closed tag list, superseded runs refused, citations of open or superseded runs, changed code hash. One real papermill and nbconvert run when both are installed. Globs, environment variables and caches are not detected |
+| CODING §12, §13, §22; AGENTIC §2; HPC §2, §3, §7 (`AGT-EXP-001`, `CODE-EXP-001`, `CODE-EXT-001` to `CODE-EXT-004`, `CODE-NB-011` to `CODE-NB-014`, `CODE-PROV-003`, `CODE-PROV-007`, `HPC-ENV-003`, `HPC-FLOW-002`, `HPC-PROV-001`) | Exploratory folders and notes, independence check, decisions-log entries; notebook names, outputs, parameters cell, anti-patterns and README route; run directories, `RUNS.tsv`, papermill execution with HTML, sealing and superseding | implemented | `common/workspace/` | Synthetic projects in a temporary Git repository: references from code and notebook code cells, links into `_research/`, missing `.gitignore` entries; duplicate positions, legacy names, outputs kept, repeated upper-case variables and functions, cycles, order violations, `dvc.yaml` against headers; run suffixes, overwrite refusal, interactive writes blocking the seal, read-only files, closed tag list, superseded runs refused, citations of open or superseded runs, changed code hash. Package versions, input checksums and their cache, Slurm job and image fields, `sacct` rows at sealing (a fake `sacct`), `run.call` records and failures, defaults of the `parameters` cell, runs outside `WORK` refused and caches outside `WORK` reported. One real papermill and nbconvert run when both are installed. Globs, environment variables and caches are not detected |
 | SCRNASEQ §1.1 (`SC-DATA-004`) | Input layer per step (QC, doublets: `counts`; normalization, pseudobulk: `counts_ambient_corrected` if it exists, else `counts`); integer check for count-based DE; count layers protected from derived output | implemented | `scrnaseq/layers.py` | Objects with deliberately different layers: defaults follow the table, explicit layers honoured; a non-integer corrected layer refused with its name and the remedies (explicit rounding recorded, or `layer="counts"`); derived layers refused on count layers |
 | SCRNASEQ §1.3 | Annotation from GTF, stable IDs, marker resolution | implemented | `common/gene_ids.py` | Ensembl/GENCODE versions, PAR suffix, duplicated and missing symbols |
 | SCRNASEQ §3 | STARsolo mapping and counting | external | — | — |

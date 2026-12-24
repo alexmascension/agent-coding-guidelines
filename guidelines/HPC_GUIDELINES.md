@@ -1,6 +1,6 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.8.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.9.0 (2026-12-24)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Bonfield 2022]` point to `OMICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a project).
@@ -102,6 +102,8 @@ backups; or process a dataset larger than the work area in batches.
     when it is sealed.
   * *Why:* results in `ARCHIVE` are then complete runs with provenance, never half-written outputs of a job that
     failed; and the rule works on sites where `ARCHIVE` is read-only from compute nodes.
+  * On a cluster site, `open_run`, `workspace runs new` and `workspace runs execute` refuse a run whose
+    `results/` does not resolve into `WORK`.
 * `HPC-FLOW-003` **Assume nothing on the cluster is backed up unless the site profile says so.** Code is safe only when pushed to
   the git remote; raw data and promoted results that cannot be regenerated MUST have a copy outside the cluster
   (institutional storage, repository deposit), recorded in `PROJECT_CONTEXT.md`.
@@ -194,6 +196,8 @@ locations; record an environment with results; or run GPU jobs.
 * `HPC-ENV-003` **Redirect every cache to `WORK/cache/`** before building or pulling: `APPTAINER_CACHEDIR`, conda `pkgs_dirs`,
   `PIP_CACHE_DIR`, Nextflow `NXF_HOME` and `NXF_APPTAINER_CACHEDIR` (or `apptainer.cacheDir`). Caches written by
   jobs MUST be writable from compute nodes.
+  * `open_run` and `workspace runs execute` warn about each of these variables, and `CONDA_PKGS_DIRS`, that is
+    unset or points outside `WORK`.
 * `HPC-ENV-004` **GPU jobs run images with `--nv`; the CUDA version of the image MUST be supported by the node
   driver** (check on a test job).
 
@@ -287,6 +291,9 @@ read the same large input.
   whether the tree was clean), parameters, image digest or module versions, Slurm job IDs (and array indices),
   node names, start and end time, and the requested and used resources (`sacct`). The promotion step of
   §2 (data flow) copies it with the results.
+  * With `recipes/common/workspace/` the manifest is the run's `provenance.json`: `open_run` and `runs execute`
+    record the job, array index, node and image (`PROJECT_IMAGE` and `PROJECT_IMAGE_SHA256`, exported by
+    `recipes/hpc/job.slurm`), and `runs seal` adds the `sacct` rows of those jobs.
   * *Why:* a result on a shared cluster depends on the code, the environment and the node it ran on; without the
     manifest none of them can be reconstructed after the scratch area is cleaned.
 * `HPC-PROV-002` **Runs are named `YYYYMMDD_<descriptor>` as in `CODE-PROV-003`**; the same name is used in
