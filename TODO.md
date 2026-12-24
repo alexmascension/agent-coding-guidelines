@@ -42,10 +42,6 @@ would go; remove an item in the change that completes it.
   (`CODE-PROJ-*`) or of an ordered list (`ID-ORDER-*`), where a label may suit. The other 116 remain to be audited;
   some already state a requirement (`AGT-CHAL-004` *Hold positions on merit*), others name a topic (`BULK-EXPL-002`
   *PCA*, `SC-TRAJ-002` *Pseudotime*, `STAT-HIER-001` *Pseudoreplication*).
-- `tools/check_deviations.py`: read the `pipeline_deviations` block of `PROJECT_CONTEXT.md` (`CODE-PIPE-004`), check
-  each typed return condition (`schema_accepts` against the `nextflow_schema.json` of a release, `first_release`,
-  `pipeline_includes`, `issue_closed`) and list the deviations whose condition is met (`CODE-PIPE-005`); `manual`
-  conditions listed for review.
 - `recipes/common/build_gene_groups.py`: the shipped lists predate source snapshots and cannot be rebuilt offline.
   The next networked rebuild (`python -m recipes.common.build_gene_groups --overwrite`) writes the first snapshot under
   `build/gene_groups_sources/<date and time>`; archive it outside git (the HGNC response is about 19 MB, above the pre-commit

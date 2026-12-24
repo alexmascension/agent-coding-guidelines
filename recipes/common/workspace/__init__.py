@@ -18,6 +18,8 @@ notebooks (§22, ``CODE-NB-010`` to ``CODE-NB-014``) and analysis runs (§13, ``
     python -m recipes.common.workspace runs supersede 20261224_qc-min100 --by 20261230_qc-min100 \
         --reason "wrong reference"
     python -m recipes.common.workspace runs status
+    python -m recipes.common.workspace project check [--online]
+    python -m recipes.common.workspace session
 
 Inside notebooks and scripts, write outputs through :func:`open_run`::
 
@@ -86,6 +88,10 @@ from .notebooks import (
     resolve_declarations,
     update_index,
 )
+from .project import (
+    check_project,
+    load_deviations,
+)
 from .provenance import (
     ToolError,
     cache_findings,
@@ -112,6 +118,7 @@ from .runs import (
     write_registry,
 )
 from .runs import _record_writer as _record_writer
+from .session import session_report
 
 __all__ = [
     "BACKTICK",
@@ -162,6 +169,7 @@ __all__ = [
     "cache_findings",
     "check_exploration",
     "check_notebooks",
+    "check_project",
     "code_hash",
     "decision_entry",
     "discover_notebooks",
@@ -171,6 +179,7 @@ __all__ = [
     "init_exploration",
     "input_checksums",
     "is_heavy",
+    "load_deviations",
     "main",
     "new_run",
     "open_run",
@@ -180,6 +189,7 @@ __all__ = [
     "resolve_declarations",
     "run_status",
     "seal",
+    "session_report",
     "supersede",
     "update_index",
     "write_registry",

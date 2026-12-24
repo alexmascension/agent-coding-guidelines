@@ -1,6 +1,6 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.9.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.10.0 (2026-12-24)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Bonfield 2022]` point to `OMICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a project).
@@ -61,6 +61,8 @@ caches go, write paths in code or site files, or run the storage setup script.
   touch `archive/` (see §2, data flow).
   * *Why:* relative paths keep notebooks and scripts identical everywhere; the links make the split across
     filesystems visible with `ls -l`.
+  * `workspace project check` reports a missing link or one that points elsewhere when `PROJECT_WORK` is outside
+    the clone.
 * `HPC-STOR-005` **Code, environments and caches never go to `CODE` beyond source and configuration.** Conda environments, pip
   and container caches, Nextflow work directories and job output go to `WORK`.
   * *Why:* home areas have small quotas and file-count limits; one conda environment holds tens of thousands of
@@ -313,6 +315,8 @@ overwrite cluster data, check quotas, or report submitted jobs.
 * `HPC-AGENT-003` **Cancel only own jobs, by job ID**; never `scancel -u $USER` without confirmation.
 * `HPC-AGENT-004` **Check quotas (size and file count) before jobs that create large outputs, and report usage when it
   exceeds about 80% of a quota.**
+  * The site profile names the command in `PROJECT_QUOTA_CMD` (`getquota` on Hyperion), and `workspace session`
+    prints its output.
 * `HPC-AGENT-005` **Report job IDs, the expected run time and how to monitor them (`squeue`, `sacct`) after
   submitting.**
 

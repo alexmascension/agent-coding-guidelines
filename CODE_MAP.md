@@ -14,8 +14,9 @@ Installation, supported domains and CI are described in [README.md](README.md).
    For example, `recipes/scrnaseq/normalization.py` explains its public normalization functions in its
    opening docstring; `recipes/scrnaseq/layers.py` owns input-layer selection and output-layer protection.
    `recipes/common/workspace/` holds the exploration, notebook and run workflow: one module per command group
-   (`research.py`, `notebooks.py`, `runs.py`) on top of `core.py`, the command line in `cli.py`, and the public
-   names re-exported by `__init__.py`.
+   (`research.py`, `notebooks.py`, `runs.py`, `project.py`, `session.py`) on top of `core.py`; `provenance.py`
+   holds what runs record (environment, inputs, Slurm, external tools), `cli.py` the command line, and
+   `__init__.py` re-exports the public names.
 4. [Guide checker](tools/check_guides.py): start at `main`, then follow the relevant check.
    [Rule registry tool](tools/rule_ids.py): start at `main` for assignment versus validation.
 5. [Tool tests](tools/tests/) and [recipe tests](recipes/tests/): locate the behaviour you are changing.

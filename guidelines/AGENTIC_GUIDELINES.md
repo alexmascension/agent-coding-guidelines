@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.7.1 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.8.0 (2026-12-24)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
 > e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
@@ -444,6 +444,8 @@ user); several sessions share a project; the task changes in a long session; or 
   step. Standing rules stay in `PROJECT_CONTEXT.md` and history in the decisions log; the handoff holds neither.
 * `AGT-SESS-002` **A new session reads the handoff first and checks it against the live state** (git status and
   log, the job queue, the results folders) before relying on it (`AGT-EVID-005`, dated snapshots).
+  * `workspace session` (`recipes/common/workspace/`) prints that state next to each handoff's date: branch and
+    unpushed work, open runs, stale exploratory folders and, on a cluster, the user's jobs and quota.
 * `AGT-SESS-003` **Update the handoff whenever that state changes**, keeping the previous version (in git, or in
   `handoffs/archive/` when the handoff is not tracked). Remove finished items; their record is in the decisions log.
 * `AGT-SESS-004` **Parallel lines of work keep one handoff each**, `handoffs/<workstream>.md`, rewritten only by

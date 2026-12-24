@@ -22,6 +22,7 @@ from .notebooks import (
     check_notebooks,
     update_index,
 )
+from .project import check_project
 from .research import (
     REPRODUCIBILITY,
     VERDICTS,
@@ -36,6 +37,7 @@ from .runs import (
     seal,
     supersede,
 )
+from .session import DEFAULT_STALE_DAYS, session_report
 
 DESCRIPTION = "Exploration, notebook and run workflow of an analysis project."
 
@@ -128,6 +130,19 @@ def _parser() -> argparse.ArgumentParser:
     stat_.add_argument("--registry-only", action="store_true", help="for CI: no results/ needed")
     stat_.add_argument("--max-open-days", type=int, default=DEFAULT_MAX_OPEN_DAYS)
     stat_.add_argument("--strict", action="store_true")
+
+    project = groups.add_parser("project", help="documentation, PROJECT_CONTEXT.md and hygiene")
+    pcmd = project.add_subparsers(dest="command", required=True)
+    pcheck = pcmd.add_parser(
+        "check", help="documents, sections, guide versions, ignores, lockfile, paths, deviations"
+    )
+    pcheck.add_argument(
+        "--online", action="store_true", help="evaluate pipeline return conditions on GitHub"
+    )
+    pcheck.add_argument("--strict", action="store_true")
+
+    session = groups.add_parser("session", help="live state next to the handoffs (start and end)")
+    session.add_argument("--stale-days", type=int, default=DEFAULT_STALE_DAYS)
     return parser
 
 
@@ -179,6 +194,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
                 return _report(findings, args.strict)
             return _report(update_index(root, write=args.write), False)
+        if args.group == "project":
+            return _report(check_project(root, online=args.online), args.strict)
+        if args.group == "session":
+            print("\n".join(session_report(root, stale_days=args.stale_days)))
+            return 0
         if args.command == "new":
             print(new_run(root, args.descriptor, date=args.date))
             return 0

@@ -7,6 +7,29 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-24 (project check and session report)
+
+### AGENTIC_GUIDELINES.md [1.8.0]
+
+- `AGT-SESS-002`: `workspace session` prints the live state next to each handoff.
+
+### CODING_GUIDELINES.md [4.13.0]
+
+- `CODE-PROJ-008`: the adopted guides and their versions go in one line, `Adopted guides: <FILE> <version>, …`.
+- `CODE-PROJ-016`: `workspace project check` checks it together with `CODE-PROJ-012`, `CODE-PROJ-013`,
+  `CODE-VCS-005`, `CODE-REPRO-004`, `CODE-LIC-002`, `CODE-CONF-002`, `CODE-PROV-002` and `CODE-PIPE-004`.
+- `CODE-PIPE-005`: `--online` evaluates the typed return conditions on GitHub.
+
+### HPC_GUIDELINES.md [1.10.0]
+
+- `HPC-STOR-004`: `workspace project check` checks the role links on a cluster site.
+- `HPC-AGENT-004`: the site profile names its quota command in `PROJECT_QUOTA_CMD` (`getquota` on Hyperion).
+
+### recipes [0.20.0]
+
+- `common/workspace/project.py` (`project check [--online]`) and `common/workspace/session.py` (`session`);
+  `hpc/sites/hyperion.env` exports `PROJECT_QUOTA_CMD`. Replaces the planned `tools/check_deviations.py`.
+
 ## 2026-12-24 (complete run provenance)
 
 ### CODING_GUIDELINES.md [4.12.0]

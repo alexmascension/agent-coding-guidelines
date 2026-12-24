@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.12.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.13.0 (2026-12-24)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -194,6 +194,11 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
 
 * `CODE-PROJ-016` **`PROJECT_CONTEXT.md` MUST keep all nine sections in order and mark inapplicable ones `None.`** Keeping an
   inapplicable section with the text `None.` makes its absence an explicit decision rather than an omission.
+  * `workspace project check` (`recipes/common/workspace/`, in CI) checks this rule with the documentation set
+    (`CODE-PROJ-013`), the `Adopted guides:` line against the copies (`CODE-PROJ-008`, `CODE-USE-007`), the
+    paths in `CODE_MAP.md` and `README.md` (`CODE-PROJ-012`), `.gitignore` (`CODE-VCS-005`), the lockfile and
+    licence inventory (`CODE-REPRO-004`, `CODE-LIC-002`), absolute paths in code (`CODE-CONF-002`), files tracked
+    under `data/` or `results/` (`CODE-PROV-002`) and the `pipeline_deviations` block (`CODE-PIPE-004`).
 
 1. `CODE-PROJ-001` **Purpose** — one paragraph; link to `README.md` / `PROJECT_SCOPE.md` for detail.
 2. `CODE-PROJ-002` **Stack** — languages, key libraries, external tools **with versions**, environment name and
@@ -209,7 +214,8 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    normalization, thresholds and their rationale (see §11, numerical code).
 7. `CODE-PROJ-007` **Interfaces** — outputs consumed by notebooks, other repositories or people; sibling
    libraries that MUST be reused rather than copied (see §21, interfaces).
-8. `CODE-PROJ-008` **Overrides** — first, the version of each adopted guideline file; then every deviation
+8. `CODE-PROJ-008` **Overrides** — first, the version of each adopted guideline file, as one line
+   `Adopted guides: CODING_GUIDELINES.md 4.13.0, AGENTIC_GUIDELINES.md 1.8.0, …`; then every deviation
    from them, each with the rule identifier (e.g. `SC-QC-003`), the replacement rule and the reason; deviations from
    a pipeline or recipe go in the `pipeline_deviations` block (`CODE-PIPE-004`).
 9. `CODE-PROJ-009` **Decisions log** — dated entries: decision, rationale, affected outputs. MAY instead link to
@@ -672,6 +678,8 @@ release.
     found again only when someone rereads it.
 * `CODE-PIPE-005` **When the release or pinned commit changes, check every recorded deviation against its return
   condition** and return to the pipeline where it is met. The change makes previous outputs stale (`CODE-IFACE-003`).
+  * `workspace project check --online` evaluates the typed conditions against the latest release on GitHub and
+    lists the `manual` ones for review; without `--online` it only validates the block.
 
 ## 13. Data management and provenance
 
