@@ -62,6 +62,7 @@ the decisions taken on each step.
   warning always.
 - `HPC-STOR-002`, `HPC-STOR-004`, `HPC-FLOW-002`: `WORK/_research/` and `WORK/_sandbox/`; their links; exploratory
   material never promoted as a run, `key` runs promoted when sealed.
+- `HPC-PROV-002`: runs are named `YYYYMMDD_<descriptor>` as in `CODE-PROV-003`; the commit moves to the manifest.
 
 ### recipes [0.17.0]
 

@@ -242,7 +242,7 @@ def test_stage_refuses_a_destination_that_resolves_outside_work(project):
     assert list(elsewhere.iterdir()) == []
 
 
-def _run_dir(work: Path, name: str = "20261016_test_abc1234") -> Path:
+def _run_dir(work: Path, name: str = "20261016_test") -> Path:
     run_dir = work / "results" / name
     (run_dir / "tables").mkdir(parents=True)
     (run_dir / "tables" / "de.tsv").write_text("gene\tlfc\n")
@@ -267,7 +267,7 @@ def test_promote_writes_verified_read_only_run(project):
         digest, name = line.split("  ", 1)
         assert hashlib.sha256((dst / name).read_bytes()).hexdigest() == digest
     promotion = (dst / "PROMOTION.yaml").read_text()
-    assert "run: 20261016_test_abc1234" in promotion and "files: 2" in promotion
+    assert "run: 20261016_test" in promotion and "files: 2" in promotion
     assert f"promoted_by: {_user()}@" in promotion  # USER is unset in _run
     assert not (dst / "tables" / "de.tsv").stat().st_mode & stat.S_IWUSR
     mode = stat.S_IMODE((dst / "PROMOTION.yaml").stat().st_mode)
