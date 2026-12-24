@@ -287,8 +287,8 @@ read the same large input.
   §2 (data flow) copies it with the results.
   * *Why:* a result on a shared cluster depends on the code, the environment and the node it ran on; without the
     manifest none of them can be reconstructed after the scratch area is cleaned.
-* `HPC-PROV-002` **Runs are named `<YYYYMMDD>_<short description>_<short commit>`**; the same name is used in
-  `WORK/results/` and in `ARCHIVE/results/`.
+* `HPC-PROV-002` **Runs are named `YYYYMMDD_<descriptor>` as in `CODE-PROV-003`**; the same name is used in
+  `WORK/results/` and in `ARCHIVE/results/`. The commit goes into the manifest, not into the name.
 
 ## 8. Agents on shared clusters
 

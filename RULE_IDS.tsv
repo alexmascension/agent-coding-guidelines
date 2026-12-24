@@ -463,7 +463,7 @@ HPC-JOB-005	active	HPC_GUIDELINES.md	Jobs are idempotent and restartable
 HPC-JOB-006	active	HPC_GUIDELINES.md	Preemptible partitions only for jobs that tolerate being killed at any time
 HPC-JOB-007	active	HPC_GUIDELINES.md	Interactive work runs in an allocation
 HPC-PROV-001	active	HPC_GUIDELINES.md	Every run directory has a manifest
-HPC-PROV-002	active	HPC_GUIDELINES.md	Runs are named <YYYYMMDD>_<short description>_<short commit>
+HPC-PROV-002	active	HPC_GUIDELINES.md	Runs are named YYYYMMDD_<descriptor> as in CODE-PROV-003
 HPC-REP-001	active	HPC_GUIDELINES.md	Site profile used and its date; the values of the role roots; partitions and QoS the project may use
 HPC-REP-002	active	HPC_GUIDELINES.md	Image names, definition files and digests; modules used.
 HPC-REP-003	active	HPC_GUIDELINES.md	Staging and promotion rules of the project
