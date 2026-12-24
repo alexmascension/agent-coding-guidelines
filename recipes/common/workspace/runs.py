@@ -135,7 +135,9 @@ def _update_writer(
     """Merge ``fields`` (and an environment, stored once) into a writer's provenance entry."""
     data = _read_provenance(run_dir)
     writers = data.setdefault("writers", {})
-    entry = {} if reset else writers.get(writer, {})
+    entry = writers.get(writer, {})
+    if reset:  # a new execution starts afresh, but keeps the files the writer has produced
+        entry = {"outputs": entry["outputs"]} if "outputs" in entry else {}
     entry.update(fields)
     if env is not None:
         entry["environment"] = store_environment(data, env)
@@ -241,6 +243,14 @@ class Run:
                 f"{target} exists; open the run with overwrite=True to replace it"
             )
         target.parent.mkdir(parents=True, exist_ok=True)
+        if self.run_id != DEV_RUN and self.writer:
+            # The producer of each file, for the deposit manifest (CODE-DEPO-004).
+            data = _read_provenance(self.dir)
+            entry = data.setdefault("writers", {}).setdefault(self.writer, {})
+            relative = target.relative_to(self.dir).as_posix()
+            if relative not in entry.setdefault("outputs", []):
+                entry["outputs"].append(relative)
+                _write_provenance(self.dir, data)
         return target
 
     @contextmanager
@@ -638,6 +648,9 @@ def seal(
             messages.append(
                 f"on a cluster, copy it to ARCHIVE: recipes/hpc/promote.sh {run_id} (HPC-FLOW-002)"
             )
+        messages.append(
+            f"for a deposit, write its manifest: workspace runs bundle {run_id} (CODE-DEPO-004)"
+        )
     return messages
 
 

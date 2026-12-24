@@ -18,6 +18,7 @@ from .core import (
     _today,
     find_root,
 )
+from .data import RAW_DIR, bundle_run, verify_raw
 from .notebooks import (
     check_notebooks,
     update_index,
@@ -130,6 +131,25 @@ def _parser() -> argparse.ArgumentParser:
     stat_.add_argument("--registry-only", action="store_true", help="for CI: no results/ needed")
     stat_.add_argument("--max-open-days", type=int, default=DEFAULT_MAX_OPEN_DAYS)
     stat_.add_argument("--strict", action="store_true")
+    bundle = ucmd.add_parser("bundle", help="write deposits/<run>/MANIFEST.tsv for a sealed run")
+    bundle.add_argument("run_id")
+    bundle.add_argument(
+        "--out", type=Path, help="manifest path (default deposits/<run>/MANIFEST.tsv)"
+    )
+
+    data = groups.add_parser("data", help="raw inputs of record")
+    dcmd = data.add_subparsers(dest="command", required=True)
+    verify = dcmd.add_parser("verify", help="check the copy of record against its manifest")
+    verify.add_argument(
+        "--dir", default=RAW_DIR, help="copy of record (archive/data/raw on a cluster)"
+    )
+    verify.add_argument(
+        "--manifest", type=Path, help="sha256sum manifest (default from PROJECT_CONTEXT.md)"
+    )
+    verify.add_argument(
+        "--write", action="store_true", help="record files not in the manifest yet"
+    )
+    verify.add_argument("--strict", action="store_true")
 
     project = groups.add_parser("project", help="documentation, PROJECT_CONTEXT.md and hygiene")
     pcmd = project.add_subparsers(dest="command", required=True)
@@ -194,6 +214,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
                 return _report(findings, args.strict)
             return _report(update_index(root, write=args.write), False)
+        if args.group == "data":
+            manifest = args.manifest.resolve() if args.manifest else None
+            return _report(
+                verify_raw(root, directory=args.dir, manifest=manifest, write=args.write),
+                args.strict,
+            )
+        if args.group == "runs" and args.command == "bundle":
+            out = args.out.resolve() if args.out else None
+            target, findings = bundle_run(root, args.run_id, out=out)
+            print(_rel(root, target))
+            for finding in findings:
+                print(finding)
+            return 0
         if args.group == "project":
             return _report(check_project(root, online=args.online), args.strict)
         if args.group == "session":

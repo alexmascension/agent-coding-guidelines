@@ -18,6 +18,8 @@ notebooks (§22, ``CODE-NB-010`` to ``CODE-NB-014``) and analysis runs (§13, ``
     python -m recipes.common.workspace runs supersede 20261224_qc-min100 --by 20261230_qc-min100 \
         --reason "wrong reference"
     python -m recipes.common.workspace runs status
+    python -m recipes.common.workspace runs bundle 20261224_qc-min100
+    python -m recipes.common.workspace data verify [--write]
     python -m recipes.common.workspace project check [--online]
     python -m recipes.common.workspace session
 
@@ -79,6 +81,11 @@ from .core import (
     heavy_thresholds,
 )
 from .core import _rel as _rel
+from .data import (
+    bundle_run,
+    read_manifest,
+    verify_raw,
+)
 from .notebooks import (
     Notebook,
     build_index,
@@ -166,6 +173,7 @@ __all__ = [
     "WorkspaceError",
     "allowed_tags",
     "build_index",
+    "bundle_run",
     "cache_findings",
     "check_exploration",
     "check_notebooks",
@@ -184,6 +192,7 @@ __all__ = [
     "new_run",
     "open_run",
     "parameter_defaults",
+    "read_manifest",
     "read_registry",
     "read_run",
     "resolve_declarations",
@@ -192,5 +201,6 @@ __all__ = [
     "session_report",
     "supersede",
     "update_index",
+    "verify_raw",
     "write_registry",
 ]

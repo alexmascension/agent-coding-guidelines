@@ -7,6 +7,19 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-24 (raw data verification and deposit manifests)
+
+### CODING_GUIDELINES.md [4.14.0]
+
+- `CODE-PROV-001`: `workspace data verify` checks the copy of record against a tracked `sha256sum` manifest
+  (`config/raw_data.sha256` or `Raw data manifest:`) and that it is read-only.
+- `CODE-DEPO-004`: `workspace runs bundle <run>` writes `deposits/<run>/MANIFEST.tsv` for a sealed run.
+
+### recipes [0.21.0]
+
+- `common/workspace/data.py`: `data verify [--write] [--dir]` and `runs bundle`; `open_run` records the outputs of
+  each writer, and `runs seal` points to the bundle.
+
 ## 2026-12-24 (project check and session report)
 
 ### AGENTIC_GUIDELINES.md [1.8.0]

@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.13.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.14.0 (2026-12-24)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -725,6 +725,10 @@ GEO), or deposit data, code or containers in an archive.
   verified to exist and to match its recorded checksum (`HPC_GUIDELINES.md` §2, data flow, staging and backups).
   * *Why:* only the copy of record cannot be regenerated; a replica can be copied again from it while that copy
     exists and is intact, which is what is checked before the replica is deleted.
+  * `workspace data verify` (`recipes/common/workspace/`) checks the copy of record against a tracked
+    `sha256sum` manifest (`config/raw_data.sha256`, or `Raw data manifest:` in `PROJECT_CONTEXT.md`) and that its
+    files are read-only; `--write` records new files and never replaces a recorded checksum. On a cluster site,
+    run it with `--dir archive/data/raw` before deleting a replica.
 * `CODE-PROV-002` **MUST NOT commit data, results or large binaries to git.** Record how to obtain each input
   (URL, accession, release, checksum) in `README.md` or a download script.
   * *Deviate when:* small derived tables (about 5 MB per file or less) needed to reproduce key results without
@@ -882,6 +886,8 @@ GEO), or deposit data, code or containers in an archive.
   not (`CODE-PROV-002`, data out of git).
   * *Why:* it is what lets a reader check that a download matches what was published, and what connects a commit to
     the artefacts it generated.
+  * For a sealed run, `workspace runs bundle <run>` writes `deposits/<run>/MANIFEST.tsv`; the producer of each file
+    comes from the run's provenance, where `open_run` records every path it hands out.
 
 * `CODE-DEPO-005` **Check the archive's size and file-count limits before building the bundle**, and record the
   headroom. Below about 10 % of headroom, split by a criterion that means something to a reader (per dataset, per

@@ -658,6 +658,69 @@ def test_seal_records_slurm_accounting(project, monkeypatch, tmp_path):
     assert "sacct not available" in ws.seal(project, other.run_id, reason="x")[1]
 
 
+# --- raw inputs and deposits -----------------------------------------------------------------
+
+
+def test_verify_raw_records_checks_and_never_rewrites(project):
+    raw = project / "data" / "raw"
+    (raw / "sub").mkdir(parents=True)
+    (raw / "a.csv").write_text("a\n1\n")
+    (raw / "sub" / "b.csv").write_text("b\n2\n")
+    found = [str(f) for f in ws.verify_raw(project)]
+    assert sum("not in config/raw_data.sha256" in f for f in found) == 2
+    assert sum("writable" in f for f in found) == 2
+    assert all("writable" in str(f) for f in ws.verify_raw(project, write=True))
+    manifest = project / "config" / "raw_data.sha256"
+    assert sorted(ws.read_manifest(manifest)) == ["a.csv", "sub/b.csv"]
+    if shutil.which("sha256sum"):  # the manifest is what `sha256sum -c` reads
+        subprocess.run(["sha256sum", "--quiet", "-c", str(manifest)], cwd=raw, check=True)
+    for path in (raw / "a.csv", raw / "sub" / "b.csv"):
+        path.chmod(0o444)
+    assert ws.verify_raw(project) == []
+    (raw / "a.csv").chmod(0o644)
+    (raw / "a.csv").write_text("a\n9\n")
+    (raw / "a.csv").chmod(0o444)
+    (raw / "sub" / "b.csv").unlink()
+    found = [str(f) for f in ws.verify_raw(project, write=True)]
+    assert found == [
+        "[ERROR] CODE-PROV-001 data/raw/a.csv: does not match config/raw_data.sha256: damaged or "
+        "modified; restore it from its source",
+        "[ERROR] CODE-PROV-001 data/raw/sub/b.csv: recorded but missing",
+    ]
+    assert len(ws.read_manifest(manifest)) == 2  # the recorded checksum is never replaced
+    with (project / "PROJECT_CONTEXT.md").open("a") as handle:
+        handle.write("- Raw data manifest: `data/raw.sha256`\n")
+    assert sum("not in data/raw.sha256" in str(f) for f in ws.verify_raw(project)) == 1
+    with pytest.raises(ws.WorkspaceError, match="not found"):
+        ws.verify_raw(project, directory="archive/data/raw")
+
+
+def test_bundle_manifest_of_a_sealed_run(project):
+    run = ws.open_run("20261224_dep", root=project, writer=str(project / "scripts" / "make.py"))
+    run.path("tables/dep_kept.csv").write_text("sample\nA\n")
+    with run.atomic("dep_summary.json") as tmp:
+        tmp.write_text("{}")
+    (run.dir / "notes.txt").write_text("written by hand\n")
+    with pytest.raises(ws.WorkspaceError, match="only sealed runs"):
+        ws.bundle_run(project, run.run_id)
+    messages = ws.seal(project, run.run_id, reason="deposit", key=True)
+    assert any("workspace runs bundle 20261224_dep" in m for m in messages)
+    target, findings = ws.bundle_run(project, run.run_id)
+    assert target == project / "deposits" / "20261224_dep" / "MANIFEST.tsv"
+    rows = [line.split("\t") for line in target.read_text().splitlines()]
+    assert rows[0] == ["path", "size_bytes", "sha256", "produced_by"]
+    by_path = {row[0]: row for row in rows[1:]}
+    assert by_path["tables/dep_kept.csv"][1:] == [
+        "9",
+        hashlib.sha256(b"sample\nA\n").hexdigest(),
+        "scripts/make.py",
+    ]
+    assert by_path["dep_summary.json"][3] == "scripts/make.py"
+    assert by_path["provenance.json"][3] == "recipes/common/workspace"
+    assert by_path["notes.txt"][3] == "unknown"
+    assert [f.path for f in findings] == ["results/20261224_dep/notes.txt"]
+
+
 def test_cli_exit_codes(project, capsys):
     assert ws.main(["--root", str(project), "research", "init", "qc", "--date", "2026-12-24"]) == 0
     assert capsys.readouterr().out.strip() == "_research/20261224_qc"
