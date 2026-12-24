@@ -24,7 +24,7 @@ Inside notebooks and scripts, write outputs through :func:`open_run`::
     from recipes.common.workspace import open_run
     run = open_run(RUN_ID)  # RUN_ID comes from the cell tagged "parameters"
     table.write_parquet(run.path("filter_retained-samples.parquet"))
-    run.call(["samtools", "index", run.path("align_sorted.bam")])  # recorded with its version
+    run.call(["samtools", "index", run.dir / "align_sorted.bam"])  # recorded with its version
 
 Only the standard library is required. Reading ``dvc.yaml`` needs PyYAML; ``runs execute`` needs
 the ``papermill`` and ``jupyter nbconvert`` commands. Checks print one finding per line and exit
