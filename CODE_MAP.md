@@ -13,6 +13,8 @@ Installation, supported domains and CI are described in [README.md](README.md).
 3. [Recipe index](recipes/README.md): locate the implementation of a procedure before editing it.
    For example, `recipes/scrnaseq/normalization.py` explains its public normalization functions in its
    opening docstring; `recipes/scrnaseq/layers.py` owns input-layer selection and output-layer protection.
+   `recipes/common/workspace.py` holds the exploration, notebook and run workflow: one section per command group
+   (`research`, `notebooks`, `runs`), then the command line.
 4. [Guide checker](tools/check_guides.py): start at `main`, then follow the relevant check.
    [Rule registry tool](tools/rule_ids.py): start at `main` for assignment versus validation.
 5. [Tool tests](tools/tests/) and [recipe tests](recipes/tests/): locate the behaviour you are changing.

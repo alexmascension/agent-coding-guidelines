@@ -1,0 +1,546 @@
+"""Tests for recipes/common/workspace.py: exploration, notebooks and runs."""
+
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from recipes.common import workspace as ws
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def _cell(kind, source, tags=(), outputs=None, count=None):
+    cell = {"cell_type": kind, "metadata": {"tags": list(tags)}, "source": source}
+    if kind == "code":
+        cell["outputs"] = outputs or []
+        cell["execution_count"] = count
+    return cell
+
+
+def _notebook(path: Path, cells) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    nb = {
+        "cells": cells,
+        "metadata": {
+            "kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+    path.write_text(json.dumps(nb), encoding="utf-8")
+    return path
+
+
+def _header(question="What?", inputs="none", outputs="none", extra=""):
+    return f"# Title\n\nQuestion: {question}\n- Inputs: {inputs}\n- Outputs: {outputs}\n{extra}"
+
+
+@pytest.fixture
+def project(tmp_path: Path) -> Path:
+    root = tmp_path / "proj"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / ".gitignore").write_text(
+        "/_research\n/_sandbox\n/_research_work\n/_sandbox_work\n/results\n/data\n"
+    )
+    (root / "README.md").write_text(f"# Project\n\n{ws.README_START}\n{ws.README_END}\n\nNotes.\n")
+    (root / "PROJECT_CONTEXT.md").write_text("# Context\n\n- Run tags: qc-final, envio-v1\n")
+    return root
+
+
+# --- research --------------------------------------------------------------------------------
+
+
+def test_init_creates_dated_question_and_environment(project):
+    folder = ws.init_exploration(project, "qc-depth", date="2026-12-24")
+    assert folder == project / "_research" / "20261224_qc-depth"
+    notes = (folder / "notes.md").read_text()
+    assert "- Status: open" in notes and "- Date: 2026-12-24" in notes
+    env = ws.init_exploration(project, "majiq", date="20261224", env=True)
+    assert env == project / "_sandbox" / "20261224_majiq"
+    assert "Specification" in (env / "notes.md").read_text()
+    with pytest.raises(ws.WorkspaceError, match="already exists"):
+        ws.init_exploration(project, "qc-depth", date="2026-12-24")
+    with pytest.raises(ws.WorkspaceError, match="lowercase"):
+        ws.init_exploration(project, "QC Depth")
+
+
+def test_check_exploration_clean_project(project):
+    (project / "src").mkdir()
+    (project / "src" / "mod.py").write_text("PATH = 'results/run/x.parquet'\n")
+    assert ws.check_exploration(project) == []
+
+
+def test_check_exploration_finds_references_links_and_gitignore(project):
+    research = ws.init_exploration(project, "doublets", date="2026-12-01")
+    (research / "excluded.tsv").write_text("cell\n")
+    (project / "src").mkdir()
+    (project / "src" / "load.py").write_text(
+        "x = read('_research/20261201_doublets/excluded.tsv')\n"
+    )
+    _notebook(
+        project / "src" / "notebooks" / "010_qc.ipynb",
+        [_cell("markdown", "See `_research/` for drafts."), _cell("code", "y = '_sandbox/env'")],
+    )
+    (project / "data" / "processed").mkdir(parents=True)
+    os.symlink(research / "excluded.tsv", project / "data" / "processed" / "excluded.tsv")
+    (project / ".gitignore").write_text("/results\n/data\n")
+    findings = ws.check_exploration(project)
+    text = "\n".join(map(str, findings))
+    assert "src/load.py:1" in text
+    assert "src/notebooks/010_qc.ipynb:1" in text  # code cell, not the Markdown mention
+    assert "data/processed/excluded.tsv: symbolic link" in text
+    assert "'_research/' is not ignored" in text and "'_sandbox_work/' is not ignored" in text
+    assert all(f.level == "ERROR" for f in findings)
+
+
+def test_decision_entry_levels():
+    short = ws.decision_entry(
+        date="2026-12-24",
+        title="Low depth of C",
+        question="Why does C have few reads?",
+        verdict="clarification",
+        reason="shallow library",
+        folder="_research/20261224_qc-depth/",
+    )
+    assert "Verdict:** `clarification`: shallow library" in short and "Commit" not in short
+    with pytest.raises(ws.WorkspaceError, match="short entry needs: folder"):
+        ws.decision_entry(
+            date="2026-12-24", title="t", question="q", verdict="discarded", reason="r"
+        )
+    full = ws.decision_entry(
+        date="2026-12-24",
+        title="Minimum reads",
+        question="Which threshold?",
+        verdict="promoted",
+        inputs="data/raw/counts.csv, qc-env",
+        procedure="filter_by_depth at 100 vs 101",
+        outcome="3 of 4 vs 2 of 4",
+        after_seeing_data=True,
+        reproducibility="reproducible_from_src",
+        commit="a1b2c3d",
+        promoted_path="src/notebooks/010_quality/020_filter.ipynb",
+    )
+    assert "chosen after seeing the data:** yes" in full and "`a1b2c3d`" in full
+    no_commit = ws.decision_entry(
+        date="2026-12-24",
+        title="t",
+        question="q",
+        verdict="promoted",
+        inputs="i",
+        procedure="p",
+        outcome="o",
+        after_seeing_data=False,
+        reproducibility="promoted_minimal_code",
+        promoted_path="src/x.py",
+    )
+    assert "Commit" not in no_commit
+    with pytest.raises(ws.WorkspaceError, match="commit"):
+        ws.decision_entry(
+            date="2026-12-24",
+            title="t",
+            question="q",
+            verdict="promoted",
+            inputs="i",
+            procedure="p",
+            outcome="o",
+            after_seeing_data=False,
+            reproducibility="reproducible_from_src",
+            promoted_path="src/x.py",
+        )
+
+
+# --- notebooks -------------------------------------------------------------------------------
+
+
+def _params(code="RUN_ID = 'dev'\nOVERWRITE = False"):
+    return _cell("code", code, tags=["parameters"])
+
+
+def test_notebook_names_and_positions(project):
+    base = project / "src" / "notebooks"
+    _notebook(base / "010_load.ipynb", [_params()])
+    _notebook(base / "010_again.ipynb", [_params()])
+    _notebook(base / "Final Figures.ipynb", [_params()])
+    _notebook(base / "020_quality" / "010_inspect.ipynb", [_params()])
+    _notebook(base / "020_quality" / "010_inspect" / "010_deep.ipynb", [_params()])
+    _, findings = ws.discover_notebooks(project)
+    text = "\n".join(map(str, findings))
+    assert (
+        "position 010 also used by '010_load'" in text
+        or "position 010 also used by '010_again'" in text
+    )
+    assert "'Final Figures' does not match" in text
+    assert "one level of NNN_topic/ folders" in text
+    legacy = project / "legacy"
+    _notebook(legacy / "src" / "notebooks" / "01_qc.ipynb", [_params()])
+    books, findings = ws.discover_notebooks(legacy, allow_two_digit=True)
+    assert len(books) == 1 and findings[0].level == "WARNING"
+
+
+def test_notebook_check_outputs_parameters_and_antipatterns(project):
+    base = project / "src" / "notebooks"
+    long_cell = "\n".join(f"x{i} = {i}" for i in range(85))
+    _notebook(
+        base / "010_load.ipynb",
+        [
+            _cell("markdown", _header(outputs="`results/<run>/a.parquet`")),
+            _params(),
+            _cell("code", "%load_ext autoreload\nMIN_READS = 100\nSPECIES = 'human'"),
+            _cell("code", "def norm(x):\n    return x / 2\n\ndef helper(y):\n    return y"),
+            _cell("code", "print(1)", outputs=[{"output_type": "stream"}], count=3),
+        ],
+    )
+    _notebook(
+        base / "020_filter.ipynb",
+        [
+            _cell("markdown", _header(inputs="`results/<run>/a.parquet`")),
+            _cell("code", "MIN_READS = 100\nSPECIES = 'mouse'"),
+            _cell("code", "def norm(x):\n    return x / 2\n\ndef helper(y):\n    return y + 1"),
+            _cell("code", long_cell),
+            _params(),
+            _params(),
+        ],
+    )
+    findings = ws.check_notebooks(project)
+    text = "\n".join(map(str, findings))
+    assert "[ERROR] CODE-NB-004 src/notebooks/010_load.ipynb: cell 5 keeps outputs" in text
+    assert "[ERROR] CODE-NB-007 src/notebooks/020_filter.ipynb: more than one cell" in text
+    assert "MIN_READS is set in several notebooks; move it to the configuration" in text
+    assert "SPECIES has different values across notebooks" in text
+    assert "function norm is repeated; move it to a package module" in text
+    assert "function helper has different code under one name" in text
+    assert "cell 4 has 85 lines" in text
+    assert "RUN_ID" not in text  # workflow parameters are expected in every notebook
+
+
+def test_missing_parameters_tag_is_a_warning(project):
+    _notebook(project / "src" / "notebooks" / "010_a.ipynb", [_cell("code", "RUN_ID = 'dev'")])
+    findings = ws.check_notebooks(project)
+    assert any(f.rule == "CODE-NB-007" and f.level == "WARNING" for f in findings)
+
+
+def _route(project):
+    base = project / "src" / "notebooks"
+    _notebook(
+        base / "005_summary.ipynb",
+        [_cell("markdown", _header("What remains?", inputs="`results/<run>/kept.csv`"))],
+    )
+    _notebook(
+        base / "010_quality" / "010_inspect.ipynb",
+        [
+            _cell(
+                "markdown",
+                _header("Starting depth?", "`data/raw/counts.csv`", "`results/<run>/base.json`"),
+            )
+        ],
+    )
+    _notebook(
+        base / "010_quality" / "020_filter.ipynb",
+        [
+            _cell(
+                "markdown",
+                _header("Which samples?", "`data/raw/counts.csv`", "`results/<run>/kept.csv`"),
+            )
+        ],
+    )
+    _notebook(
+        base / "020_report" / "010_plot.ipynb",
+        [
+            _cell(
+                "markdown",
+                _header(
+                    "Plot?",
+                    "`results/<run>/base.json`, `results/<run>/kept.csv`",
+                    "`results/<run>/fig.svg`",
+                ),
+            )
+        ],
+    )
+
+
+def test_index_from_headers_writes_and_checks_readme(project):
+    _route(project)
+    findings = ws.update_index(project)
+    assert any("notebook route is stale" in f.message for f in findings)
+    assert ws.update_index(project, write=True) == []
+    text = (project / "README.md").read_text()
+    assert ws.update_index(project) == []
+    assert text.endswith(f"{ws.README_END}\n\nNotes.\n")
+    rows = [line for line in text.splitlines() if line.startswith("| ")][1:]
+    assert rows[0].startswith("| — | [005_summary]")  # transversal, first in the reading order
+    assert (
+        "| 020_report | [010_plot](src/notebooks/020_report/010_plot.ipynb) | Plot? |" in rows[-1]
+    )
+    assert "[010_inspect](src/notebooks/010_quality/010_inspect.ipynb), [020_filter]" in rows[-1]
+    assert "| Raw input |" in rows[1]
+
+
+def test_index_order_violation_cycle_and_missing_producer(project):
+    base = project / "src" / "notebooks"
+    _notebook(
+        base / "010_a.ipynb",
+        [
+            _cell(
+                "markdown",
+                _header(inputs="`results/<run>/b.csv`", outputs="`results/<run>/a.csv`"),
+            )
+        ],
+    )
+    _notebook(
+        base / "020_b.ipynb",
+        [
+            _cell(
+                "markdown",
+                _header(inputs="`results/<run>/a.csv`", outputs="`results/<run>/b.csv`"),
+            )
+        ],
+    )
+    _notebook(base / "030_c.ipynb", [_cell("markdown", _header(inputs="`results/<run>/zzz.csv`"))])
+    text = "\n".join(map(str, ws.update_index(project)))
+    assert "dependency cycle" in text
+    assert "010_a.ipynb: reads output of src/notebooks/020_b.ipynb, which comes later" in text
+    assert "no maintained notebook writes results/<run>/zzz.csv" in text
+
+
+def test_index_from_dvc_and_disagreement(project):
+    pytest.importorskip("yaml")
+    base = project / "src" / "notebooks"
+    _notebook(
+        base / "010_a.ipynb",
+        [_cell("markdown", _header(inputs="`data/raw/x.csv`", outputs="`results/a.csv`"))],
+    )
+    _notebook(base / "020_b.ipynb", [_cell("markdown", "# B")])
+    (project / "dvc.yaml").write_text(
+        "stages:\n"
+        "  a:\n    desc: Step A\n    cmd: run src/notebooks/010_a.ipynb\n"
+        "    deps: [src/notebooks/010_a.ipynb, data/raw/x.csv]\n    outs: [results/a.csv]\n"
+        "  b:\n    desc: Step B\n    cmd: run src/notebooks/020_b.ipynb\n"
+        "    deps: [src/notebooks/020_b.ipynb, results/a.csv, _research/tmp.csv]\n    outs: [results/b.csv]\n"
+    )
+    assert ws.update_index(project, write=True)[0].rule == "CODE-EXP-001"
+    readme = (project / "README.md").read_text()
+    assert (
+        "| — | [020_b](src/notebooks/020_b.ipynb) | Step B | [010_a](src/notebooks/010_a.ipynb) |"
+        in readme
+    )
+    _notebook(
+        base / "010_a.ipynb",
+        [_cell("markdown", _header(inputs="`data/raw/y.csv`", outputs="`results/a.csv`"))],
+    )
+    text = "\n".join(map(str, ws.update_index(project)))
+    assert "dvc.yaml and the notebook header declare different inputs or outputs" in text
+    assert "_research/tmp.csv" in "\n".join(map(str, ws.check_exploration(project)))
+    # dvc repro passes params.yaml, so DVC-run notebooks need no tagged parameters cell
+    assert not [f for f in ws.check_notebooks(project) if f.rule == "CODE-NB-007"]
+
+
+# --- runs ------------------------------------------------------------------------------------
+
+
+def test_new_run_registry_and_suffix(project):
+    first = ws.new_run(project, "qc-min100", date="2026-12-24")
+    second = ws.new_run(project, "qc-min100", date="2026-12-24")
+    assert (first, second) == ("20261224_qc-min100", "20261224_qc-min100_2")
+    rows = ws.read_registry(project)
+    assert rows[first]["status"] == "open" and rows[first]["date"] == "2026-12-24"
+    prov = json.loads((project / "results" / first / "provenance.json").read_text())
+    assert prov["run_id"] == first and "commit" in prov
+    with pytest.raises(ws.WorkspaceError, match="descriptor"):
+        ws.new_run(project, "QC_min")
+
+
+def test_open_run_paths_overwrite_and_dev(project):
+    run = ws.open_run("20261224_qc", root=project, writer=str(project / "scripts" / "qc.py"))
+    assert ws.read_registry(project)["20261224_qc"]["status"] == "open"
+    target = run.path("tables/qc_kept.csv")
+    target.write_text("a\n")
+    with pytest.raises(FileExistsError):
+        run.path("tables/qc_kept.csv")
+    again = ws.open_run("20261224_qc", root=project, overwrite=True)
+    assert again.path("tables/qc_kept.csv") == target
+    with again.atomic("qc_summary.json") as tmp:
+        tmp.write_text("{}")
+    assert (run.dir / "qc_summary.json").read_text() == "{}"
+    with pytest.raises(ws.WorkspaceError, match="relative path"):
+        run.path("../escape.txt")
+    dev = ws.open_run(root=project)
+    dev.path("x.txt").write_text("1")
+    assert dev.path("x.txt").exists() and "dev" not in ws.read_registry(project)
+    writers = json.loads((run.dir / "provenance.json").read_text())["writers"]
+    assert writers["scripts/qc.py"]["clean"] is True and writers["interactive"]["clean"] is False
+
+
+def _executed(project, run_id, notebook="src/notebooks/010_qc.ipynb"):
+    """Record a clean notebook execution as `runs execute` does, without papermill."""
+    run_dir = project / "results" / run_id
+    html = run_dir / "notebooks" / "010_qc.html"
+    html.parent.mkdir(parents=True, exist_ok=True)
+    html.write_text("<html></html>")
+    ws._record_writer(
+        run_dir,
+        notebook,
+        {
+            "kind": "notebook",
+            "clean": True,
+            "html": ws._rel(project, html),
+            "code_hash": ws.code_hash(project / notebook),
+        },
+    )
+
+
+def test_seal_requires_clean_html_and_makes_read_only(project):
+    _notebook(project / "src" / "notebooks" / "010_qc.ipynb", [_params()])
+    run_id = ws.new_run(project, "qc", date="2026-12-24")
+    with pytest.raises(ws.WorkspaceError, match="no recorded writer"):
+        ws.seal(project, run_id, reason="Figure 2")
+    run = ws.open_run(run_id, root=project)  # interactive write
+    run.path("kept.csv").write_text("a\n")
+    with pytest.raises(ws.WorkspaceError, match="interactive: written interactively"):
+        ws.seal(project, run_id, reason="Figure 2")
+    data = json.loads((run.dir / "provenance.json").read_text())
+    del data["writers"]["interactive"]
+    (run.dir / "provenance.json").write_text(json.dumps(data))
+    _executed(project, run_id)
+    with pytest.raises(ws.WorkspaceError, match="tags not in the project list: other"):
+        ws.seal(project, run_id, reason="Figure 2", tags=["other"])
+    messages = ws.seal(project, run_id, reason="Figure 2", tags=["qc-final"], key=True)
+    assert "read-only" in messages[0] and "promote.sh" in messages[1]
+    row = ws.read_registry(project)[run_id]
+    assert (row["status"], row["tags"], row["reason"]) == ("key", "qc-final", "Figure 2")
+    assert not (run.dir / "kept.csv").stat().st_mode & stat.S_IWUSR
+    with pytest.raises(ws.RunClosedError):
+        ws.open_run(run_id, root=project)
+    with pytest.raises(ws.WorkspaceError, match="already key"):
+        ws.seal(project, run_id, reason="again")
+
+
+def test_supersede_and_read_run(project):
+    old = ws.new_run(project, "qc", date="2026-12-24")
+    new = ws.new_run(project, "qc", date="2026-12-30")
+    assert ws.read_run(old, root=project) == project / "results" / old
+    target = ws.supersede(project, old, by=new, reason="wrong reference")
+    assert (target / "DO_NOT_USE.md").read_text().startswith(f"# Do not use {old}")
+    assert not (project / "results" / old).exists()
+    assert ws.read_registry(project)[old]["status"] == "superseded"
+    with pytest.raises(ws.WorkspaceError, match="superseded"):
+        ws.read_run(old, root=project)
+    with pytest.raises(ws.WorkspaceError, match="replacement"):
+        ws.supersede(project, new, by="20990101_none", reason="x")
+
+
+def test_status_citations_hashes_and_untracked(project):
+    nb = _notebook(project / "src" / "notebooks" / "010_qc.ipynb", [_params()])
+    sealed = ws.new_run(project, "qc", date="2026-12-24")
+    _executed(project, sealed)
+    ws.seal(project, sealed, reason="Figure 1")
+    opened = ws.new_run(project, "de", date="2026-12-24")
+    gone = ws.new_run(project, "old", date="2026-12-01")
+    ws.supersede(project, gone, by=sealed, reason="bug")
+    (project / "config").mkdir()
+    (project / "config" / "figures.yaml").write_text(
+        f"fig1: {sealed}\nfig2: {opened}\nfig3: {gone}\n"
+    )
+    (project / "results" / "20261225_manual").mkdir()
+    assert not ws.run_status(project, registry_only=True) or all(
+        f.rule != "CODE-NB-014" for f in ws.run_status(project, registry_only=True)
+    )
+    text = "\n".join(map(str, ws.run_status(project)))
+    assert f"[ERROR] CODE-PROV-006 config/figures.yaml:3: cites superseded run {gone}" in text
+    assert f"cites open run {opened}" in text
+    assert "results/20261225_manual: run folder not in RUNS.tsv" in text
+    assert "older version" not in text
+    _notebook(nb, [_params("RUN_ID = 'dev'\nOVERWRITE = True")])
+    text = "\n".join(map(str, ws.run_status(project)))
+    assert f"{sealed} was produced by an older version of src/notebooks/010_qc.ipynb" in text
+    shutil.rmtree(project / "results" / sealed)
+    text = "\n".join(map(str, ws.run_status(project)))
+    assert "folder missing (purged?)" in text
+
+
+def test_status_flags_old_open_runs_and_bad_tags(project):
+    ws.new_run(project, "qc", date="2026-11-01")
+    rows = ws.read_registry(project)
+    rows["20261101_qc"]["tags"] = "unknown"
+    ws.write_registry(project, rows)
+    text = "\n".join(map(str, ws.run_status(project, max_open_days=7)))
+    assert "tags outside the `Run tags:` list" in text and "open for" in text
+
+
+def test_heavy_thresholds_from_context(project):
+    assert ws.heavy_thresholds(project) == (10.0, 16.0)
+    (project / "PROJECT_CONTEXT.md").write_text("- Heavy notebook: 1 h, 64 GB\n")
+    assert ws.heavy_thresholds(project) == (60.0, 64.0)
+
+
+def _tools_available():
+    return shutil.which("papermill") and shutil.which("jupyter")
+
+
+@pytest.mark.skipif(not _tools_available(), reason="needs papermill and nbconvert")
+def test_execute_runs_notebook_into_run_and_seals(project, monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", str(REPO) + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    nb = _notebook(
+        project / "src" / "notebooks" / "010_qc.ipynb",
+        [
+            _cell("markdown", _header("Kept?", "none", "`results/<run>/qc_kept.txt`")),
+            _params("RUN_ID = 'dev'\nOVERWRITE = False\nMIN_READS = 100"),
+            _cell(
+                "code",
+                "from recipes.common.workspace import open_run\n"
+                "run = open_run(RUN_ID, overwrite=OVERWRITE)\n"
+                "run.path('qc_kept.txt').write_text(str(MIN_READS))",
+            ),
+        ],
+    )
+    heavy = _notebook(
+        project / "src" / "notebooks" / "020_big.ipynb",
+        [_cell("markdown", _header(extra="- Estimated runtime: 45 min\n")), _params()],
+    )
+    run_id = ws.new_run(project, "qc", date="2026-12-24")
+    with pytest.raises(ws.WorkspaceError, match="heavy"):
+        ws.execute(project, [ws._rel(project, heavy)], run_id)
+    (html,) = ws.execute(project, [ws._rel(project, nb)], run_id, parameters={"MIN_READS": 101})
+    run_dir = project / "results" / run_id
+    assert (run_dir / "qc_kept.txt").read_text() == "101"
+    assert html == run_dir / "notebooks" / "010_qc.html" and html.is_file()
+    entry = json.loads((run_dir / "provenance.json").read_text())["writers"][
+        "src/notebooks/010_qc.ipynb"
+    ]
+    assert entry["clean"] and entry["parameters"]["MIN_READS"] == 101
+    with pytest.raises(ws.WorkspaceError, match="--overwrite"):
+        ws.execute(project, [ws._rel(project, nb)], run_id)
+    ws.execute(project, [ws._rel(project, nb)], run_id, overwrite=True)
+    assert ws.seal(project, run_id, reason="QC figure")[0].startswith(run_id)
+
+
+def test_cli_exit_codes(project, capsys):
+    assert ws.main(["--root", str(project), "research", "init", "qc", "--date", "2026-12-24"]) == 0
+    assert capsys.readouterr().out.strip() == "_research/20261224_qc"
+    assert ws.main(["--root", str(project), "research", "check"]) == 0
+    assert ws.main(["--root", str(project), "runs", "new", "qc", "--date", "2026-12-24"]) == 0
+    assert ws.main(["--root", str(project), "runs", "seal", "20261224_qc", "--reason", "x"]) == 2
+    assert "no recorded writer" in capsys.readouterr().err
+    assert ws.main(["--root", str(project), "runs", "status", "--strict"]) == 0
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "recipes.common.workspace",
+            "--root",
+            str(project),
+            "notebooks",
+            "index",
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr

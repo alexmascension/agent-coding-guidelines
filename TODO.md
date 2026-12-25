@@ -5,6 +5,8 @@ would go; remove an item in the change that completes it.
 
 ## Guides
 
+- `recipes/common/workspace.py`: review which rules of the other guides (CODING, HPC, domain guides) can be checked
+  or automated by the same tool, and propose them as new command groups.
 - `SCRNASEQ_GUIDELINES.md` `SC-QC-017`: test the mixture filter on real bimodal captures (brain snRNA-seq), and
   calibrate the minimum weight (5%) and the spread ratio (2) that decide which components are populations. With a third
   population between the two modes the mixture can merge two of them and flag few low-quality cells (2 to 60 of 60 in

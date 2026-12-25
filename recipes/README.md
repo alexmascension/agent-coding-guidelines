@@ -7,10 +7,46 @@ validity of a method on real data.
 Status: **implemented** (module and tests here), **external** (run with the cited tool; the guide describes how),
 **planned** (not yet available).
 
+## Exploration, notebooks and runs
+
+`common/workspace.py` is one command, `python -m recipes.common.workspace`, for the rules on exploratory work
+(`AGENTIC_GUIDELINES.md` §2), maintained notebooks (`CODING_GUIDELINES.md` §22) and analysis runs (§13). It needs only
+the standard library; the `workspace` extra adds PyYAML (to read `dvc.yaml`), papermill and nbconvert (for
+`runs execute`).
+
+| Group | Commands | What they do |
+|---|---|---|
+| `research` | `init <question>`, `init-env <name>`, `check`, `decision` | Create `_research/YYYYMMDD_<question>/` or `_sandbox/YYYYMMDD_<name>/` with `notes.md`; check that maintained code, links and `.gitignore` keep exploration out (CI); print a decisions-log entry |
+| `notebooks` | `check`, `index [--write]` | Names, stripped outputs, `parameters` cell, anti-patterns and local links; the README route from `dvc.yaml` or notebook headers |
+| `runs` | `new`, `execute`, `seal`, `supersede`, `status` | Create `results/YYYYMMDD_<descriptor>/` and its `RUNS.tsv` row; run notebooks with papermill into the run with their HTML; seal (read-only, tags from `PROJECT_CONTEXT.md`); supersede; check the registry (`--registry-only` in CI) |
+
+Notebooks and scripts write outputs through `open_run(RUN_ID)`, with `RUN_ID` from the cell tagged `parameters`
+(`"dev"` by default, a scratch run never registered). The agent runs `runs status` at the end of a session and
+seals the runs it used; the user decides which runs are `key`.
+
+### Worked example: a hidden dependency on a draft
+
+A draft notebook writes `_research/20261201_doublets/excluded_cells.tsv`, and the maintained analysis starts to
+filter with that table. Copying the file into `data/` would leave unexplained how the cells were chosen. Adoption
+(`CODE-EXP-002`):
+
+1. Identify the sources, versions, parameters and manual corrections that produced the table.
+2. Move the transformation into the package and document the meaning of each column.
+3. Keep the irreducible manual decisions as a documented input, with provenance and the reason for each.
+4. Generate the list from the maintained code into a new run, and compare the cells kept and excluded with the
+   draft's.
+5. Update the consumers, `README.md`, `PROJECT_CONTEXT.md` and `CODE_MAP.md`; mark the draft `promoted to <path>`.
+6. Run the analysis again from a clean checkout with declared inputs only and without the exploratory roots
+   (`workspace research check` finds direct references, not globs or environment variables).
+
+Also check transitive dependencies: a module that imports a function which reads a draft file, a recursive glob
+that picks up exploratory samples, personal configuration, symbolic links, kernel objects and restored caches.
+
 ## Coverage by guideline
 
 | Guideline | Procedure | Status | Module | Test scope and limits |
 |---|---|---|---|---|
+| CODING §13, §22; AGENTIC §2 (`AGT-EXP-001`, `CODE-EXP-001`, `CODE-NB-011` to `CODE-NB-014`, `CODE-PROV-007`) | Exploratory folders and notes, independence check, decisions-log entries; notebook names, outputs, parameters cell, anti-patterns and README route; run directories, `RUNS.tsv`, papermill execution with HTML, sealing and superseding | implemented | `common/workspace.py` | Synthetic projects in a temporary Git repository: references from code and notebook code cells, links into `_research/`, missing `.gitignore` entries; duplicate positions, legacy names, outputs kept, repeated upper-case variables and functions, cycles, order violations, `dvc.yaml` against headers; run suffixes, overwrite refusal, interactive writes blocking the seal, read-only files, closed tag list, superseded runs refused, citations of open or superseded runs, changed code hash. One real papermill and nbconvert run when both are installed. Globs, environment variables and caches are not detected |
 | SCRNASEQ §1.1 (`SC-DATA-004`) | Input layer per step (QC, doublets: `counts`; normalization, pseudobulk: `counts_ambient_corrected` if it exists, else `counts`); integer check for count-based DE; count layers protected from derived output | implemented | `scrnaseq/layers.py` | Objects with deliberately different layers: defaults follow the table, explicit layers honoured; a non-integer corrected layer refused with its name and the remedies (explicit rounding recorded, or `layer="counts"`); derived layers refused on count layers |
 | SCRNASEQ §1.3 | Annotation from GTF, stable IDs, marker resolution | implemented | `common/gene_ids.py` | Ensembl/GENCODE versions, PAR suffix, duplicated and missing symbols |
 | SCRNASEQ §3 | STARsolo mapping and counting | external | — | — |

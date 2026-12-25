@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.9.1 (2026-12-15)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.10.0 (2026-12-24)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -199,7 +199,8 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
 2. `CODE-PROJ-002` **Stack** — languages, key libraries, external tools **with versions**, environment name and
    how to create it.
 3. `CODE-PROJ-003` **Layout** — directories, what goes in each, where inputs and outputs live, which paths
-   these guidelines apply to and which are exempt.
+   these guidelines apply to and which are exempt, including exploratory roots by storage role, the project
+   type in free text (`AGT-EXP-003`) and, when needed, the credentials folder (`CODE-CONF-007`).
 4. `CODE-PROJ-004` **Domain vocabulary** — controlled labels, categorical values and column names, and the
    module where they are declared (see §6, controlled vocabulary).
 5. `CODE-PROJ-005` **Data model and invariants** — atomic tables, entity keys, derivation rules, filters that
@@ -212,7 +213,13 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    from them, each with the rule identifier (e.g. `SC-QC-003`), the replacement rule and the reason; deviations from
    a pipeline or recipe go in the `pipeline_deviations` block (`CODE-PIPE-004`).
 9. `CODE-PROJ-009` **Decisions log** — dated entries: decision, rationale, affected outputs. MAY instead link to
-   `DECISIONS.md`.
+   `DECISIONS.md`. A decision that comes from an exploration (`AGT-EXP-002`) adds its verdict. `clarification` and
+   `discarded` get a short entry: question, verdict with one line of reason, and the `_research/` folder. `promoted`,
+   and any finding that changes the maintained analysis without promoted code, get the full entry: question; inputs
+   and environment; procedure and parameters; observed outcome, labelled provisional; whether the criterion was
+   chosen after seeing the data (`AGT-CLAIM-005`); verdict; reproducibility (`reproducible_from_src`,
+   `promoted_minimal_code` or `findings_only`). The commit of `src/` is recorded only with `reproducible_from_src`.
+   `workspace research decision` writes the entry (`recipes/common/workspace.py`).
 
 * `CODE-PROJ-017` **Keep `PROJECT_CONTEXT.md` synchronized with the code.** A change that alters a convention, an interface, a
   threshold or a data invariant MUST update `PROJECT_CONTEXT.md` in the same change.
@@ -666,9 +673,30 @@ release.
 
 ## 13. Data management and provenance
 
-*Read when:* you handle raw inputs, decide what goes into git, write run outputs or provenance files, re-run or
-supersede results, download files from public archives (ENA, SRA, Synapse, EGA, GEO), or deposit data, code or
-containers in an archive.
+*Read when:* you adopt exploratory work, handle raw inputs, decide what goes into git, name, write, seal, re-run
+or supersede run outputs, write provenance files, download files from public archives (ENA, SRA, Synapse, EGA,
+GEO), or deposit data, code or containers in an archive.
+
+* `CODE-EXP-001` **The maintained analysis MUST run from documented inputs to declared outputs with every exploratory root absent.**
+  * *Read when:* always.
+  * Exploratory roots are `_research/`, `_sandbox/` and their `WORK` links (`HPC-EXP-001`). Exploration can read
+    maintained artefacts. Prevent reverse dependencies via imports, globs, shared state, symlinks, environment
+    variables, caches, trial environments or manual steps. Exclude exploratory paths from automatic discovery and
+    ignore them in Git.
+  * `workspace research check` (`recipes/common/workspace.py`, in CI) finds references from maintained code, links
+    into exploratory roots and missing `.gitignore` entries; the clean-checkout run of `CODE-EXP-002` remains the
+    real test.
+* `CODE-EXP-002` **Adopt the steps needed to reproduce a result.**
+  Ask first (`AGT-INTENT-009`). Integrate the required transformations, configuration and validation into the
+  package, notebooks or scripts to their full standards; never move a draft as it is, and never import it from
+  `_research/`. Regenerate derived files into a new run. Record irreducible human decisions as documented inputs
+  with rationale and provenance. Test from a clean checkout with declared inputs only and without the exploratory
+  roots. Compare outputs with expectations. State the scope of any small test or incomplete run.
+  * Close the adoption in the same change: update `README.md`, `PROJECT_CONTEXT.md` and `CODE_MAP.md`, mark the
+    draft `promoted to <path>` in its `notes.md`, and remove the draft only after the user confirms.
+  * A tool tried in `_sandbox/` is adopted by moving its specification into the maintained environment, with pinned
+    versions and a lockfile, and rebuilding that environment; the pipeline never points at the trial environment.
+  * Worked example of a hidden dependency (an exclusion table built in a draft): `recipes/README.md`.
 
 * `CODE-PROV-001` **Raw inputs of record are read-only.** The copy of record of each raw input (`data/raw/` or
   equivalent; `ARCHIVE/data/raw` on clusters, `HPC-FLOW-001`) MUST NOT be modified, overwritten or deleted. A
@@ -685,12 +713,19 @@ containers in an archive.
 * `CODE-PROV-003` **Each analysis run writes to its own directory (e.g. `results/<run>/`) containing, besides the
   outputs, a provenance file** with: parameters, git commit (and whether the tree was dirty),
   package and external tool versions, input checksums or identifiers, and timestamp.
+  * Name runs `YYYYMMDD_<descriptor>`, adding `_2`, `_3` for more runs of one name on the same day
+    (`results/20261224_qc-min100/`), and their files `<analysis-id>_<content>.<ext>`
+    (`filter_retained-samples.parquet`). Commit, parameters and environment go to the provenance file, not into
+    names. Notebooks and scripts write through `open_run` of `recipes/common/workspace.py`, which creates the
+    directory and its provenance and refuses writes to a sealed run; `workspace runs new` does the same from the shell.
 * `CODE-PROV-004` **Write outputs atomically (write to a temporary file in the same directory, then rename) so a
   failed run never leaves a valid-looking partial file.**
 * `CODE-PROV-005` **Scripts MUST NOT overwrite existing outputs unless an explicit `--overwrite` flag is given.**
   Re-running a script with the same inputs and parameters SHOULD give the same outputs.
   * *Why:* re-running a script by mistake should never destroy hours of results; an explicit flag makes overwriting
     a deliberate act.
+  * An open run (`CODE-PROV-007`) may be overwritten with `--overwrite` (`open_run(..., overwrite=True)`); a sealed
+    run is never modified.
 * `CODE-PROV-006` **Results that must no longer be used are marked and refused.** A run found to be broken or
   superseded is moved to `results/_superseded/<run>/` with a `DO_NOT_USE.md` stating why and which run replaces
   it, and the decision is recorded in the decisions log (`CODE-IFACE-003`, stale outputs). Functions that load
@@ -699,6 +734,21 @@ containers in an archive.
     numbers are indistinguishable from current ones; an error at load time is a signal that cannot be missed.
   * *Deviate when:* a superseded run is read on purpose (to compare old and new results): through an explicit
     argument (e.g. `allow_superseded=True`) whose use is logged.
+  * `workspace runs supersede` moves the run and writes `DO_NOT_USE.md`; `read_run` refuses superseded runs.
+* `CODE-PROV-007` **Seal a run as soon as it is used, and keep the status of every run in `RUNS.tsv`.**
+  A run is `open` while it is iterated and nobody uses it. It becomes `sealed` once it supports a decision, a
+  figure, a promotion or anything shown to someone, and is not modified again: `workspace runs seal` checks it
+  (`CODE-NB-014`), makes its files read-only and records the reason and a link. `key` marks a milestone that the
+  user chooses: it is never deleted, it is copied to `ARCHIVE` on a cluster (`HPC-FLOW-002`), and when final it is
+  the candidate for a public deposit. Superseded runs follow `CODE-PROV-006`. A substantive change of code or
+  parameters opens a new run.
+  * `RUNS.tsv` sits at the repository root and is tracked in Git, with columns `run_id`, `status`, `tags`, `date`,
+    `reason` and `link`; inside `results/` it would sit behind the cluster link to `WORK`, outside Git. Tags come from
+    a closed list declared as `Run tags:` in `PROJECT_CONTEXT.md`. Run folders are never renamed to tag them.
+  * Code reads an explicit run ID from its configuration or parameters, never "the latest" (`MS-TRACE-001`).
+  * The agent seals the runs it uses and says so; marking a run `key` is the user's decision or the agent's
+    proposal. At the end of a work session the agent runs `workspace runs status` and reports the open runs. Open
+    runs that nobody used may be deleted under the retention policy; sealed runs only with the user's confirmation.
 
 ### Downloads from public archives
 
@@ -849,6 +899,10 @@ external data into `data/`, or are about to store a secret, token or credential.
 * `CODE-CONF-006` **Command-line drivers use `argparse` (or `typer` if already a dependency), provide `--help`, and
   expose every analysis parameter that a user may need to change.**
 * `CODE-CONF-007` **MUST NOT store secrets, tokens or credentials in code, configuration files or notebooks.**
+  * Keep credentials in one folder of the user, outside every repository and readable only by the user (default
+    `~/.config/credentials/`, mode 700; another path is declared in `PROJECT_CONTEXT.md` §3). Each project refers
+    to it from untracked local configuration. If the agent cannot find the folder, it suggests creating it; the
+    user creates and fills it, and the agent checks only that it exists, never reading its contents.
 
 ## 15. Reproducibility
 
@@ -1053,13 +1107,15 @@ filter, threshold, classification rule or key that defines outputs; or reuse cod
 ## 22. Notebooks
 
 *Read when:* you create, edit, run, commit or hand over a Jupyter notebook, or decide whether code belongs in a notebook
-or in the package.
+or in the package, choose between a notebook and a script, or execute notebooks into a run. Apply the full execution
+and handover requirements to maintained notebooks. Exploratory drafts follow `AGT-EXP-002` until adopted.
 
-* `CODE-NB-001` **Notebooks orchestrate and plot. Logic lives in the project package and is imported.**
+* `CODE-NB-001` **Keep scientific reasoning visible in the notebook and reusable methods in the project package.**
+  Show orchestration, simple calculations, checks and plots where the reader uses them. Import reusable logic.
 * `CODE-NB-002` **The first code cell resolves the project root (see §14, paths) and enables
   `%load_ext autoreload` / `%autoreload 2`.**
-* `CODE-NB-003` **Figures go to `results/figures/<notebook-prefix>_<name>.svg` (vector by default) and follow
-  `FIGURE_GUIDELINES.md` when present.**
+* `CODE-NB-003` **Figures go to `results/<run>/figures/<analysis-id>_<name>.svg` (vector by default) and follow
+  `FIGURE_GUIDELINES.md` when present.** Use a stable analysis ID across moves. Preserve existing published paths.
 * `CODE-NB-004` **Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.**
 * `CODE-NB-005` **Notebooks are excluded from ruff and exempt from the docstring rules.**
 
@@ -1074,6 +1130,9 @@ or in the package.
   parameters explicitly to package functions; do not redefine them later or copy their defaults into many cells.
   * Name important intermediate results. Avoid hidden inputs from other kernels, `%run` chains and ad hoc
     `sys.path` edits; use the installed project package. Across notebooks, exchange documented files.
+  * Tag that cell `parameters`: `workspace runs execute` injects `RUN_ID`, `OVERWRITE` and other values after it
+    with papermill (`CODE-NB-014`), and its defaults (`RUN_ID = "dev"`) keep interactive work unchanged. Values that
+    several notebooks share live in the project configuration and are read in this cell (`CODE-NB-013`).
   * *Why:* a single edit point makes the effect of a parameter change traceable.
     *Trade-off:* this is a small configuration surface to maintain; keep it limited to useful analysis choices.
 * `CODE-NB-008` **Keep imported logic discoverable.** At the first non-obvious package call, identify the source
@@ -1087,10 +1146,77 @@ or in the package.
   outputs before stripping them for git (`CODE-NB-004`, fresh execution). Autoreload is a convenience, not evidence
   of reproducibility. Record the input, command or UI action, environment and outcome in the handoff.
   * If full execution needs unavailable data or costly compute, report exactly which sections ran and what remains
-    unverified. A smoke run does not validate full scientific results. Keep any executed review copy outside the
-    tracked notebook according to the project's output policy.
+    unverified. A smoke run does not validate full scientific results. Keep the executed review copy as the run's
+    HTML (`CODE-NB-014`), never next to the tracked notebook.
   * *Why:* interactive state can conceal missing steps. *Trade-off:* execution costs time; use an appropriate
     fixture and state its limits instead of claiming an unperformed full run.
+
+* `CODE-NB-010` **Develop interactive scientific analysis in the notebook the reader will use; move heavy or batch computation to scripts.**
+  Exploration, visual QC, the choice of thresholds or parameters, statistical interpretation and the generation of
+  figures and tables are notebooks in `src/notebooks/` backed by tested package functions (`CODE-NB-001`). Long
+  computation (heavy in the sense of `CODE-NB-014`), multi-sample batches, downloads, cluster jobs (`HPC-JOB-001`)
+  and established pipelines (`CODE-PIPE-001`) are scripts or workflows that write files which a notebook then
+  loads, inspects and interprets.
+  * Show the question, a useful intermediate check, the result and its interpretation. Explain a parameter's effect
+    where the reader can change it. Avoid a notebook that only calls `run_complete_analysis()`. Show useful
+    failures, boundary cases and denominators where they guide interpretation.
+  * Every figure or table carries an interpretation that separates observed facts from hypotheses; two to four
+    lines is a guide, more for a multi-panel figure.
+  * *Deviate when:* the project is a library, a command-line tool or a service with no interactive analysis stage
+    (record it in `PROJECT_CONTEXT.md` §3).
+* `CODE-NB-011` **Assign stable three-digit reading positions on adoption.**
+  Exploratory drafts carry no number (`_research/20261224_depth/inspect_tail.ipynb`). Maintained notebooks use
+  `NNN_description.ipynb`: the analysis starts at 010 in steps of ten (090, 100, 110), and 015 can be inserted if
+  helpful. 001 to 009 are kept for transversal notebooks whose role is not known in advance, such as an
+  introduction or a final summary; configuration lives in YAML files, not in a notebook. Never infer execution
+  dependencies from positions.
+  * Use a flat series for a single question. Move to `NNN_topic/` folders, numbered independently inside, when the
+    series passes 20 notebooks or the user decides on a clear thematic split, whichever comes first; the agent
+    proposes the move and waits for the user. Keep positions unique among siblings. Stable analysis IDs and output
+    names SHOULD be independent of position.
+  * Check dependencies and phase order on adoption, changed inputs, phase completion and release. Flag conflicts
+    and propose a minimal move before renaming. Update links, pipeline commands, dependencies and the README
+    together. Avoid renumbering solely to restore gaps.
+  * Existing projects with two-digit names (`01_`) keep them as a published interface. When adapting these
+    guidelines to such a project, the agent mentions that migrating is possible and migrates only if the user asks.
+* `CODE-NB-012` **Publish the maintained notebook route in the root README.** The README MUST link all maintained notebooks.
+  List phases, questions, prerequisites and outputs in a valid reading order and identify independent branches.
+  Generate the table between `<!-- notebooks:start -->` and `<!-- notebooks:end -->` from declared dependencies:
+  `dvc.yaml` when the project has one, otherwise the `Inputs:` and `Outputs:` lines of each notebook's first
+  Markdown cell. Keep manual prose, including how to run the route, outside the markers.
+  * `workspace notebooks index` reports missing entries, cycles, order violations, outputs without a producer and a
+    stale table; `--write` rewrites the table.
+  * When `dvc.yaml` and a header disagree, neither wins: the agent reads the notebook's code to see which inputs and
+    outputs it really uses, tells the user which declaration is stale (or that both are) and proposes the fix. This
+    usually follows a manual edit of the notebook.
+* `CODE-NB-013` **Before handing over a notebook, remove its anti-patterns.** At the final check (`CODE-NB-009`) the agent
+  acts on each case:
+
+  | Anti-pattern | Action |
+  |---|---|
+  | Code cell longer than about 80 lines | Warning. A long function declared in the cell moves to the package; a function that will be tested moves there whatever its size |
+  | Trunk variables (usually upper case) declared in a notebook, or one variable repeated across notebooks | MUST move to the project configuration: the agent reports and moves them. A repeated variable with different values stays as it is and is reported to the user |
+  | The same function repeated across notebooks | Moves to a `.py` module of the package |
+  | Different functions giving the same or a very similar result | Reported to the user, who chooses which one moves to the package |
+  | Functions with one name that do different things | Reported to the user, who decides on a rename; small ones may stay in their notebook |
+
+  * Parameters of a single notebook stay in its parameters cell (`CODE-NB-007`); shared values are read from the
+    configuration in that cell. `workspace notebooks check` finds long cells, repeated upper-case variables and
+    functions with the same name or code; whether two different functions give the same result is the agent's
+    judgement.
+* `CODE-NB-014` **Keep, inside each run, an HTML of every notebook that wrote into it, executed top to bottom in a fresh kernel.**
+  The HTML is a result and follows the run's life cycle (`CODE-PROV-007`): two runs on different dates have one HTML
+  each. It sits at the notebook's path inside the run
+  (`results/20260510_qc-min100/notebooks/010_quality/020_filter.html`), next to the executed copy, and the run's
+  provenance records the commit, the parameters, the date, the duration and a hash of the code cells.
+  * `workspace runs execute` runs the notebook with papermill and exports the HTML with nbconvert. Interactive work
+    in Jupyter leaves no valid HTML: a run is sealed only when every notebook that wrote into it has its HTML from a
+    clean execution, so a notebook worked on interactively is executed again before sealing.
+  * A notebook is heavy above 10 minutes or 16 GB of memory, unless a `Heavy notebook:` line in
+    `PROJECT_CONTEXT.md` sets other limits. Its first Markdown cell declares `Estimated runtime:` and
+    `Estimated memory:`; the agent does not launch it without asking, and on a cluster submits it as a job.
+  * `workspace runs status` checks that every sealed or key run has all its HTML, and warns when the run cited by
+    the configuration came from code that has changed since: that is documented history, not an error.
 
 ## 23. Version control
 
@@ -1107,7 +1233,9 @@ rewriting history or force-pushing.
   without explicit approval.**
   * *Why:* the user owns the history of the project; reviewing the diff before committing catches unintended
     changes while they are still cheap to undo.
-* `CODE-VCS-005` **Maintain a `.gitignore` covering data, results, environment directories and caches.**
+* `CODE-VCS-005` **Maintain a `.gitignore` covering data, results, exploratory roots, environment directories and caches.**
+  Exploratory roots are `_research/`, `_sandbox/` and their `WORK` links `_research_work/` and `_sandbox_work/`
+  (`CODE-EXP-001`).
 * `CODE-VCS-006` **MUST NOT rewrite published history or force-push shared branches unless the user asks.**
 
 ## 24. Validation

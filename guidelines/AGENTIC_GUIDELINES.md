@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.6.0 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.7.0 (2026-12-24)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
 > e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
@@ -58,6 +58,59 @@ effort and which can be delegated.
 
 *Read when:* you begin substantive work, cannot yet say what the finished result will look like, decide the order of the
 work, or are about to launch an expensive run.
+
+* `AGT-EXP-001` **Classify project files before writing them. Always ask the user if the destination is uncertain.**
+  * *Read when:* always.
+  * Classify the task, not each file: a request that is plainly exploratory covers every file it needs. A new
+    purpose means classifying again.
+
+  | Situation | Destination | Action |
+  |---|---|---|
+  | Part of the agreed plan, a final result, shared code, tests or documentation | Maintained tree: a notebook in `src/notebooks/` backed by package functions for interactive analysis, `src/scripts/` or a pipeline for heavy or batch work (`CODE-NB-010`) | Create it |
+  | Throwaway check, diagnostic, unsettled prototype or clarification | `_research/YYYYMMDD_<question>/` (`AGT-EXP-002`) | Create it there and label the findings provisional (`AGT-CLAIM-005`) |
+  | Environment or container to try a tool or a version | `_sandbox/YYYYMMDD_<name>/` (`AGT-EXP-002`) | Create it there with its specification |
+  | Any doubt about the destination, or about notebook versus script | Uncertain | MUST ask before writing, moving or integrating, giving the options and a short recommendation |
+
+  * A generic session or system temporary directory is unsuitable for project work. Job-local temporary files and
+    tool caches that can vanish immediately are exempt.
+  * In unattended work, record the question, defer that step and continue with independent work.
+* `AGT-EXP-002` **Keep exploration lightweight, its safeguards intact and its folders documented.**
+  Drafts in `_research/` and `_sandbox/` skip the ceremony of maintained work, never its safeguards.
+
+  | Relaxed in exploration | Kept always |
+  |---|---|
+  | Tests, docstrings and `ruff` | Raw inputs read-only (`CODE-PROV-001`) |
+  | `README.md` and `CODE_MAP.md` updates | No secrets or credentials (`CODE-CONF-007`) |
+  | Fresh-kernel execution and run provenance | No controlled-access or personal data exposed (`AGT-PRIV-002`) |
+  | `NNN_` numbering | No writes to the project's `results/`; an exception needs the user's yes and a line in `notes.md` |
+  | | Findings labelled provisional (`AGT-CLAIM-005`); confidentiality checked in metadata, embedded outputs and file names |
+  | | No overwriting maintained outputs (`CODE-AGENT-004`); exploratory work deleted only under the retention policy or after asking |
+
+  * Every question folder has a `notes.md`: question, date and who asked, inputs and the `_sandbox/` environment
+    used, what was tried, status (`open`, `clarified`, `discarded` or `promoted to <path>`) and the link to its
+    decisions-log entry (`CODE-PROJ-009`). It lets another session or agent take over without opening the notebooks.
+    `workspace research init` creates it (`recipes/common/workspace.py`).
+  * Keep a simple question flat. Add `scripts/`, `notebooks/`, `data/`, `results/` and `figures/` only when the agent
+    or the user proposes it; the agent waits for the user's yes before reorganizing. `data/` inside a question holds
+    derived or provisional tables, never copies of raw inputs.
+  * A trial environment keeps its specification (pinned `environment.yml`, `Dockerfile` or Apptainer definition, and
+    lockfile) and a `notes.md` with purpose, package sources and status (`workspace research init-env`). The built
+    environment or image may be deleted without asking while its specification is kept. Docker images carry a
+    recognisable tag (`<project>-sandbox-<name>:YYYYMMDD`) listed in `notes.md`.
+  * A diagnostic plot may stay exploratory. If it supports a manuscript claim, bring its generation and inputs into
+    the maintained analysis (`CODE-EXP-002`). Record choices made after seeing results even when the trials stay
+    exploratory.
+* `AGT-EXP-003` **Choose the starting structure from the project type, and revisit it when the type changes.**
+  Describe the type in free text in `PROJECT_CONTEXT.md` §3 (`CODE-PROJ-003`). The three types are a guide; a
+  project may mix them, and any of them can grow long. Ask when the type is unclear at the start.
+
+  | Type | Maintained tree at the start | `_research/` at the start | Revisit when |
+  |---|---|---|---|
+  | New project meant to grow | Complete: package, `src/notebooks/`, tests, README with the notebook route | Flat questions; folders as they grow | A question gathers several iterations or outputs |
+  | Branch of a long project | The parent's conventions (numbering, environments, data paths); inputs are declared outputs of the parent, with commit or version | Question folders from the start | The parent adopts it (it becomes a `NNN_topic/` phase there) or it grows on its own (it becomes a new project) |
+  | Exploratory project of an idea | Minimal: README, `PROJECT_CONTEXT.md`, environment specification | The main working area; flat questions | The first result to keep: build the maintained tree by adoption (`CODE-EXP-002`) |
+
+  * The agent proposes a change of type and the user approves it; the agent does not reorganize folders on its own.
 
 * `AGT-SCOPE-001` **Before substantive work, state the goal in one sentence and what "done" will look like**: an
   artefact, a passing check, a decision with stated confidence. If the done-condition cannot be stated, the task is
@@ -529,7 +582,7 @@ document) and what they want, or why, is not settled. Disambiguating a defined t
 * `AGT-INTENT-010` **Offer a throwaway spike when building is the cheapest way to learn.** A quick prototype (a run
   on a subset, a draft figure, a toy implementation) can show what the user wants or whether something works. A
   spike is labelled throwaway, skips the plan, tests and review, and what it taught goes back into the
-  conversation; keeping what it produced is a new request that goes through `AGT-INTENT-009`.
+  conversation. Retain drafts under `AGT-EXP-001`. Adoption follows `AGT-INTENT-009` and `CODE-EXP-002`.
 
 ## 14. Plans
 

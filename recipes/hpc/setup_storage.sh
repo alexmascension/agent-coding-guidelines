@@ -16,7 +16,7 @@ run() {
     if [[ ${dry_run} -eq 0 ]]; then "$@"; fi
 }
 
-work_dirs=(data/raw work results logs/slurm images conda cache)
+work_dirs=(data/raw work results _research _sandbox logs/slurm images conda cache)
 archive_dirs=(data/raw results images)
 links=(data work results logs images)
 
@@ -40,9 +40,12 @@ link() {  # link <path in clone> <target>
 }
 
 for l in "${links[@]}"; do link "${l}" "${PROJECT_WORK}/${l}"; done
+# Exploratory outputs, built trial environments and images (HPC_GUIDELINES.md §1, HPC-EXP-001)
+link _research_work "${PROJECT_WORK}/_research"
+link _sandbox_work "${PROJECT_WORK}/_sandbox"
 link archive "${PROJECT_ARCHIVE}"
 
-for l in "${links[@]}" archive; do
+for l in "${links[@]}" _research _sandbox _research_work _sandbox_work archive; do
     if ! git -C "${PROJECT_ROOT}" check-ignore -q "${l}"; then
         echo "WARNING: '${l}' is not ignored by git; add '/${l}' to .gitignore" >&2
     fi

@@ -1,6 +1,6 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.6.1 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.7.0 (2026-12-24)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Bonfield 2022]` point to `OMICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a project).
@@ -42,7 +42,9 @@ caches go, write paths in code or site files, or run the storage setup script.
     people and for agents; scripts need only the role roots, and two projects never collide.
   * *Deviate when:* a role does not exist on a site (e.g. no `ARCHIVE`); the site profile states the substitute.
 * `HPC-STOR-002` **Fixed subdirectories inside each role root** (`<root>/$USER/<repo>/...`): `WORK`: `data/` (staged inputs, same
-  relative paths as in `ARCHIVE`, e.g. `data/raw/...`), `work/` (pipeline intermediates), `results/`, `logs/`,
+  relative paths as in `ARCHIVE`, e.g. `data/raw/...`), `work/` (pipeline intermediates), `results/`,
+  `_research/` (outputs of exploratory questions) and `_sandbox/` (built trial environments and images,
+  `HPC-EXP-001`), `logs/`,
   `images/` (container images), `conda/` (conda environments, if any), `cache/` (package and image
   caches); `ARCHIVE`: `data/raw/` (original inputs, read-only), `results/` (promoted runs), `images/` (images of
   promoted results).
@@ -53,7 +55,8 @@ caches go, write paths in code or site files, or run the storage setup script.
   laptop (`CODE-CONF-001`).
 * `HPC-STOR-004` **The repository exposes the roles as gitignored symbolic links** created by a tracked script
   (`recipes/hpc/setup_storage.sh`): `data/`, `work/`, `results/`, `logs/` and `images/` in the clone point to the
-  same directories of `WORK`, and `archive/` points to the `ARCHIVE` root. Code uses project-relative paths
+  same directories of `WORK`, `_research_work/` and `_sandbox_work/` point to `WORK/_research/` and
+  `WORK/_sandbox/`, and `archive/` points to the `ARCHIVE` root. Code uses project-relative paths
   (`data/raw/...`, `results/<run>/...`) and works unchanged on the cluster and locally; only staging and promotion
   touch `archive/` (see §2, data flow).
   * *Why:* relative paths keep notebooks and scripts identical everywhere; the links make the split across
@@ -62,6 +65,15 @@ caches go, write paths in code or site files, or run the storage setup script.
   and container caches, Nextflow work directories and job output go to `WORK`.
   * *Why:* home areas have small quotas and file-count limits; one conda environment holds tens of thousands of
     files.
+
+* `HPC-EXP-001` **Use the same exploratory identifier across project storage roles.**
+  `_research/YYYYMMDD_<question>/` and `_sandbox/YYYYMMDD_<name>/` hold code, notes and specifications in `CODE`.
+  Their outputs, built environments and images go under the same identifier in `WORK`, reached through the
+  `_research_work/` and `_sandbox_work/` links (`HPC-STOR-004`). Material that the user decides to keep reaches
+  `ARCHIVE` through the normal transfer, never with `recipes/hpc/promote.sh` (`HPC-FLOW-002`); archive status alone
+  never makes it canonical. Reserve `NODE` for job-local files.
+  * Always warn before a purge can remove wanted work; when the site profile gives no purge period, say that `WORK`
+    may be purged without a known notice.
 
 ## 2. Data flow, staging and backups
 
@@ -83,6 +95,9 @@ backups; or process a dataset larger than the work area in batches.
   and writes a promotion manifest (`MANIFEST.sha256` computed on the source before copying and verified on the copy,
   plus `PROMOTION.yaml` with commit and promotion date; job IDs belong to the run's own provenance manifest,
   `HPC-PROV-001`).
+  * Exploratory material in `WORK/_research/` or `WORK/_sandbox/` is never promoted as a run: adopt it first
+    (`CODE-EXP-002`) and regenerate a run under `WORK/results/`. A run sealed as `key` (`CODE-PROV-007`) is promoted
+    when it is sealed.
   * *Why:* results in `ARCHIVE` are then complete runs with provenance, never half-written outputs of a job that
     failed; and the rule works on sites where `ARCHIVE` is read-only from compute nodes.
 * `HPC-FLOW-003` **Assume nothing on the cluster is backed up unless the site profile says so.** Code is safe only when pushed to
@@ -272,8 +287,8 @@ read the same large input.
   §2 (data flow) copies it with the results.
   * *Why:* a result on a shared cluster depends on the code, the environment and the node it ran on; without the
     manifest none of them can be reconstructed after the scratch area is cleaned.
-* `HPC-PROV-002` **Runs are named `<YYYYMMDD>_<short description>_<short commit>`**; the same name is used in
-  `WORK/results/` and in `ARCHIVE/results/`.
+* `HPC-PROV-002` **Runs are named `YYYYMMDD_<descriptor>` as in `CODE-PROV-003`**; the same name is used in
+  `WORK/results/` and in `ARCHIVE/results/`. The commit goes into the manifest, not into the name.
 
 ## 8. Agents on shared clusters
 

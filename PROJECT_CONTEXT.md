@@ -66,6 +66,11 @@ documentation/routing maintenance tools (`tools/`). See [`README.md`](README.md)
 
 ## 9. Decisions log
 
+- 2026-12-24: Exploratory work lives in `_research/` and `_sandbox/` with dated folders, outside Git; maintained
+  notebooks use three-digit reading positions independent of dependencies; outputs go to dated run directories
+  sealed when used and tracked in `RUNS.tsv`; one tool, `recipes/common/workspace.py`, implements the checks and the
+  run workflow. Merged from two external proposals after a step-by-step review; DVC stays optional.
+
 - 2026-12-06: Added root `AGENTS.md` (plus `CLAUDE.md`/`GEMINI.md` pointers), `PROJECT_CONTEXT.md`, `.rgignore` and
   `tools/lookup_rule.py`; upgraded `tools/build_core.py` to 2-level routing (`ROUTER.md` → `<GUIDE>.router.md`) with
   line ranges, token estimates, `###` subsection expansion and rationale-stripped `CORE.md`.
