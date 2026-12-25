@@ -287,13 +287,18 @@ def parse_guide(name: str, text: str) -> tuple[Guide, list[str]]:
     )
 
 
-def overridden_ids(context: str) -> set[str]:
-    """Return the rule identifiers cited in the *Overrides* section of ``PROJECT_CONTEXT.md``."""
+LIST_ITEM = re.compile(r"^(\s*)(?:[-*+]|\d+\.)\s+")
+LEADING_ID = re.compile(r"^[`*_\s]*([A-Z]+-[A-Z]+-\d{3})\b")
+
+
+def _overrides_text(context: str) -> list[str]:
+    """Return the lines of the *Overrides* section, code blocks left out."""
     lines = context.split("\n")
     in_code = False
     start: int | None = None
     level = 0
-    for idx, line in enumerate(lines):
+    kept: list[str] = []
+    for line in lines:
         if FENCE.match(line):
             in_code = not in_code
             continue
@@ -302,14 +307,54 @@ def overridden_ids(context: str) -> set[str]:
         if start is None:
             match = OVERRIDES.match(line)
             if match:
-                start = idx + 1
-                level = len(match.group(1))
+                start, level = 1, len(match.group(1))
+        elif re.match(rf"^#{{1,{level}}}\s", line):
+            break
         else:
-            if re.match(rf"^#{{1,{level}}}\s", line):
-                return set(RULE_ID.findall("\n".join(lines[start:idx])))
-    if start is None:
-        return set()
-    return set(RULE_ID.findall("\n".join(lines[start:])))
+            kept.append(line)
+    return kept
+
+
+def override_entries(context: str) -> tuple[set[str], list[str]]:
+    """Return the overridden rule identifiers and the entries written in the old format.
+
+    Each top-level list item of *Overrides* replaces the rule whose identifier it starts with
+    (``CODE-PROJ-008``); identifiers later in the item are references. An item or paragraph that
+    does not start with an identifier keeps the old reading, every identifier in it overridden,
+    and is returned so that the caller can warn.
+    """
+    entries: list[str] = []
+    indent: int | None = None
+    for line in _overrides_text(context):
+        match = LIST_ITEM.match(line)
+        if match and (indent is None or len(match.group(1)) <= indent):
+            indent = len(match.group(1))
+            entries.append(line[match.end() :])
+        elif not line.strip():
+            if entries and indent is None:
+                entries.append("")
+        elif match is None and indent is not None and not line.startswith(" "):
+            indent = None
+            entries.append(line)
+        elif entries:
+            entries[-1] += " " + line.strip()
+        else:
+            entries.append(line)
+    found: set[str] = set()
+    old_format: list[str] = []
+    for entry in entries:
+        lead = LEADING_ID.match(entry)
+        if lead:
+            found.add(lead.group(1))
+        elif ids := RULE_ID.findall(entry):
+            found.update(ids)
+            old_format.append(entry.strip())
+    return found, old_format
+
+
+def overridden_ids(context: str) -> set[str]:
+    """Return the rule identifiers that *Overrides* of ``PROJECT_CONTEXT.md`` replaces."""
+    return override_entries(context)[0]
 
 
 def mark(rule_id: str, overrides: set[str]) -> str:
@@ -419,13 +464,18 @@ def _guide_summary(guide: Guide) -> str:
 
 
 def header(title: str, guides: list[Guide], context: bool, body: str) -> str:
-    """Return the header of a generated file, with its sources and size."""
+    """Return the header of a generated file, with its sources and the size of the whole file.
+
+    ``body`` is everything that follows the header.
+    """
     sources = ", ".join(f"`{g.name}` {g.version}" for g in guides) if guides else "no guides"
     if context:
         sources += ", *Overrides* of `PROJECT_CONTEXT.md`"
-    tokens = round(len(body) / 4, -1)
-    size = f"About {tokens:.0f} tokens (characters / 4)."
-    return f"{GENERATED}\n\n# {title}\n\nFrom {sources}. {size}\n\n"
+    head = f"{GENERATED}\n\n# {title}\n\nFrom {sources}. "
+    size = "About {} tokens (characters / 4).\n\n"
+    # Measure the whole file, header included; the digits of the count barely change its size.
+    tokens = round((len(head) + len(size.format("0000")) + len(body)) / 4, -1)
+    return head + size.format(f"{tokens:.0f}")
 
 
 def build(
@@ -478,7 +528,10 @@ def build(
         "task-specific guides and sections.\n\n"
     )
     files["CORE.md"] = (
-        header("Core rules", core_guides, context, core_body) + core_lead + core_body + "\n"
+        header("Core rules", core_guides, context, core_lead + core_body + "\n")
+        + core_lead
+        + core_body
+        + "\n"
     )
 
     # 2. Level-1 ROUTER.md (one line per guide) + Level-2 <GUIDE>.router.md (sections & ###).
@@ -526,7 +579,10 @@ def build(
             "the subsection ranges or the compact view to narrow first.\n\n"
         )
         files[router_name] = (
-            header(f"Router: {guide.name}", [guide], context, l2_body) + l2_lead + l2_body + "\n"
+            header(f"Router: {guide.name}", [guide], context, l2_lead + l2_body + "\n")
+            + l2_lead
+            + l2_body
+            + "\n"
         )
 
     router_body = "\n".join(l1_rows)
@@ -535,7 +591,10 @@ def build(
         "domain matches the task, then read the matching line ranges in the guide.\n\n"
     )
     files["ROUTER.md"] = (
-        header("Router", guides, context, router_body) + router_lead + router_body + "\n"
+        header("Router", guides, context, router_lead + router_body + "\n")
+        + router_lead
+        + router_body
+        + "\n"
     )
 
     # 3. <GUIDE>.compact.md — identifier, headline, all Deviate when / Scope clauses, line ranges.
@@ -562,7 +621,10 @@ def build(
         )
         stem = guide.name.removesuffix(".md")
         files[f"{stem}.compact.md"] = (
-            header(f"Compact view: {guide.name}", [guide], context, body) + lead + body + "\n"
+            header(f"Compact view: {guide.name}", [guide], context, lead + body + "\n")
+            + lead
+            + body
+            + "\n"
         )
     return files
 
@@ -590,7 +652,15 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     has_context = args.context.exists()
-    overrides = overridden_ids(args.context.read_text(encoding="utf-8")) if has_context else set()
+    overrides, old_format = (
+        override_entries(args.context.read_text(encoding="utf-8")) if has_context else (set(), [])
+    )
+    for entry in old_format:
+        print(
+            "build_core: an *Overrides* entry does not start with the identifier of the rule it "
+            f"replaces, so every identifier in it is marked (CODE-PROJ-008): {entry[:80]}",
+            file=sys.stderr,
+        )
     known = {r.rule_id for guide in guides for section in guide.sections for r in section.rules}
     for rule_id in sorted(overrides - known):
         message = f"build_core: *Overrides* cites {rule_id}, which no adopted guide holds"

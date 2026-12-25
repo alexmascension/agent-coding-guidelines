@@ -25,7 +25,7 @@ from .core import (
     _warning,
 )
 from .notebooks import discover_notebooks, resolve_declarations
-from .provenance import _sha256
+from .provenance import SOURCE_DIR, _sha256
 from .runs import _read_provenance, _run_dir, read_registry
 
 RAW_DIR = "data/raw"
@@ -151,13 +151,16 @@ def _producers(root: Path, run_id: str, provenance: dict) -> dict[str, str]:
     return producers
 
 
-def bundle_run(root: Path, run_id: str, *, out: Path | None = None) -> tuple[Path, list[Finding]]:
+def bundle_run(
+    root: Path, run_id: str, *, out: Path | None = None, with_source: bool = False
+) -> tuple[Path, list[Finding]]:
     """Write the deposit manifest of a sealed run (``CODE-DEPO-004``).
 
     One row per file of ``results/<run>/``: path inside the run, size, SHA-256 and the notebook
     or script that produced it, taken from what ``open_run`` recorded and from the declared
     outputs. The manifest goes to ``deposits/<run>/MANIFEST.tsv``, which is tracked in git even
-    though the files are not.
+    though the files are not. The code patches in ``source/`` (``CODE-PROV-008``) are for
+    reproduction, not for publication: they are left out, and listed, unless ``with_source``.
 
     Returns
     -------
@@ -182,6 +185,15 @@ def bundle_run(root: Path, run_id: str, *, out: Path | None = None) -> tuple[Pat
     writer.writerow(BUNDLE_HEADER)
     for path in sorted(p for p in _iter_files(run_dir) if p.is_file()):
         name = path.relative_to(run_dir).as_posix()
+        if name.startswith(f"{SOURCE_DIR}/") and not with_source:
+            findings.append(
+                _warning(
+                    "CODE-PROV-008",
+                    f"results/{run_id}/{name}",
+                    "code patch left out of the deposit; pass --with-source to include it",
+                )
+            )
+            continue
         producer = producers.get(name, "")
         if not producer:
             findings.append(

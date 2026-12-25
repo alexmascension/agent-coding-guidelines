@@ -436,6 +436,44 @@ def test_seal_requires_clean_html_and_makes_read_only(project):
         ws.seal(project, run_id, reason="again")
 
 
+def test_execute_refuses_reserved_parameters(project):
+    run_id = ws.new_run(project, "qc", date="2026-12-24")
+    for name in ("RUN_ID", "OVERWRITE"):
+        with pytest.raises(ws.WorkspaceError, match="belong to the runner"):
+            ws.execute(project, ["src/notebooks/010_qc.ipynb"], run_id, parameters={name: "x"})
+    assert ws.read_run(run_id, root=project).is_dir()  # nothing recorded, nothing refused later
+
+
+def test_mark_key_after_sealing(project):
+    _notebook(project / "src" / "notebooks" / "010_qc.ipynb", [_params()])
+    run_id = ws.new_run(project, "qc", date="2026-12-24")
+    with pytest.raises(ws.WorkspaceError, match="only a sealed run"):
+        ws.mark_key(project, run_id)
+    _executed(project, run_id)
+    ws.seal(project, run_id, reason="Figure 2")
+    html = project / "results" / run_id / "notebooks" / "010_qc.html"
+    before = (html.read_bytes(), html.stat().st_mode)
+    messages = ws.mark_key(project, run_id, reason="submitted version")
+    assert messages[0] == f"{run_id} is key" and any("promote.sh" in m for m in messages)
+    row = ws.read_registry(project)[run_id]
+    assert row["status"] == "key" and row["reason"] == "Figure 2; key: submitted version"
+    assert (html.read_bytes(), html.stat().st_mode) == before
+    with pytest.raises(ws.WorkspaceError, match="is key"):
+        ws.mark_key(project, run_id)
+
+
+def test_supersede_needs_an_active_replacement_or_none(project):
+    a = ws.new_run(project, "qc", date="2026-12-24")
+    b = ws.new_run(project, "qc", date="2026-12-30")
+    ws.supersede(project, a, by=b, reason="wrong reference")
+    with pytest.raises(ws.WorkspaceError, match="itself superseded"):
+        ws.supersede(project, b, by=a, reason="cycle")
+    target = ws.supersede(project, b, by=None, reason="withdrawn study")
+    assert "- Replaced by: none" in (target / "DO_NOT_USE.md").read_text()
+    row = ws.read_registry(project)[b]
+    assert (row["status"], row["link"]) == ("superseded", "withdrawn, no replacement")
+
+
 def test_supersede_and_read_run(project):
     old = ws.new_run(project, "qc", date="2026-12-24")
     new = ws.new_run(project, "qc", date="2026-12-30")
@@ -641,6 +679,48 @@ def test_cluster_site_refuses_results_outside_work_and_warns_on_caches(
     assert ws.cache_findings(project) == []
 
 
+def _cluster(project, monkeypatch, tmp_path):
+    work = tmp_path / "scratch" / "proj"
+    (work / "results").mkdir(parents=True)
+    monkeypatch.setenv("PROJECT_WORK", str(work))
+    for name in ws.provenance.CACHE_VARIABLES:
+        monkeypatch.setenv(name, str(work / "cache" / name.lower()))
+    (project / "results").symlink_to(work / "results")
+    return work
+
+
+def test_jobs_never_write_the_registry(project, monkeypatch, tmp_path):
+    _cluster(project, monkeypatch, tmp_path)
+    registered = ws.new_run(project, "qc", date="2026-12-24")
+    before = (project / "RUNS.tsv").read_text()
+    monkeypatch.setenv("SLURM_JOB_ID", "123")
+    writer = str(project / "scripts" / "a.py")
+    with pytest.raises(ws.WorkspaceError, match="register it with `workspace runs new`"):
+        ws.open_run("20261224_unregistered", root=project, writer=writer)
+    with pytest.raises(ws.WorkspaceError, match="login node"):
+        ws.new_run(project, "de", date="2026-12-24")
+    run = ws.open_run(registered, root=project, writer=writer)  # registered beforehand: fine
+    run.path("a.txt").write_text("1\n")
+    with pytest.raises(ws.WorkspaceError, match="login node"):
+        ws.seal(project, registered, reason="x")
+    assert (project / "RUNS.tsv").read_text() == before
+
+
+def test_status_reports_key_runs_not_yet_in_archive(project, monkeypatch, tmp_path):
+    _cluster(project, monkeypatch, tmp_path)
+    archive = tmp_path / "archive"
+    monkeypatch.setenv("PROJECT_ARCHIVE", str(archive))
+    run = ws.open_run("20261224_key", root=project, writer=str(project / "scripts" / "a.py"))
+    ws.seal(project, run.run_id, reason="milestone", key=True)
+    assert any(
+        f.rule == "HPC-FLOW-002" and "not yet in ARCHIVE" in f.message
+        for f in ws.run_status(project)
+    )
+    (archive / "results" / run.run_id).mkdir(parents=True)
+    (archive / "results" / run.run_id / "PROMOTION.yaml").write_text("promoted: true\n")
+    assert not [f for f in ws.run_status(project) if f.rule == "HPC-FLOW-002"]
+
+
 def test_seal_records_slurm_accounting(project, monkeypatch, tmp_path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -693,7 +773,53 @@ def test_uncommitted_code_is_kept_as_a_patch(project, tmp_path):
     assert (copy / "src" / "norm.py").read_text() == "SCALE = 2\n"
     assert (copy / "src" / "extra.py").read_text() == "OFFSET = 3\n"
     messages = ws.seal(project, run.run_id, reason="QC")
-    assert any("uncommitted changes; results/20261224_dirty/source/" in m for m in messages)
+    assert any(  # the credentials file was not copied, so restoration is not claimed
+        "uncommitted changes that were not copied (src/api_credentials.txt)" in m for m in messages
+    )
+    assert not any("restores its code" in m for m in messages)
+    (project / "src" / "api_credentials.txt").unlink()
+    complete = ws.open_run("20261224_complete", root=project, writer=writer)
+    messages = ws.seal(project, complete.run_id, reason="QC")
+    assert any("uncommitted changes; results/20261224_complete/source/" in m for m in messages)
+    assert any("restores its code" in m for m in messages)
+
+
+def test_tracked_secrets_data_and_large_files_stay_out_of_the_patch(project):
+    git = _git_project(project)
+    (project / "src" / "api_credentials.txt").write_text("token-old\n")
+    (project / "data").mkdir()
+    (project / "data" / "samples.tsv").write_text("s\nA\n")
+    git("add", "-f", "src/api_credentials.txt", "data/samples.tsv")
+    git("commit", "-qm", "tracked secret and data")
+    (project / "src" / "api_credentials.txt").write_text("FAKE-SECRET-MARKER\n")
+    (project / "data" / "samples.tsv").write_text("s\nA\nB\n")
+    (project / "src" / "norm.py").write_text("SCALE = 3\n")
+    (project / "src" / "big_module.py").write_text("X = 1\n" + "#" * 1_100_000 + "\n")
+    run = ws.open_run("20261224_t1", root=project, writer=str(project / "scripts" / "a.py"))
+    source = _provenance(run)["writers"]["scripts/a.py"]["source"]
+    text = (project / source["patch"]).read_text()
+    assert "FAKE-SECRET-MARKER" not in text and "samples.tsv" not in text
+    assert "SCALE = 3" in text and "big_module" not in text
+    assert source["uncaptured"] == [
+        "data/samples.tsv",
+        "src/api_credentials.txt",
+        "src/big_module.py",
+    ]
+    messages = ws.seal(project, run.run_id, reason="QC")
+    assert any("src/big_module.py" in m and m.startswith("WARNING") for m in messages)
+    assert not any("restores its code" in m for m in messages)
+    found = [f for f in ws.run_status(project) if f.rule == "CODE-PROV-008"]
+    assert found and "src/big_module.py" in found[0].message
+
+
+def test_seal_warns_when_the_patch_does_not_apply(project):
+    _git_project(project)
+    (project / "src" / "norm.py").write_text("SCALE = 4\n")
+    run = ws.open_run("20261224_bad", root=project, writer=str(project / "scripts" / "a.py"))
+    patch = project / _provenance(run)["writers"]["scripts/a.py"]["source"]["patch"]
+    patch.write_text("not a patch\n")
+    messages = ws.seal(project, run.run_id, reason="QC")
+    assert any("does not apply to" in m for m in messages)
 
 
 def test_seal_warns_when_uncommitted_code_left_no_patch(project):
@@ -773,6 +899,19 @@ def test_bundle_manifest_of_a_sealed_run(project):
     assert by_path["provenance.json"][3] == "recipes/common/workspace"
     assert by_path["notes.txt"][3] == "unknown"
     assert [f.path for f in findings] == ["results/20261224_dep/notes.txt"]
+
+
+def test_bundle_leaves_code_patches_out(project):
+    _git_project(project)
+    (project / "src" / "norm.py").write_text("SCALE = 9\n")
+    run = ws.open_run("20261224_src", root=project, writer=str(project / "scripts" / "make.py"))
+    run.path("kept.csv").write_text("a\n")
+    ws.seal(project, run.run_id, reason="deposit")
+    target, findings = ws.bundle_run(project, run.run_id)
+    assert "source/scripts__make.py.patch" not in target.read_text()
+    assert any("--with-source" in f.message for f in findings)
+    target, findings = ws.bundle_run(project, run.run_id, with_source=True)
+    assert "source/scripts__make.py.patch" in target.read_text()
 
 
 def test_cli_exit_codes(project, capsys):

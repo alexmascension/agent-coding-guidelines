@@ -1,6 +1,6 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.10.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.11.0 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Bonfield 2022]` point to `OMICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a project).
@@ -100,12 +100,16 @@ backups; or process a dataset larger than the work area in batches.
   plus `PROMOTION.yaml` with commit and promotion date; job IDs belong to the run's own provenance manifest,
   `HPC-PROV-001`).
   * Exploratory material in `WORK/_research/` or `WORK/_sandbox/` is never promoted as a run: adopt it first
-    (`CODE-EXP-002`) and regenerate a run under `WORK/results/`. A run sealed as `key` (`CODE-PROV-007`) is promoted
-    when it is sealed.
+    (`CODE-EXP-002`) and regenerate a run under `WORK/results/`. A run marked `key` (`CODE-PROV-007`) is promoted
+    when it is marked; `workspace runs status` lists a `key` run whose promotion manifest has not been verified as
+    not yet in `ARCHIVE`.
   * *Why:* results in `ARCHIVE` are then complete runs with provenance, never half-written outputs of a job that
     failed; and the rule works on sites where `ARCHIVE` is read-only from compute nodes.
   * On a cluster site, `open_run`, `workspace runs new` and `workspace runs execute` refuse a run whose
-    `results/` does not resolve into `WORK`.
+    `results/` does not resolve into `WORK`. A run is registered before the jobs that write it are submitted
+    (`workspace runs new` where `CODE` is writable): inside a job (`SLURM_JOB_ID` set), `open_run` and
+    `workspace runs execute` refuse a run ID missing from `RUNS.tsv` and never write the registry, which sits in
+    `CODE`. Sealing, marking `key` and superseding run outside jobs.
 * `HPC-FLOW-003` **Assume nothing on the cluster is backed up unless the site profile says so.** Code is safe only when pushed to
   the git remote; raw data and promoted results that cannot be regenerated MUST have a copy outside the cluster
   (institutional storage, repository deposit), recorded in `PROJECT_CONTEXT.md`.

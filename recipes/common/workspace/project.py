@@ -36,8 +36,10 @@ REQUIRED_DOCS = (
     "README.md",
     "guidelines/CODING_GUIDELINES.md",
     "guidelines/AGENTIC_GUIDELINES.md",
-    "guidelines/routing",
+    "guidelines/routing/CORE.md",
+    "guidelines/routing/ROUTER.md",
 )
+GLOSSARY = "guidelines/GLOSSARY.md"  # a warning: projects adopted before it existed lack it
 CONTEXT_SECTIONS = (
     "Purpose",
     "Stack",
@@ -111,11 +113,16 @@ SITE_LINKS = {
 
 
 def _documents(root: Path) -> list[Finding]:
-    return [
+    findings = [
         _error("CODE-PROJ-013", name, "missing from the required documentation set")
         for name in REQUIRED_DOCS
-        if not (root / name).exists()
+        if not (root / name).is_file()
     ]
+    if not (root / GLOSSARY).is_file():
+        findings.append(
+            _warning("CODE-USE-001", GLOSSARY, "missing; copy it with the guides (CODE-PROJ-013)")
+        )
+    return findings
 
 
 def _context_sections(text: str) -> list[Finding]:
@@ -130,9 +137,21 @@ def _context_sections(text: str) -> list[Finding]:
             findings.append(
                 _error("CODE-PROJ-016", CONTEXT, f"section '{number}. {expected}' missing")
             )
-    numbers = [n for _, n, _ in heads]
-    if numbers and numbers != sorted(numbers):
-        findings.append(_error("CODE-PROJ-016", CONTEXT, "sections are not in order"))
+    if not findings:
+        # Every title is there: each must also stand at its own position with its own number.
+        for position, (expected, (_, number, title)) in enumerate(
+            zip(CONTEXT_SECTIONS, heads, strict=False), start=1
+        ):
+            if number != position or not title.lower().startswith(expected.lower()):
+                findings.append(
+                    _error(
+                        "CODE-PROJ-016",
+                        CONTEXT,
+                        f"sections out of order: '{number}. {title}' stands where "
+                        f"'{position}. {expected}' belongs",
+                    )
+                )
+                break
     for k, (start, number, title) in enumerate(heads):
         end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
         body = [line for line in lines[start + 1 : end] if line.strip()]
@@ -178,8 +197,8 @@ def _adopted_guides(root: Path) -> list[Finding]:
                     "CODE-USE-007",
                     f"guidelines/{name}",
                     f"copy is {copy} but *Overrides* were written for {version}: a MAJOR "
-                    "change may renumber or remove rules they point to; review them, then "
-                    "update the line",
+                    "change may retire rules or change their meaning (identifiers are never "
+                    "reassigned); review the overrides that point to them, then update the line",
                 )
             )
         elif copy != version:

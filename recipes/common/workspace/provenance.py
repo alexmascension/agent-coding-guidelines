@@ -57,7 +57,8 @@ SECRET_NAME = re.compile(
     r"(^|/)(\.env[^/]*|[^/]*(credential|secret)[^/]*|[^/]*\.(pem|key|p12)|id_[a-z0-9]+)$",
     re.I,
 )
-UNTRACKED_LIMIT = 1_000_000  # bytes; larger untracked files are listed, not copied
+DATA_PREFIXES = ("data/", "results/")  # data and results never go into a patch
+SIZE_LIMIT = 1_000_000  # bytes; larger changed files are listed, not copied
 
 
 class ToolError(WorkspaceError):
@@ -261,15 +262,24 @@ def _write_bytes(path: Path, data: bytes) -> None:
     os.replace(handle.name, path)
 
 
+def _left_out(root: Path, name: str) -> bool:
+    """Whether a changed file stays out of the patch: data, results, secrets or above 1 MB."""
+    path = root / name
+    if name.startswith(DATA_PREFIXES) or SECRET_NAME.search(name):
+        return True
+    return path.is_file() and path.stat().st_size > SIZE_LIMIT
+
+
 def source_state(root: Path, run_dir: Path, writer: str) -> dict:
     """Record the code that is about to write into a run (``CODE-PROV-008``).
 
     Returns the commit and whether the tree had uncommitted changes. With changes, it writes
-    ``source/<writer>.patch`` inside the run: the diff of tracked files against the commit plus
-    the untracked files, so that ``git apply`` on that commit restores the code. Bookkeeping
-    files (``RUNS.tsv``, ``deposits/``, ``handoffs/``), ignored files, files that look like
-    secrets and untracked files above 1 MB are left out; the last two are listed under
-    ``uncaptured``. It never commits.
+    ``source/<writer>.patch`` inside the run: the diff of the changed tracked files against the
+    commit plus the untracked files, so that ``git apply`` on that commit restores the code.
+    Bookkeeping files (``RUNS.tsv``, ``deposits/``, ``handoffs/``) and ignored files are not
+    considered; files under ``data/`` or ``results/``, files that look like secrets and files
+    above 1 MB, tracked or not, are listed under ``uncaptured`` instead of copied. It never
+    commits.
     """
     commit = (_git_raw(root, "rev-parse", "HEAD") or b"").decode().strip()
     if not commit:
@@ -283,27 +293,52 @@ def source_state(root: Path, run_dir: Path, writer: str) -> dict:
     state: dict = {"commit": commit, "dirty": bool(changed)}
     if not changed:
         return state
-    excluded = [f":(exclude){name.rstrip('/')}" for name in SOURCE_EXCLUDE]
-    parts = [_git_raw(root, "diff", "HEAD", "--binary", "--", ".", *excluded) or b""]
     uncaptured = []
+    tracked = (_git_raw(root, "diff", "HEAD", "--name-only", "--no-renames") or b"").decode()
+    keep = []
+    for name in tracked.splitlines():
+        if not name or name.startswith(SOURCE_EXCLUDE):
+            continue
+        (uncaptured if _left_out(root, name) else keep).append(name)
+    parts = (
+        [_git_raw(root, "diff", "HEAD", "--binary", "--no-renames", "--", *keep) or b""]
+        if keep
+        else []
+    )
     untracked = (_git_raw(root, "ls-files", "--others", "--exclude-standard") or b"").decode()
     for name in untracked.splitlines():
         if not name or name.startswith(SOURCE_EXCLUDE):
             continue
-        path = root / name
-        if SECRET_NAME.search(name) or not path.is_file() or path.stat().st_size > UNTRACKED_LIMIT:
+        if _left_out(root, name) or not (root / name).is_file():
             uncaptured.append(name)
             continue
         parts.append(
             _git_raw(root, "diff", "--no-index", "--binary", "--", "/dev/null", name, ok=(0, 1))
             or b""
         )
-    target = run_dir / SOURCE_DIR / (re.sub(r"[^A-Za-z0-9._-]+", "__", writer) + ".patch")
-    _write_bytes(target, b"".join(parts))
-    state["patch"] = _rel(root, target)
+    patch = b"".join(parts)
+    if patch:
+        target = run_dir / SOURCE_DIR / (re.sub(r"[^A-Za-z0-9._-]+", "__", writer) + ".patch")
+        _write_bytes(target, patch)
+        state["patch"] = _rel(root, target)
     if uncaptured:
         state["uncaptured"] = sorted(uncaptured)
     return state
+
+
+def patch_applies(root: Path, commit: str, patch: Path) -> bool:
+    """Whether ``patch`` applies cleanly to ``commit``, checked in a scratch index."""
+    if shutil.which("git") is None or not patch.is_file():
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        for args in (["read-tree", commit], ["apply", "--cached", "--check", str(patch)]):
+            result = subprocess.run(
+                ["git", "-C", str(root), *args], capture_output=True, check=False, env=env
+            )
+            if result.returncode != 0:
+                return False
+    return True
 
 
 # --- external tools ---------------------------------------------------------------------------
