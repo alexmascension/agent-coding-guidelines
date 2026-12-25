@@ -127,6 +127,15 @@ def test_documents_and_sections(analysis):
         "'1. Stack' stands where '1. Purpose' belongs" in m
         for m in _messages(ws.check_project(analysis))
     )
+    # A missing section does not hide one that is out of order, nor the reverse.
+    (analysis / "PROJECT_CONTEXT.md").write_text(
+        titles.replace("## 5. Data model and invariants\n\nNone.\n", "")
+    )
+    found = _messages(ws.check_project(analysis))
+    assert any("'5. Data model and invariants' missing" in m for m in found)
+    assert any("'1. Stack' stands where '1. Purpose' belongs" in m for m in found)
+    (analysis / "PROJECT_CONTEXT.md").write_text(text)
+    assert not any("out of order" in m for m in _messages(ws.check_project(analysis)))
 
 
 def test_routing_files_and_glossary(analysis):

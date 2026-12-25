@@ -25,7 +25,7 @@ from .core import (
     _warning,
 )
 from .notebooks import discover_notebooks, resolve_declarations
-from .provenance import SOURCE_DIR, _sha256
+from .provenance import _sha256
 from .runs import _read_provenance, _run_dir, read_registry
 
 RAW_DIR = "data/raw"
@@ -126,13 +126,22 @@ def verify_raw(
     return sorted(set(findings))
 
 
+def _patches(run_id: str, provenance: dict) -> set[str]:
+    """Return the code patches that provenance recorded in a run, relative to its folder."""
+    prefix = f"results/{run_id}/"
+    found = set()
+    for entry in provenance.get("writers", {}).values():
+        patch = (entry.get("source") or {}).get("patch", "")
+        if patch.startswith(prefix):
+            found.add(patch.removeprefix(prefix))
+    return found
+
+
 def _producers(root: Path, run_id: str, provenance: dict) -> dict[str, str]:
     """Map each file of a run to the notebook or script that wrote it."""
     producers: dict[str, str] = {PROVENANCE: "recipes/common/workspace"}
-    for entry in provenance.get("writers", {}).values():
-        patch = (entry.get("source") or {}).get("patch", "")
-        if patch.startswith(f"results/{run_id}/"):
-            producers[patch.removeprefix(f"results/{run_id}/")] = "recipes/common/workspace"
+    for patch in _patches(run_id, provenance):
+        producers[patch] = "recipes/common/workspace"
     for writer, entry in provenance.get("writers", {}).items():
         for name in entry.get("outputs", []):
             producers.setdefault(name, writer)
@@ -178,14 +187,16 @@ def bundle_run(
     if row["status"] not in ("sealed", "key"):
         raise WorkspaceError(f"run {run_id} is {row['status']}; only sealed runs are deposited")
     run_dir = _run_dir(root, run_id)
-    producers = _producers(root, run_id, _read_provenance(run_dir))
+    provenance = _read_provenance(run_dir)
+    producers = _producers(root, run_id, provenance)
+    patches = _patches(run_id, provenance)
     findings = []
     buffer = io.StringIO()
     writer = csv.writer(buffer, delimiter="\t", lineterminator="\n")
     writer.writerow(BUNDLE_HEADER)
     for path in sorted(p for p in _iter_files(run_dir) if p.is_file()):
         name = path.relative_to(run_dir).as_posix()
-        if name.startswith(f"{SOURCE_DIR}/") and not with_source:
+        if name in patches and not with_source:
             findings.append(
                 _warning(
                     "CODE-PROV-008",

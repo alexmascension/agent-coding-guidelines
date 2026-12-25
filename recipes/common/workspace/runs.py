@@ -70,7 +70,7 @@ from .provenance import (
     environment,
     input_checksums,
     job,
-    patch_applies,
+    patch_problem,
     require_results_in_work,
     source_state,
     store_environment,
@@ -699,10 +699,10 @@ def _source_note(root: Path, name: str, source: dict) -> str:
             f"WARNING {name} ran with uncommitted changes that were not copied ({shown}): "
             "its code may not be recoverable (CODE-PROV-008)"
         )
-    if not patch_applies(root, source["commit"], root / patch):
+    if problem := patch_problem(root, source["commit"], root / patch):
         return (
-            f"WARNING {patch} does not apply to {source['commit'][:12]}: the code of {name} may "
-            "not be recoverable (CODE-PROV-008)"
+            f"WARNING {patch}: {problem}; the code of {name} may not be recoverable "
+            "(CODE-PROV-008)"
         )
     return (
         f"{name} ran with uncommitted changes; {patch} applied to {source['commit'][:12]} "

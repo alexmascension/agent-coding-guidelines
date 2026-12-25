@@ -223,9 +223,10 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    libraries that MUST be reused rather than copied (see §21, interfaces).
 8. `CODE-PROJ-008` **Overrides** — first, the version of each adopted guideline file, as one line
    `Adopted guides: CODING_GUIDELINES.md 4.13.0, AGENTIC_GUIDELINES.md 1.8.0, …`; then every deviation
-   from them, one list item each that starts with the identifier of the rule it replaces (e.g. `- SC-QC-003: …`),
-   then the replacement rule and the reason; identifiers cited later in the item are references, not overrides.
-   Deviations from a pipeline or recipe go in the `pipeline_deviations` block (`CODE-PIPE-004`).
+   from them, one list item each that starts with the identifier of the rule it replaces (e.g. `- SC-QC-003: …`,
+   or several listed before the colon), then the replacement rule and the reason; identifiers cited later in the
+   item are references, not overrides. Deviations from a pipeline or recipe go in the `pipeline_deviations` block
+   (`CODE-PIPE-004`); its `rule:` field marks the rule as overridden too.
 9. `CODE-PROJ-009` **Decisions log** — dated entries: decision, rationale, affected outputs. MAY instead link to
    `DECISIONS.md`. A decision that comes from an exploration (`AGT-EXP-002`) adds its verdict. `clarification` and
    `discarded` get a short entry: question, verdict with one line of reason, and the `_research/` folder. `promoted`,
