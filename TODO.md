@@ -42,6 +42,9 @@ would go; remove an item in the change that completes it.
   (`CODE-PROJ-*`) or of an ordered list (`ID-ORDER-*`), where a label may suit. The other 116 remain to be audited;
   some already state a requirement (`AGT-CHAL-004` *Hold positions on merit*), others name a topic (`BULK-EXPL-002`
   *PCA*, `SC-TRAJ-002` *Pseudotime*, `STAT-HIER-001` *Pseudoreplication*).
+- `CODING_GUIDELINES.md` *Read when* lines: shorten them to the situations that trigger a read, starting with the
+  subsections of §13 and §22, and keep a shortening only when the navigation test of `CODE-USE-009` still routes its
+  tasks correctly (proposed by the audit of 2026-12-25 as about 19 % off the CODING router).
 - `AGENTIC_GUIDELINES.md` §5 (verification) and §15 (reviews), a MAJOR round (AGENTIC 2.0.0): adapt the checking route
   of co-scientist-toolkit (`guidance/CLAUDE-starter.md` at `df6784a`), approved in content in the review of #16.
   Compare each value with what is expected at the printed digits or a tolerance fixed in advance; loud failures; one

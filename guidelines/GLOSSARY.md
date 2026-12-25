@@ -1,6 +1,6 @@
 # Glossary
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.1.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.2.0 (2026-12-25)
 
 What the technical terms of these guides mean. It is written for readers who come from biology rather than software,
 and for agents and experienced readers who need the exact sense a guide gives a word. Copy it unmodified into
@@ -76,15 +76,16 @@ Terms are grouped by topic and sorted alphabetically within each group.
   read and the conversation. It is limited, and the agent does not know what is not in it (`AGT-DEL-007`).
 - **Delegation brief**: the instructions written for a subagent. It carries its own context and authority, because
   the subagent sees nothing else (`AGT-DEL-002`, `AGT-DEL-003`).
-- **Exploratory result**: a result from drafts or unplanned analyses, labelled as exploratory until the maintained
-  analysis reproduces it (`AGT-CLAIM-005`, `MS-CLAIM-003`).
+- **Exploratory result**: a result from drafts, unplanned analyses or a criterion chosen after seeing the data. It
+  stays exploratory when its code is adopted or rerun on the same data; a test planned in advance on independent data
+  confirms it, and the confirmation is reported separately (`AGT-CLAIM-005`, `STAT-DES-001`, `MS-CLAIM-003`).
 - **Fresh context**: a session or subagent that starts without the history of the current one. Reviews use it, so
   that the reviewer does not share the author's assumptions (`AGT-CHAL-002`, `AGT-REV-001`).
 - **Proportionality**: scaling the effort spent on checks to the cost of being wrong, not to the budget or compute
   left over (`AGT-PROP-001`, `AGT-PROP-003`).
 - **Real output**: the deliverable the goal names, made from the target data or a share of it. Tests on simulated
-  data, pilots, benchmarks and checking runs are not real output; a status report starts with it (`AGT-BATCH-004`,
-  `AGT-USER-003`).
+  data, pilots, benchmarks and checking runs are not real output unless the goal names one of them as the
+  deliverable; a status report starts with it (`AGT-BATCH-004`, `AGT-USER-003`).
 - **Review**: an independent reading of work before it is integrated, with findings stated so that they can be acted
   on (`AGT-REV-001`, `AGT-REV-002`).
 - **Session**: one continuous conversation with an agent. It ends, and whatever must outlive it goes to files

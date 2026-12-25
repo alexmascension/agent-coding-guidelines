@@ -1,6 +1,6 @@
 # Manuscript guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.5.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.6.0 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Page 2021]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Walters 2023†]`, point to
@@ -65,7 +65,8 @@ submission or its supplementary material, or write the data and code availabilit
 * `MS-TRACE-001` **Every figure and table is produced by a script from an explicit run**, never from "the latest"
   results and never edited by hand. The script takes the run directory as an argument and writes, next to the
   output, a sidecar `<name>.source.txt` naming the script, the run directory (`CODE-PROV-003`, run provenance) and
-  the commit.
+  the commit; in a project that versions its results with DVC, the stable path, the commit and the tag
+  (`CODE-EXP-003`).
   * Outputs are named by content (`umap_celltypes.svg`), never by their position in the manuscript (`fig3a.svg`),
     which changes with every revision; editorial names appear only in the submission package (`MS-TRACE-007`).
   * *Why:* two runs of the same script on different results produce figures that look the same; without the
@@ -78,8 +79,9 @@ submission or its supplementary material, or write the data and code availabilit
     settings) and every processing step applied to it, in order.
 * `MS-TRACE-002` **Every number in the text comes from a generated file.** The analysis writes the values the text
   reports to a file the manuscript includes (LaTeX macros such as `\newcommand{\nDonors}{48}`, a Quarto or YAML
-  variables file), rounded there and only there. A number that cannot be generated carries a comment in the source
-  naming the file and run it was read from.
+  variables file), rounded there and only there. A computed number that cannot be generated carries a comment in the
+  source naming the file and run it was read from, and its row in the provenance record (`MS-TRACE-006`) gives the
+  reason; a number taken from a cited work, or a setting the authors chose, has its row there and no run.
   * *Why:* numbers retyped into the text drift from the results with every rerun, and a rerun gives no error when
     the text keeps the old value (`AGT-CLAIM-003`, regenerated numbers).
 * `MS-TRACE-003` **Figure and table scripts MUST fail when given a superseded run** (apply `CODING_GUIDELINES.md`
@@ -88,8 +90,9 @@ submission or its supplementary material, or write the data and code availabilit
     figure it produces is indistinguishable from a current one.
   * *Deviate when:* deliberately comparing a superseded run with its replacement (`CODE-PROV-006`, explicit
     opt-in such as `allow_superseded=True`, never for a manuscript figure).
-* `MS-TRACE-004` **Before each submission, regenerate every figure, table and number from a clean checkout** of the
-  commit to be submitted, compare them with the manuscript, and tag the commit (e.g. `submission-<venue>-v1`); the
+* `MS-TRACE-004` **Before each submission, regenerate every generated figure, table and number from a clean
+  checkout** of the commit to be submitted, compare them with the manuscript, check every other number and fact
+  against its row in the provenance record (`MS-TRACE-006`), and tag the commit (e.g. `submission-<venue>-v1`); the
   tag and the runs it uses go in the decisions log.
   * *Why:* a manuscript assembled over months mixes outputs of different code versions; regenerating from one commit
     shows the mismatches before reviewers do.
@@ -170,8 +173,9 @@ a cited paper.
   support. For load-bearing claims, read the cited passage in the cited work's text (not its abstract;
   `AGT-EVID-004`, primary sources) and classify the citation: supported, supported only through a secondary source,
   unsupported, contradicted, misattributed (the cited work does not say it), or a quotation that is not verbatim.
-  Check long lists one claim per fresh context (`AGT-DEL-005`). Run such a check once on a finished draft; after
-  the corrections are applied, check only the claims that changed.
+  Check long lists one claim per fresh context, with the second, independent check of load-bearing items in the
+  same round (`AGT-DEL-005`). Run such a check once on a finished draft; after the corrections are applied, check
+  again every claim–source pair that changed: the sentence, the cited work or the passage relied on.
   * *Why:* in a meta-analysis of medical journal articles, about a quarter of quotations of cited work contained an
     error, and about one in eight a major one [Jergas 2015†].
   * *Trade-off:* reading the cited passage for every claim is expensive; scale it to the load-bearing claims of

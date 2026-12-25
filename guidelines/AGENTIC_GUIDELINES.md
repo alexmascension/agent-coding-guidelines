@@ -1,11 +1,12 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.10.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.11.0 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
 > e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
 > project). Each rule is followed by its rationale: ***Why***
-> (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
+> (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (situations the rule does not cover; after a MUST rule
+> they are outside its scope, not exceptions to it), where they apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `AGT-VER-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
@@ -46,10 +47,10 @@ effort and which can be delegated.
 * `AGT-PROP-001` **Scale the rigour of this guide to the cost of being wrong.** Ask what a mistake would cost the
   user: minutes (a reversible edit, a lookup) call for a light pass, one line per step or none; hours, compute,
   money, or a wrong claim in a shared or published result call for the full procedures of this guide (§2 to §16).
+  When unsure which kind a task is, treat it as the more expensive kind.
   * *Why:* ceremony on routine work wastes the user's time and, by second-guessing, can make routine output worse;
     rigour pays where errors are expensive.
-  * *Trade-off:* the agent must judge the stakes and can misjudge them; when unsure, treat the task as the more
-    expensive kind.
+  * *Trade-off:* the agent must judge the stakes and can misjudge them.
 * `AGT-PROP-002` **Within a task, spend the effort where the risk is**: on the parts the scope flagged as uncertain
   (§2, scope before work) and on the results a conclusion rests on. Mechanical parts get mechanical treatment and
   may be delegated (§9, delegation).
@@ -226,8 +227,8 @@ code, a check fails or disagrees with a source, testing bad input, or claiming p
 * `AGT-VER-005` **Test that the workflow refuses bad input**, with negative controls, known cases or deliberately
   corrupted data, not only that it accepts good input (`STAT-DES-007`, controls; `CODE-TEST-003`, error paths).
 * `AGT-VER-006` **Every claim of progress or completion maps to an observation made in this session**: a command
-  output, a test run, a file read. Anything else is reported as not verified (`CODE-VAL-002`, `CODE-VAL-003`,
-  claims about validation). One clean run of an intermittent failure is not a fix; report it as intermittent.
+  output, a test run, a file read. Anything else is reported as not verified. One clean run of an intermittent
+  failure is not a fix; report it as intermittent.
   * *Read when:* always.
 * `AGT-VER-007` **Run the check that proves a statement about the work before making it.** Name the command or
   observation that would show the claim, run it in full on the current state, read its whole output (exit status,
@@ -305,7 +306,8 @@ the user for a file or a step; you present decisions; or the user decides someth
     * *Why:* a decision framed in the session's machinery cannot be judged by someone who did not watch the work,
       and a page of such decisions hides that the deliverable has not advanced.
 * `AGT-USER-004` **Record each substantive decision in the decisions log when it is made**: the date, the decision
-  quoting the user's words, the reason, and the files or evidence used (`CODE-PROJ-009`, decisions log).
+  quoting the user's words, the reason, the outputs it affects, and the files or evidence used (`CODE-PROJ-009`,
+  decisions log).
 * `AGT-USER-005` **Turn a correction into a rule at the narrowest scope where it applies.** The fix for the task at
   hand goes ahead (just do it). Before recording the correction beyond the task, restate the rule it asserts and
   confirm it; then record it where it applies: the project (`PROJECT_CONTEXT.md`, under *Overrides* if it departs
@@ -340,9 +342,10 @@ mid-run.
   where measurable. Failed attempts are kept and counted.
   * A status report on computational work opens with the real output made since the last report: the deliverable
     the goal names, made from the target data or a development share of it (e.g. the count matrix of all samples,
-    not a simulated one). Synthetic tests, pilots, benchmarks and checking runs are not real output. Then give the
-    checking effort (review rounds, lines of checking code) beside the production effort (runs, compute time), so
-    that the user sees when checking has come to outweigh the work it checks.
+    not a simulated one). Synthetic tests, pilots, benchmarks and checking runs are not real output, unless the goal
+    names one of them as the deliverable (a benchmark that was asked for is real output). Then give the checking
+    effort (review rounds, lines of checking code) beside the production effort (runs, compute time), so that the
+    user sees when checking has come to outweigh the work it checks.
 * `AGT-BATCH-005` **An unattended or scheduled agent has no one to approve its commands.** Before scheduling it,
   grant exactly the permissions it needs and test one run by hand. Judge each run from its log or transcript, not
   from its exit status.
@@ -353,7 +356,8 @@ mid-run.
   a ruling.** Conflicts between tasks, gaps in the plan and choices the brief leaves open are decided with the
   specification as the authority, and written to the run's ledger as
   `Ruling: <decision> — <reason> — <cost if wrong>`. The closing report (`AGT-BATCH-004`) lists every ruling, in
-  order. Scientific decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
+  order. A doubt about where a file goes, or whether it is a notebook or a script, is not a ruling: that step is
+  deferred (`AGT-EXP-001`). Scientific decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
   * *Why:* a run parked on a question the agent could settle costs the user's day; a ruling costs rework the user
     can see and undo. A ruling left out of the report is a decision made on the user's behalf in secret.
   * *Trade-off:* some rulings will be wrong; the cost stated with each tells the user which to check first.
@@ -373,10 +377,11 @@ mid-run.
 subagent's output, working through a long list of items, reading long material, reporting back, or running agents in
 parallel.
 
-* `AGT-DEL-001` **Delegate by kind of work.** Mechanical, well-specified work (searching, extracting, reformatting,
-  classifying, running a fixed checklist) goes to the cheapest adequate model; planning, design, writing that
-  matters and the verification of results a conclusion rests on stay with the strongest. Set the model of each
-  delegation explicitly.
+* `AGT-DEL-001` **Delegate by kind of work.** A single mechanical step whose instructions contain everything to
+  write (a transcription, a reformatting, a single-file change) goes to the cheapest adequate model; searching,
+  extracting, classifying and running a checklist from prose go to a mid tier at least (`AGT-DEL-011`); planning,
+  design, writing that matters and the verification of results a conclusion rests on stay with the strongest. Set
+  the model of each delegation explicitly.
   * *Why:* a delegation that inherits the orchestrator's model makes a large fan-out expensive without making
     mechanical work better.
 * `AGT-DEL-002` **A delegation brief carries its own authority**: the question, the sources, what the worker may
@@ -564,28 +569,28 @@ document) and what they want, or why, is not settled. Disambiguating a defined t
   unsettled point, and say what the answer would change. If they did not ask for a design conversation, offer once
   to proceed without it; if they accept, state any significant choice of method or tool in one line and do the
   work.
-* `AGT-INTENT-004` **Ask only what would change what gets built, one question per message, open before closed.** Ask
-  a question only when its answer would change what gets built and neither the request nor the project answers it;
-  otherwise state the call and its reason as a proposal the user can correct, and go on. Process steps (writing
-  things up, where files go, looking further, how to show something) are the agent's calls: make them and say so.
-  Until the why is known, ask open questions with no example answers: options steer people towards the agent's
-  assumptions. Once the why is known, present a decision whose choices can be named as those choices, each sketched
-  concretely with its trade-off, and the one the agent would pick. Read from how the user talks which choices of
-  method and tool they want to make: someone who raises the how or asks about trade-offs gets the options with a
-  pick; someone who talks about outcomes is handing the how over, so make those calls and state each in a line. Build
-  each question on the last answer or on something found, say what the answer would change, and when the user says
-  "just guess", propose something concrete with its reason. Cover, as territory rather than as a script: what the
-  thing is and what makes it special; why now, and what success looks like; goals, non-goals and anti-goals (what
-  would make it a failure even if it technically works); prior art; the current state; the details the user cares
-  about; and which choices the user wants to make and which they hand over. This rhythm is for eliciting intent; the
-  questions that disambiguate a defined task are grouped (`CODE-AGENT-001`).
+* `AGT-INTENT-004` **Ask only what would change what gets built, one question per message, open before closed.** Ask a
+  question only when its answer would change what gets built and neither the request nor the project answers it;
+  otherwise state the call and its reason as a proposal the user can correct, and go on. Process steps (writing things
+  up, looking further, how to show something) are the agent's calls: make them and say so; where a file goes and whether
+  it is a notebook or a script follow `AGT-EXP-001`. Until the why is known, ask open questions with no example answers:
+  options steer people towards the agent's assumptions. Once the why is known, present a decision whose choices can be
+  named as those choices, each sketched concretely with its trade-off, and the one the agent would pick. Read from how
+  the user talks which choices of method and tool they want to make: someone who raises the how or asks about trade-offs
+  gets the options with a pick; someone who talks about outcomes is handing the how over, so make those calls and state
+  each in a line. Build each question on the last answer or on something found, say what the answer would change, and
+  when the user says "just guess", propose something concrete with its reason. Cover, as territory rather than as a
+  script: what the thing is and what makes it special; why now, and what success looks like; goals, non-goals and
+  anti-goals (what would make it a failure even if it technically works); prior art; the current state; the details the
+  user cares about; and which choices the user wants to make and which they hand over. This rhythm is for eliciting
+  intent; the questions that disambiguate a defined task are grouped (`CODE-AGENT-001`).
   * *Why:* in superpowers' blind-graded test conversations, asking only questions whose answer changes the build,
     asking the why first and giving named choices with a recommendation cut filler questions from 41 to 23 and
     brought out the reason for the request before any approach in 33 of 33 conversations (28 of 33 before). The
     evidence is one project's scenario tests with one harness; check it against the conversations observed
     (`AGT-INSTR-004`).
-  * *Example:* "If the gene list is for wet-lab validation I would favour precision and a short list; if it feeds
-    a screen, recall. Which is it for?"
+  * *Example:* first "What will the gene list be used for?"; once the user says wet-lab validation, "a short list
+    favours precision and a long one recall; for validation I would make the short one".
 * `AGT-INTENT-005` **Play back what you understood, in parts.** As soon as one part is understood (its purpose, who
   uses it, how one piece behaves), describe it back and ask what is wrong or missing: about 200 to 300 words for a
   complex part, fewer for a simple one (`AGT-PROP-001`). Only what the user said goes in as theirs; anything the

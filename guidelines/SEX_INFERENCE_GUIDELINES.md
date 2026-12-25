@@ -1,6 +1,6 @@
 # Sex inference guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.2 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.3 (2026-12-25)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Olney 2020]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by its
@@ -157,11 +157,11 @@ flag a possible mixture, or report how close calls are to thresholds.
 * `SEX-THR-005` **Report, for every call, the distance to each threshold** (in log units), not only the category.
   * *Why:* calls near a threshold are the ones that need review; a bare label hides them.
 * `SEX-THR-006` **Calibrate the mixture and loss-of-Y flags with in-silico mixtures**: combine reads from an XX and an XY sample at
-  known fractions (e.g. 1, 2, 5, 10, 20%) and record the fraction at which each flag fires.
-  * *Why:* the depth, minimum-read and ratio values of this guide (1 million pairs, $r \ge 0.10$, 0.02, 0.5 of the
-    XY median) are starting values, not guaranteed sensitivities; their real behaviour depends on depth, tissue and
-    library type. They MUST be calibrated (in-silico mixtures, samples of known karyotype) before a project relies on
-    them, and the calibrated values are recorded.
+  known fractions (e.g. 1, 2, 5, 10, 20%) and record the fraction at which each flag fires. The depth, minimum-read
+  and ratio values of this guide (1 million pairs, $r \ge 0.10$, 0.02, 0.5 of the XY median) MUST be calibrated
+  this way, or on samples of known karyotype, before a project relies on them, and the calibrated values are recorded.
+  * *Why:* those values are starting values, not guaranteed sensitivities; their real behaviour depends on depth,
+    tissue and library type.
 
 ## 6. Combining evidence and deciding
 

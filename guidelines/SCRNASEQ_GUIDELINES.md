@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.3 (2026-12-15)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.4 (2026-12-25)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -500,10 +500,10 @@ cells that remain, and its layer from normalization (§5) onwards.
   2. Remove cells with `doublet_consensus`.
   3. Remove clusters enriched in `doublet_any` that co-express markers of two lineages, measured on `counts`
      (`SC-QC-012`); review borderline clusters manually.
-  4. Run the final clustering and all downstream analyses without doublets.
+  4. Run the final clustering and all downstream analyses without doublets: they MUST be removed before final
+     clustering, DE and abundance analysis, where they create spurious intermediate populations [Xi 2021].
   * *Why:* removing true singlets of rare types costs more than leaving isolated doublets, which the cluster-level
-    evidence captures. Doublets MUST be removed before final clustering, DE and abundance analysis because they create
-    spurious intermediate populations [Xi 2021].
+    evidence captures.
   * *Note:* this is a precision-first default. [Neavin 2024] compared, for every combination of detectors, calling a
     droplet a singlet when more than half of the methods do (for two methods: removing `doublet_any`) or when at least
     half do (for two methods: removing `doublet_consensus`); its recommended combinations use the first rule. Detectors

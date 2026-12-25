@@ -7,6 +7,69 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (coherence fixes from the integrity review)
+
+Contradictions between rules found by the integrity review of the series #40–#50, settled without changing
+identifiers.
+
+### AGENTIC_GUIDELINES.md [1.11.0]
+
+#### Changed
+
+- `AGT-INTENT-004` (§13) and `AGT-BATCH-007` (§8): where a file goes, and whether it is a notebook or a script,
+  follow `AGT-EXP-001`; the example asks for the purpose before offering choices.
+- `AGT-BATCH-004` (§8): a benchmark that was asked for is real output.
+- `AGT-PROP-001` (§1): "when unsure, treat the task as the more expensive kind" moves from *Trade-off* into the
+  rule, so that `CORE.md` carries it.
+- `AGT-DEL-001` (§9): searching, extracting, classifying and checklists from prose go to a mid tier at least, as in
+  `AGT-DEL-011`.
+- `AGT-USER-004` (§7): the entry records the outputs the decision affects, as in `CODE-PROJ-009`.
+- `AGT-VER-006` (§5): no longer cites `CODE-VAL-002` and `003`, which cite it.
+- Preamble: *Deviate when* names situations outside a rule, as in CODING.
+
+### CODING_GUIDELINES.md [4.20.0]
+
+#### Changed
+
+- `CODE-AGENT-001` (§25): file placement follows `AGT-EXP-001`, open-ended design AGENTIC §13.
+- `CODE-AGENT-004` (§25): editing the file the user asked to edit is not overwriting it.
+- `CODE-REPRO-005` (§15): discrete results MUST NOT depend on the thread count; the CPU model the test ran on is
+  recorded; the fallback moves to *Deviate when*.
+- `CODE-NB-014` (§22) and `CODE-EXP-003` (§13): stable paths only when DVC versions results.
+- `CODE-USE-001`, `CODE-USE-005`, `CODE-USE-006`, `CODE-USE-008` (§0): the glossary is copied; examples name guides
+  that exist; headlines state the rule; prefixes are those of `RULE_IDS.tsv`.
+- `CODE-DOC-016` (§9): a rule identifier needs a description only when its sentence does not say what it is about.
+- `CODE-LANG-007` (§3): *Deviate when* for cluster images and Python-only projects with a lock file.
+- `CODE-LIC-001` (§18): code and data licences are chosen separately; conflicts go to the user.
+- `CODE-CONF-003` (§14): the project root of a project without `pyproject.toml` is found by `PROJECT_CONTEXT.md`.
+
+### HPC_GUIDELINES.md [1.12.0]
+
+- `HPC-STOR-005` and `HPC-AGENT-002`: headlines state the rule. `HPC-PROV-002`: stable paths under DVC.
+  §1 *Read when* names exploratory work. Preamble as in AGENTIC.
+
+### MANUSCRIPT_GUIDELINES.md [1.6.0]
+
+- `MS-TRACE-002` and `MS-TRACE-004`: numbers and facts that are not generated are checked against their row in the
+  provenance record (`MS-TRACE-006`). `MS-TRACE-001`: the sidecar under DVC. `MS-CITE-003`: a changed citation is
+  checked again even when its sentence did not change, and the second check of `AGT-DEL-005` runs in the same round.
+
+### GLOSSARY.md [1.2.0]
+
+- *Exploratory result* stays exploratory when its code is adopted; *Real output* includes a benchmark asked for.
+
+### SCRNASEQ_GUIDELINES.md [6.1.4]
+
+- `SC-QC-010`: the MUST moves from *Why* into step 4 of the rule, with the same meaning.
+
+### SEX_INFERENCE_GUIDELINES.md [3.0.3]
+
+- `SEX-THR-006`: the MUST moves from *Why* into the rule, with the same meaning.
+
+### TODO.md
+
+- Shortening the *Read when* lines of CODING, tested against `CODE-USE-009`.
+
 ## 2026-12-25 (workspace fixes from the integrity review)
 
 Fixes found by the integrity review of the series #40–#50, each with a test that reproduces it.
