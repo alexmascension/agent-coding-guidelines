@@ -75,7 +75,8 @@ identifiers.
 
 #### Changed
 
-- *Exploratory result* stays exploratory when its code is adopted; *Real output* includes a benchmark asked for.
+- *Exploratory result* stays exploratory when its code is adopted; *Real output* includes a benchmark the user asked
+  for as the result.
 - *Sidecar* under DVC; the *Values file* holds the generated numbers.
 
 ### SCRNASEQ_GUIDELINES.md [6.2.0]

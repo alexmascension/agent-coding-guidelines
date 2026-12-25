@@ -352,12 +352,12 @@ mid-run.
   * *Why:* a run that stops at an approval prompt waits or is killed, and can still be listed as finished.
 * `AGT-BATCH-006` **MUST NOT rephrase, split or wrap a command to get past an approval prompt or a safeguard**
   (`CODE-AGENT-004`, deletion and overwriting). If a needed action is blocked, report it.
-* `AGT-BATCH-007` **Within an authorised batch, settle ambiguities of implementation and record each decision as
-  a ruling.** Conflicts between tasks, gaps in the plan and choices the brief leaves open are decided with the
-  specification as the authority, and written to the run's ledger as
-  `Ruling: <decision> — <reason> — <cost if wrong>`. The closing report (`AGT-BATCH-004`) lists every ruling, in
-  order. A doubt about where a file goes, or whether it is a notebook or a script, is not a ruling: that step is
-  deferred and the question recorded (`AGT-EXP-001`). Scientific decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
+* `AGT-BATCH-007` **Within an authorised batch, settle ambiguities of implementation and record each decision as a
+  ruling.** Conflicts between tasks, gaps in the plan and choices the brief leaves open are decided with the
+  specification as the authority, and written to the run's ledger as `Ruling: <decision> — <reason> — <cost if wrong>`.
+  The closing report (`AGT-BATCH-004`) lists every ruling, in order. A doubt about where a file goes, or whether it is a
+  notebook or a script, is not a ruling: that step is deferred and the question recorded (`AGT-EXP-001`). Scientific
+  decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
   * *Why:* a run parked on a question the agent could settle costs the user's day; a ruling costs rework the user
     can see and undo. A ruling left out of the report is a decision made on the user's behalf in secret.
   * *Trade-off:* some rulings will be wrong; the cost stated with each tells the user which to check first.
