@@ -298,8 +298,8 @@ Terms are grouped by topic and sorted alphabetically within each group.
   a manuscript that is not generated comes from: a command, a file, a citation, or why a chosen setting is not a
   result (`MS-TRACE-006`).
 - **Sidecar**: a small text file next to a figure or table (`<name>.source.txt`) naming the script, the run and the
-  commit that produced it (`MS-TRACE-001`).
+  commit that produced it (with DVC, the stable path and the tag instead of the run) (`MS-TRACE-001`).
 - **Source data**: the values behind a figure or a supplementary table, published as an open file
   (`MS-TRACE-007`).
-- **Values file**: the generated file from which the manuscript takes every number, such as LaTeX macros or a YAML
-  file (`MS-TRACE-002`).
+- **Values file**: the generated file from which the manuscript takes every generated number, such as LaTeX macros
+  or a YAML file (`MS-TRACE-002`).

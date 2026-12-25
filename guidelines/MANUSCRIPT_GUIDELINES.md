@@ -63,10 +63,10 @@ co-authors who use a word processor, or name groups, conditions or cell types in
 submission or its supplementary material, or write the data and code availability statements.
 
 * `MS-TRACE-001` **Every figure and table is produced by a script from an explicit run**, never from "the latest"
-  results and never edited by hand. The script takes the run directory as an argument and writes, next to the
-  output, a sidecar `<name>.source.txt` naming the script, the run directory (`CODE-PROV-003`, run provenance) and
-  the commit; in a project that versions its results with DVC, the stable path, the commit and the tag
-  (`CODE-EXP-003`).
+  results and never edited by hand. The script takes the run directory (with DVC, the stable path) as an argument
+  and writes, next to the output, a sidecar `<name>.source.txt` naming the script, the run directory
+  (`CODE-PROV-003`, run provenance) and the commit, or, in a project that versions its results with DVC, the
+  script, the stable path, the commit and the tag (`CODE-EXP-003`).
   * Outputs are named by content (`umap_celltypes.svg`), never by their position in the manuscript (`fig3a.svg`),
     which changes with every revision; editorial names appear only in the submission package (`MS-TRACE-007`).
   * *Why:* two runs of the same script on different results produce figures that look the same; without the
@@ -77,8 +77,8 @@ submission or its supplementary material, or write the data and code availabilit
     (micrograph, gel, histology). Keep its source file (the drawing file; the image as acquired, a raw input under
     `CODE-PROV-001`) and write the sidecar with that source and, for an image, the acquisition (instrument,
     settings) and every processing step applied to it, in order.
-* `MS-TRACE-002` **Every number in the text comes from a generated file.** The analysis writes the values the text
-  reports to a file the manuscript includes (LaTeX macros such as `\newcommand{\nDonors}{48}`, a Quarto or YAML
+* `MS-TRACE-002` **Every number the analysis computes comes from a generated file.** The analysis writes the values the
+  text reports to a file the manuscript includes (LaTeX macros such as `\newcommand{\nDonors}{48}`, a Quarto or YAML
   variables file), rounded there and only there. A computed number that cannot be generated carries a comment in the
   source naming the file and run it was read from, and its row in the provenance record (`MS-TRACE-006`) gives the
   reason; a number taken from a cited work, or a setting the authors chose, has its row there and no run.
@@ -93,7 +93,7 @@ submission or its supplementary material, or write the data and code availabilit
 * `MS-TRACE-004` **Before each submission, regenerate every generated figure, table and number from a clean
   checkout** of the commit to be submitted, compare them with the manuscript, check every other number and fact
   against its row in the provenance record (`MS-TRACE-006`), and tag the commit (e.g. `submission-<venue>-v1`); the
-  tag and the runs it uses go in the decisions log.
+  tag and the runs it uses (with DVC, the tag alone, `CODE-EXP-003`) go in the decisions log.
   * *Why:* a manuscript assembled over months mixes outputs of different code versions; regenerating from one commit
     shows the mismatches before reviewers do.
 * `MS-TRACE-005` **Data and code availability statements name what a reader needs to obtain them**: accessions for
@@ -231,8 +231,8 @@ the abstract or argument has been reworked over several rounds.
 * `MS-RESP-002` **The response letter quotes each point, answers it and gives the location of each change** (section,
   page and line, or the changed text). A point that is not addressed says why.
 * `MS-RESP-003` **Each revision is a tagged commit** (`MS-TRACE-004`, submission tags), so that a marked-up
-  difference between submitted versions can be produced (e.g. with `latexdiff`) and every figure and number of each
-  version can be regenerated.
+  difference between submitted versions can be produced (e.g. with `latexdiff`) and every generated figure and
+  number of each version can be regenerated.
 * `MS-RESP-004` **Check whether revision rounds converge** (`AGT-LOOP-002`, convergence of revision loops): when
   each round raises a new kind of problem, or the abstract has been reframed three or more times on unchanged
   results, stop rewording and examine the evidence, the argument and the audience. If the data or the question is

@@ -65,8 +65,8 @@ setup script.
     filesystems visible with `ls -l`.
   * `workspace project check` reports a missing link or one that points elsewhere when `PROJECT_WORK` is outside
     the clone.
-* `HPC-STOR-005` **Only source and configuration go to `CODE`.** Conda environments, pip and container caches,
-  Nextflow work directories and job output go to `WORK`.
+* `HPC-STOR-005` **`CODE` holds the repository only: environments, caches and job output never go there.** Conda
+  environments, pip and container caches, Nextflow work directories and job output go to `WORK`.
   * *Why:* home areas have small quotas and file-count limits; one conda environment holds tens of thousands of
     files.
 
@@ -317,10 +317,10 @@ overwrite cluster data, check quotas, or report submitted jobs.
 * `HPC-AGENT-001` **MUST NOT run computations on login nodes.** Inspect files, edit, submit, and run light commands only; anything
   that uses noticeable CPU, memory or I/O for more than a few seconds goes into a job. Centres terminate such
   processes and may suspend the account.
-* `HPC-AGENT-002` **MUST ask before large submissions, unlisted partitions and deletions in `WORK` or `ARCHIVE`**:
-  before submitting more than a handful of jobs or any job array larger than the project's agreed threshold, before
-  using a partition or QoS not listed in `PROJECT_CONTEXT.md`, and before deleting or overwriting anything in `WORK`
-  or `ARCHIVE` (`CODE-AGENT-004`).
+* `HPC-AGENT-002` **MUST ask before large submissions, before using an unlisted partition or QoS, and before
+  deleting or overwriting anything in `WORK` or `ARCHIVE`** (`CODE-AGENT-004`). A submission is large when it holds
+  more than a handful of jobs or a job array larger than the project's agreed threshold; the listed partitions and
+  QoS are those in `PROJECT_CONTEXT.md`.
 * `HPC-AGENT-003` **Cancel only own jobs, by job ID**; never `scancel -u $USER` without confirmation.
 * `HPC-AGENT-004` **Check quotas (size and file count) before jobs that create large outputs, and report usage when it
   exceeds about 80% of a quota.**

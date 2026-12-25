@@ -343,7 +343,7 @@ mid-run.
   * A status report on computational work opens with the real output made since the last report: the deliverable
     the goal names, made from the target data or a development share of it (e.g. the count matrix of all samples,
     not a simulated one). Synthetic tests, pilots, benchmarks and checking runs are not real output, unless the goal
-    names one of them as the deliverable (a benchmark that was asked for is real output). Then give the checking
+    names one of them as the deliverable (e.g. a benchmark the user asked for as the result). Then give the checking
     effort (review rounds, lines of checking code) beside the production effort (runs, compute time), so that the
     user sees when checking has come to outweigh the work it checks.
 * `AGT-BATCH-005` **An unattended or scheduled agent has no one to approve its commands.** Before scheduling it,
@@ -357,7 +357,7 @@ mid-run.
   specification as the authority, and written to the run's ledger as
   `Ruling: <decision> — <reason> — <cost if wrong>`. The closing report (`AGT-BATCH-004`) lists every ruling, in
   order. A doubt about where a file goes, or whether it is a notebook or a script, is not a ruling: that step is
-  deferred (`AGT-EXP-001`). Scientific decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
+  deferred and the question recorded (`AGT-EXP-001`). Scientific decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
   * *Why:* a run parked on a question the agent could settle costs the user's day; a ruling costs rework the user
     can see and undo. A ruling left out of the report is a decision made on the user's behalf in secret.
   * *Trade-off:* some rulings will be wrong; the cost stated with each tells the user which to check first.
