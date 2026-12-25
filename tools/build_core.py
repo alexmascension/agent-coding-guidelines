@@ -298,8 +298,9 @@ DEVIATION_RULE = re.compile(r"^\s*(?:-\s+)?rule:\s*[\"']?([A-Z]+-[A-Z]+-\d{3})\b
 def _overrides_text(context: str) -> tuple[list[str], set[str]]:
     """Return the prose lines of *Overrides* and the ``rule:`` values of its code blocks.
 
-    Code blocks are left out of the prose, except that a ``pipeline_deviations`` entry
-    (``CODE-PIPE-004``) overrides the rule its ``rule:`` field names.
+    Code blocks are left out of the prose, except that in a block holding the
+    ``pipeline_deviations`` list (``CODE-PIPE-004``) each entry overrides the rule its ``rule:``
+    field names.
     """
     lines = context.split("\n")
     in_code = False
@@ -307,13 +308,20 @@ def _overrides_text(context: str) -> tuple[list[str], set[str]]:
     level = 0
     kept: list[str] = []
     deviations: set[str] = set()
+    block: list[str] = []
     for line in lines:
         if FENCE.match(line):
             in_code = not in_code
+            if start is not None:
+                kept.append("")  # a block ends the paragraph or list item around it
+                if not in_code and any(row.startswith("pipeline_deviations:") for row in block):
+                    deviations.update(
+                        match.group(1) for row in block if (match := DEVIATION_RULE.match(row))
+                    )
+            block = []
             continue
         if in_code:
-            if start is not None and (match := DEVIATION_RULE.match(line)):
-                deviations.add(match.group(1))
+            block.append(line)
             continue
         if start is None:
             match = OVERRIDES.match(line)

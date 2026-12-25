@@ -136,6 +136,16 @@ def test_documents_and_sections(analysis):
     assert any("'1. Stack' stands where '1. Purpose' belongs" in m for m in found)
     (analysis / "PROJECT_CONTEXT.md").write_text(text)
     assert not any("out of order" in m for m in _messages(ws.check_project(analysis)))
+    # Numbers kept, places swapped.
+    moved = (
+        _context()
+        .replace("## 1. Purpose\n\nNone.\n", "")
+        .replace("## 3. Layout", "## 1. Purpose\n\nNone.\n\n## 3. Layout")
+    )
+    (analysis / "PROJECT_CONTEXT.md").write_text(moved)
+    assert any(
+        "'1. Purpose' comes after '2. Stack'" in m for m in _messages(ws.check_project(analysis))
+    )
 
 
 def test_routing_files_and_glossary(analysis):
