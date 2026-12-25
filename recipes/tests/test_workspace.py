@@ -441,7 +441,11 @@ def test_execute_refuses_reserved_parameters(project):
     for name in ("RUN_ID", "OVERWRITE"):
         with pytest.raises(ws.WorkspaceError, match="belong to the runner"):
             ws.execute(project, ["src/notebooks/010_qc.ipynb"], run_id, parameters={name: "x"})
-    assert ws.read_run(run_id, root=project).is_dir()  # nothing recorded, nothing refused later
+    run_dir = project / "results" / run_id  # refused before the writer is recorded
+    provenance = run_dir / "provenance.json"
+    assert not (run_dir / "source").exists() and not (run_dir / "notebooks").exists()
+    assert not provenance.exists() or not json.loads(provenance.read_text()).get("writers")
+    assert ws.read_run(run_id, root=project).is_dir()  # nothing refused later
 
 
 def test_mark_key_after_sealing(project):
@@ -703,6 +707,14 @@ def test_jobs_never_write_the_registry(project, monkeypatch, tmp_path):
     run.path("a.txt").write_text("1\n")
     with pytest.raises(ws.WorkspaceError, match="login node"):
         ws.seal(project, registered, reason="x")
+    monkeypatch.delenv("SLURM_JOB_ID")
+    ws.seal(project, registered, reason="x")
+    before = (project / "RUNS.tsv").read_text()
+    monkeypatch.setenv("SLURM_JOB_ID", "124")
+    with pytest.raises(ws.WorkspaceError, match="login node"):
+        ws.mark_key(project, registered, reason="figure")
+    with pytest.raises(ws.WorkspaceError, match="login node"):
+        ws.supersede(project, registered, by=None, reason="withdrawn")
     assert (project / "RUNS.tsv").read_text() == before
 
 
@@ -812,6 +824,79 @@ def test_tracked_secrets_data_and_large_files_stay_out_of_the_patch(project):
     assert found and "src/big_module.py" in found[0].message
 
 
+def test_any_file_name_is_captured(project, tmp_path):
+    git = _git_project(project)
+    (project / "src" / "análisis.py").write_text("A = 1\n")
+    git("add", "-A")
+    git("commit", "-qm", "accented name")
+    (project / "src" / "análisis.py").write_text("A = 2\n")
+    (project / "src" / "norm.py").write_text("SCALE = 6\n")
+    (project / "src" / "030_secretome.py").write_text("GENES = 1\n")  # not a secret
+    run = ws.open_run("20261224_names", root=project, writer=str(project / "scripts" / "a.py"))
+    source = _provenance(run)["writers"]["scripts/a.py"]["source"]
+    assert "uncaptured" not in source
+    copy = tmp_path / "copy"
+    subprocess.run(["git", "clone", "-q", str(project), str(copy)], check=True)
+    subprocess.run(["git", "-C", str(copy), "checkout", "-q", source["commit"]], check=True)
+    subprocess.run(["git", "-C", str(copy), "apply", str(project / source["patch"])], check=True)
+    assert (copy / "src" / "análisis.py").read_text() == "A = 2\n"
+    assert (copy / "src" / "030_secretome.py").read_text() == "GENES = 1\n"
+    assert any("restores its code" in m for m in ws.seal(project, run.run_id, reason="QC"))
+
+
+def test_project_in_a_subfolder_of_the_repository(project, tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    sub = repo / "analysis"
+    shutil.rmtree(project / ".git")
+    project.rename(sub)
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                       check=True, capture_output=True)  # fmt: skip
+
+    (repo / "README.md").write_text("top\n")
+    (sub / ".gitignore").write_text("/results/\n/data/\n")
+    (sub / "src").mkdir(exist_ok=True)
+    (sub / "src" / "norm.py").write_text("SCALE = 1\n")
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-qm", "repository with the project in a subfolder")
+    (sub / "src" / "norm.py").write_text("SCALE = 7\n")
+    (sub / "src" / "new.py").write_text("B = 1\n")
+    (repo / "README.md").write_text("changed outside the project\n")
+    run = ws.open_run("20261224_sub", root=sub, writer=str(sub / "scripts" / "a.py"))
+    source = _provenance(run)["writers"]["scripts/a.py"]["source"]
+    text = (sub / source["patch"]).read_text()
+    assert "SCALE = 7" in text and "B = 1" in text and "outside the project" not in text
+    assert "a/analysis/src/norm.py" in text and "b/analysis/src/new.py" in text
+    assert any("restores its code" in m for m in ws.seal(sub, run.run_id, reason="QC"))
+
+
+def test_a_deleted_large_file_stays_out_of_the_patch(project):
+    git = _git_project(project)
+    (project / "src" / "big_table.py").write_text("X = 1\n" + "#" * 1_100_000 + "\n")
+    git("add", "-A")
+    git("commit", "-qm", "large file")
+    (project / "src" / "big_table.py").unlink()
+    (project / "src" / "norm.py").write_text("SCALE = 8\n")
+    run = ws.open_run("20261224_del", root=project, writer=str(project / "scripts" / "a.py"))
+    source = _provenance(run)["writers"]["scripts/a.py"]["source"]
+    assert source["uncaptured"] == ["src/big_table.py"]
+    assert (project / source["patch"]).stat().st_size < 10_000
+
+
+def test_seal_names_why_a_patch_cannot_be_checked(project):
+    _git_project(project)
+    (project / "src" / "norm.py").write_text("SCALE = 4\n")
+    run = ws.open_run("20261224_gone", root=project, writer=str(project / "scripts" / "a.py"))
+    (project / _provenance(run)["writers"]["scripts/a.py"]["source"]["patch"]).unlink()
+    assert any("the patch file is missing" in m for m in ws.seal(project, run.run_id, reason="x"))
+    assert "is not in this clone" in ws.provenance.patch_problem(
+        project, "0" * 40, project / "README.md"
+    )
+
+
 def test_seal_warns_when_the_patch_does_not_apply(project):
     _git_project(project)
     (project / "src" / "norm.py").write_text("SCALE = 4\n")
@@ -912,6 +997,12 @@ def test_bundle_leaves_code_patches_out(project):
     assert any("--with-source" in f.message for f in findings)
     target, findings = ws.bundle_run(project, run.run_id, with_source=True)
     assert "source/scripts__make.py.patch" in target.read_text()
+    other = ws.open_run("20261224_fig", root=project, writer=str(project / "scripts" / "make.py"))
+    other.path("source/fig2_source_data.csv").write_text("x\n1\n")  # a real output
+    ws.seal(project, other.run_id, reason="deposit")
+    target, findings = ws.bundle_run(project, other.run_id)
+    assert "source/fig2_source_data.csv" in target.read_text()
+    assert "source/scripts__make.py.patch" not in target.read_text()
 
 
 def test_cli_exit_codes(project, capsys):

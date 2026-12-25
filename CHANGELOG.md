@@ -23,28 +23,34 @@ Fixes found by the integrity review of the series #40–#50, each with a test th
   refused through the registry.
 - `CODE-PROV-005` (§13): the `dev` run is scratch space, always overwritten and never cited.
 - `CODE-NB-007` (§22): `RUN_ID` and `OVERWRITE` belong to the runner.
-- `CODE-PROJ-008` (§2): each override starts with the identifier of the rule it replaces; later identifiers are
-  references.
+- `CODE-PROJ-008` (§2): each override starts with the identifier of the rule it replaces (or several, listed
+  before the colon); later identifiers are references; a `rule:` of the `pipeline_deviations` block overrides too.
 
 ### HPC_GUIDELINES.md [1.11.0]
 
 #### Changed
 
 - `HPC-FLOW-002` (§2): a run is registered before its jobs are submitted, and jobs never write `RUNS.tsv`; a `key`
-  run is promoted when it is marked, and `runs status` lists one not yet in `ARCHIVE`.
+  run is promoted as it is marked (`--promote`), and `runs status` lists one not yet in `ARCHIVE`.
 
 ### recipes [0.23.0]
 
 - `workspace`: `runs key`; `runs supersede --no-replacement`, refusing superseded replacements; `runs bundle
   --with-source`; reserved `RUN_ID` and `OVERWRITE`; no registry writes from a cluster job; patch exclusions for
-  tracked files and an apply check at sealing; `project check` requires `routing/CORE.md` and `ROUTER.md`, warns
-  on a missing `GLOSSARY.md`, and checks each section's number and title together.
+  tracked files and an apply check at sealing that names why a patch cannot restore the code; patches capture
+  any file name and a project in a subfolder of its repository, measure deleted files at the commit, and match
+  `secret` and `credential` as whole words only (`secretome` is not a secret); deposits leave out only the
+  recorded patches, not other files under `source/`; `project check` requires `routing/CORE.md` and
+  `ROUTER.md`, warns on a missing `GLOSSARY.md`, and checks each section's number and title together, whether
+  or not another section is missing.
 - `setup_storage.sh`: on a local site, checks that `conda/` and `cache/` are ignored.
 
 ### tools
 
-- `build_core.py`: only the leading identifier of an *Overrides* entry is overridden, with a warning for entries in
-  the old format; the size in each header measures the whole generated file.
+- `build_core.py`: only the leading identifiers of an *Overrides* entry are overridden (one, or several listed
+  before the colon), with a warning for entries in the old format; a `rule:` of the `pipeline_deviations` block
+  is still marked, and an unindented continuation line stays part of its item; the size in each header measures
+  the whole generated file.
 - `README.md`: a MAJOR version may retire rules or change their meaning; identifiers are never reassigned.
 
 ## 2026-12-25 (upstream source review of 2026-12)

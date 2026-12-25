@@ -100,9 +100,10 @@ backups; or process a dataset larger than the work area in batches.
   plus `PROMOTION.yaml` with commit and promotion date; job IDs belong to the run's own provenance manifest,
   `HPC-PROV-001`).
   * Exploratory material in `WORK/_research/` or `WORK/_sandbox/` is never promoted as a run: adopt it first
-    (`CODE-EXP-002`) and regenerate a run under `WORK/results/`. A run marked `key` (`CODE-PROV-007`) is promoted
-    when it is marked; `workspace runs status` lists a `key` run whose promotion manifest has not been verified as
-    not yet in `ARCHIVE`.
+    (`CODE-EXP-002`) and regenerate a run under `WORK/results/`. Promote a run as you mark it `key`
+    (`CODE-PROV-007`): `workspace runs key <run> --promote` (or `runs seal --key --promote`) runs
+    `promote.sh`, and without `--promote` it prints the command. With `PROJECT_ARCHIVE` set, `workspace runs
+    status` lists every `key` run that has no `PROMOTION.yaml` in `ARCHIVE` yet.
   * *Why:* results in `ARCHIVE` are then complete runs with provenance, never half-written outputs of a job that
     failed; and the rule works on sites where `ARCHIVE` is read-only from compute nodes.
   * On a cluster site, `open_run`, `workspace runs new` and `workspace runs execute` refuse a run whose

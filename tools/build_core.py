@@ -288,21 +288,32 @@ def parse_guide(name: str, text: str) -> tuple[Guide, list[str]]:
 
 
 LIST_ITEM = re.compile(r"^(\s*)(?:[-*+]|\d+\.)\s+")
-LEADING_ID = re.compile(r"^[`*_\s]*([A-Z]+-[A-Z]+-\d{3})\b")
+# The identifiers an entry starts with: one, or several listed (`A-B-001`, `A-B-002` and …).
+LEADING_IDS = re.compile(
+    r"^[`*_\s]*(?:[A-Z]+-[A-Z]+-\d{3}\b[`*_]*(?:\s*(?:,|/|&|\band\b)\s*[`*_]*)?)+"
+)
+DEVIATION_RULE = re.compile(r"^\s*(?:-\s+)?rule:\s*[\"']?([A-Z]+-[A-Z]+-\d{3})\b")
 
 
-def _overrides_text(context: str) -> list[str]:
-    """Return the lines of the *Overrides* section, code blocks left out."""
+def _overrides_text(context: str) -> tuple[list[str], set[str]]:
+    """Return the prose lines of *Overrides* and the ``rule:`` values of its code blocks.
+
+    Code blocks are left out of the prose, except that a ``pipeline_deviations`` entry
+    (``CODE-PIPE-004``) overrides the rule its ``rule:`` field names.
+    """
     lines = context.split("\n")
     in_code = False
     start: int | None = None
     level = 0
     kept: list[str] = []
+    deviations: set[str] = set()
     for line in lines:
         if FENCE.match(line):
             in_code = not in_code
             continue
         if in_code:
+            if start is not None and (match := DEVIATION_RULE.match(line)):
+                deviations.add(match.group(1))
             continue
         if start is None:
             match = OVERRIDES.match(line)
@@ -312,20 +323,23 @@ def _overrides_text(context: str) -> list[str]:
             break
         else:
             kept.append(line)
-    return kept
+    return kept, deviations
 
 
 def override_entries(context: str) -> tuple[set[str], list[str]]:
     """Return the overridden rule identifiers and the entries written in the old format.
 
-    Each top-level list item of *Overrides* replaces the rule whose identifier it starts with
-    (``CODE-PROJ-008``); identifiers later in the item are references. An item or paragraph that
-    does not start with an identifier keeps the old reading, every identifier in it overridden,
-    and is returned so that the caller can warn.
+    Each top-level list item of *Overrides* replaces the rule (or the listed rules) whose
+    identifier it starts with (``CODE-PROJ-008``); identifiers later in the item are references.
+    A ``rule:`` field of the ``pipeline_deviations`` block counts as an override too. An item
+    or paragraph that does not start with an identifier keeps the old reading, every identifier
+    in it overridden, and is returned so that the caller can warn.
     """
     entries: list[str] = []
     indent: int | None = None
-    for line in _overrides_text(context):
+    previous_blank = True
+    prose, found = _overrides_text(context)
+    for line in prose:
         match = LIST_ITEM.match(line)
         if match and (indent is None or len(match.group(1)) <= indent):
             indent = len(match.group(1))
@@ -333,19 +347,19 @@ def override_entries(context: str) -> tuple[set[str], list[str]]:
         elif not line.strip():
             if entries and indent is None:
                 entries.append("")
-        elif match is None and indent is not None and not line.startswith(" "):
+        elif match is None and indent is not None and not line.startswith(" ") and previous_blank:
             indent = None
             entries.append(line)
         elif entries:
             entries[-1] += " " + line.strip()
         else:
             entries.append(line)
-    found: set[str] = set()
+        previous_blank = not line.strip()
     old_format: list[str] = []
     for entry in entries:
-        lead = LEADING_ID.match(entry)
+        lead = LEADING_IDS.match(entry)
         if lead:
-            found.add(lead.group(1))
+            found.update(RULE_ID.findall(lead.group(0)))
         elif ids := RULE_ID.findall(entry):
             found.update(ids)
             old_format.append(entry.strip())
