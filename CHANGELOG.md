@@ -7,6 +7,44 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (navigation and core from the integrity review)
+
+Shorter reads for agents: subheadings that the routers can index, and shorter core rules with the same meaning.
+
+### AGENTIC_GUIDELINES.md [1.11.1]
+
+#### Changed
+
+- `AGT-PROP-003` (§1), `AGT-EVID-001` (§3), `AGT-VER-003` and `AGT-VER-006` (§5): shorter wording, same
+  requirements.
+
+### CODING_GUIDELINES.md [4.21.0]
+
+#### Changed
+
+- §13 and §22: eight `###` subheadings (exploratory work and DVC; raw inputs and files in Git; run outputs,
+  sealing, replacement and recovery; backups and manual decisions; notebook structure, parameters and figures;
+  execution, commits and choice of format; numbering and the README route; handover, heavy notebooks and executed
+  HTML). `CODE-NB-004` and `CODE-NB-005` move to the head of the second subsection of §22, next to the execution
+  checks that cite them; no rule leaves its section. The router now gives line ranges for each subsection, so a
+  lookup of the sealing rules reads about 1,600 tokens of §13 instead of the whole section.
+- `CODE-USE-009` (§0): the cold walk counts two index lookups (a compact view counts as a third) and one read, and
+  its ~8,000-token budget includes the guide's router; a section that cannot meet them is divided into
+  subsections; *Why* explains why two indices apply the one-step selection of the cited work.
+- `CODE-IFACE-003` (§21): the headline carries the duty to say that earlier outputs are stale and to record it in
+  the decisions log, which the body already required, so `CORE.md` and the compact view show it.
+- `CODE-USE-003` and `CODE-USE-004` (§0), `CODE-EXP-001` (§13), `CODE-AGENT-006` and `CODE-AGENT-007` (§25):
+  shorter wording, same requirements; the reason of `CODE-USE-003` moves to *Why*, out of `CORE.md`.
+- §25: its opening sentence moves to the `AGENTIC_GUIDELINES.md` entry of §26, out of `CORE.md`.
+
+#### Note
+
+`CORE.md` goes from about 2,090 to 1,960 tokens (2,010 before the coherence fixes, which added to it).
+
+### TODO.md
+
+- Sections above ~1,500 tokens without subsections, whose route can exceed the budget of `CODE-USE-009`.
+
 ## 2026-12-25 (coherence fixes from the integrity review)
 
 Contradictions between rules found by the integrity review of the series #40–#50, settled without changing

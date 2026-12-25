@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.20.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.21.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -28,12 +28,12 @@ core, or generate the reading tiers (`guidelines/routing/`).
 * `CODE-USE-002` **Everything specific to a project (stack details, layout, vocabulary, data invariants,
   conventions, interfaces, decisions) goes into `PROJECT_CONTEXT.md`** (see §2, documentation
   set). A human reading route lives in `CODE_MAP.md` or the README and links to those facts rather than duplicating them.
-* `CODE-USE-003` **Do not edit the copy of this file to adapt it to a project.** Record adaptations in the
-  *Overrides* section of `PROJECT_CONTEXT.md`. This keeps the copy comparable with upstream and
-  lets it be updated without losing project decisions.
+* `CODE-USE-003` **Do not edit the copy of this file to adapt it to a project; record adaptations in the
+  *Overrides* section of `PROJECT_CONTEXT.md`.**
   * *Read when:* always.
-* `CODE-USE-004` **When this file and `PROJECT_CONTEXT.md` conflict, `PROJECT_CONTEXT.md` wins *only* for
-  rules it explicitly lists under *Overrides*.** Otherwise this file wins.
+  * *Why:* the copy stays comparable with upstream and can be updated without losing project decisions.
+* `CODE-USE-004` **`PROJECT_CONTEXT.md` takes precedence over this guide only for rules explicitly listed under
+  *Overrides*.**
   * *Read when:* always.
 * `CODE-USE-005` **Domain guidelines from the same repository (statistics, single-cell, RNA-seq, …) are copied
   alongside this file when relevant to the project** and follow the same override mechanism.
@@ -84,17 +84,20 @@ core, or generate the reading tiers (`guidelines/routing/`).
     It regenerates them in the change that copies or updates a guide or edits *Overrides*, checks that they are
     current (`python guidelines/build_core.py --check`, e.g. as a pre-commit hook), and never edits them by hand.
   * Cold walk test: validate changes to routing or project navigation with an agent that has no prior memory of the
-    repo (`AGT-INSTR-004`): it MUST (a) reach the governing section in at most two hops from `AGENTS.md`, (b) load
-    at most ~8,000 tokens for `CORE.md` + `ROUTER.md` + the routed section/subsection, (c) see every override without
-    reading whole guides, and (d) follow no broken relative link.
+    repo (`AGT-INSTR-004`): it MUST (a) reach the governing section with at most two index lookups (`ROUTER.md`,
+    then `<GUIDE>.router.md`; a compact view used to narrow counts as a third) and one read of the source, (b) load
+    at most ~8,000 tokens for `CORE.md`, `ROUTER.md`, the guide's router and the routed section or subsection, (c)
+    see every override without reading whole guides, and (d) follow no broken relative link. A section that cannot
+    meet (a) and (b) is divided into `###` subsections.
   * Backstops: the `AGENTS.md` template (§2) names the sections read at fixed stages whatever the router selects,
     and results others will build on pass a fresh-context review (`AGT-REV-001`). When an agent missed a section
     that applied, correct its *Read when* line upstream (`AGT-INSTR-001`).
   * *Why:* reading the coding and agentic guides whole, plus the domain guides, costs about 50,000 to 72,000 tokens
     before any work. Repository context files did not generally improve task success and raised inference cost by
     over 20% (Gloaguen et al., arXiv:2602.11988 v3); adherence to instructions falls, and favours the earlier ones,
-    as their number grows (IFScale, arXiv:2507.11538); one level of routing by when-to-use descriptions is enough
-    (arXiv:2607.17598). The core keeps the rules that every task needs in front of the agent; the router brings in
+    as their number grows (IFScale, arXiv:2507.11538); selecting by when-to-use descriptions in one step is enough
+    (arXiv:2607.17598), and the two indices apply that step twice, to guides and then to sections, so that neither
+    index grows long. The core keeps the rules that every task needs in front of the agent; the router brings in
     the rest when it applies.
   * *Trade-off:* a section whose *Read when* line does not name the situation at hand is not read; the backstops and
     the corrections to *Read when* lines reduce that risk, and a generated file can go stale (hence `--check`).
@@ -743,13 +746,14 @@ needs a backup, name, write, seal, re-run or supersede run outputs, write proven
 download files from public archives (ENA, SRA, Synapse, EGA, GEO), or deposit data, code or containers in an
 archive.
 
+### Exploratory work and DVC
+
 * `CODE-EXP-001` **The maintained analysis MUST run from documented inputs to declared outputs with every exploratory root absent.**
   * *Read when:* always.
-  * Exploratory roots are `_research/`, `_sandbox/` and their `WORK` links (`HPC-EXP-001`). Exploration can read
-    maintained artefacts. Prevent reverse dependencies via imports, globs, shared state, symlinks, environment
-    variables, caches, trial environments or manual steps. Exclude exploratory paths from automatic discovery and
-    ignore them in Git.
-  * `workspace research check` (`recipes/common/workspace/`, in CI) finds references from maintained code, links
+  * Exploratory roots are `_research/`, `_sandbox/` and their `WORK` links (`HPC-EXP-001`); ignore them in Git and in
+    automatic discovery. Exploration may read maintained artefacts. Block reverse dependencies through imports, globs,
+    shared state, symlinks, environment variables, caches, trial environments and manual steps.
+  * CI runs `workspace research check` (`recipes/common/workspace/`) for references from maintained code, links
     into exploratory roots and missing `.gitignore` entries; the clean-checkout run of `CODE-EXP-002` remains the
     real test.
 * `CODE-EXP-002` **Adopt the steps needed to reproduce a result.**
@@ -781,6 +785,8 @@ archive.
     existing workflow managers for the stages they already own. The standalone example in
     `recipes/notebook_project/` uses synthetic data.
 
+### Raw inputs and files in Git
+
 * `CODE-PROV-001` **Raw inputs of record are read-only.** The copy of record of each raw input (`data/raw/` or
   equivalent; `ARCHIVE/data/raw` on clusters, `HPC-FLOW-001`) MUST NOT be modified, overwritten or deleted. A
   replica of it (a copy staged on `WORK` or `NODE`, a cache) MAY be deleted once the copy of record has been
@@ -797,6 +803,9 @@ archive.
     re-running expensive upstream steps (validated run tables, sample manifests, per-sample calls, batch definitions)
     MAY be tracked. Each is listed in `PROJECT_CONTEXT.md` with the script that regenerates it, and is regenerated,
     never edited by hand, when its inputs change. Never for raw data, controlled-access data or personal data.
+
+### Run outputs, sealing, replacement and recovery
+
 * `CODE-PROV-003` **Each analysis run writes to its own directory (e.g. `results/<run>/`) containing, besides the
   outputs, a provenance file** with: parameters, git commit (and whether the tree was dirty),
   package and external tool versions, input checksums or identifiers, and timestamp.
@@ -859,6 +868,9 @@ archive.
     patches out of a deposit unless `--with-source` is given.
   * *Why:* a commit and a "dirty" flag do not identify the code: the uncommitted changes that produced a kept result
     are often edited or discarded afterwards.
+
+### Backups and manual decisions
+
 * `CODE-PROV-009` **Work written by people that lives outside Git has a copy off the working machine.** Notes,
   exploratory code and notebooks in `_research/` and `_sandbox/`, environment specifications and irreplaceable raw
   data are copied to storage that survives the loss of the machine (institutional backup, a synchronized folder, an
@@ -1241,9 +1253,8 @@ filter, threshold, classification rule or key that defines outputs; or reuse cod
 * `CODE-IFACE-002` **MUST NOT rename, remove or change the semantics of an interface unless the task requires it.**
   When it must change, state the compatibility implications explicitly and record the change in
   the decisions log.
-* `CODE-IFACE-003` **Record when a change to an output-defining rule makes previous outputs stale.** A change to a rule
-  that defines an output (filter, threshold, classification rule, key) makes previous outputs stale: say so and record
-  it in the decisions log.
+* `CODE-IFACE-003` **When a rule defining an output changes (filter, threshold, classification rule, key), say that
+  previous outputs are stale and record it in the decisions log.**
 * `CODE-IFACE-004` **Code shared across repositories is imported from its home package, never copied.** Exception:
   recipes of this guideline repository MAY be vendored as described in §26 (recipes).
 
@@ -1253,6 +1264,8 @@ filter, threshold, classification rule or key that defines outputs; or reuse cod
 or in the package, choose between a notebook and a script, or execute notebooks into a run. Apply the full execution
 and handover requirements to maintained notebooks. Exploratory drafts follow `AGT-EXP-002` until adopted.
 
+### Notebook structure, parameters and figures
+
 * `CODE-NB-001` **Keep scientific reasoning visible in the notebook and reusable methods in the project package.**
   Show orchestration, simple calculations, checks and plots where the reader uses them. Import reusable logic.
 * `CODE-NB-002` **The first code cell resolves the project root (see §14, paths) and enables
@@ -1261,9 +1274,6 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   `FIGURE_GUIDELINES.md` when present.** Use a stable analysis ID across moves. Preserve existing published paths.
   Name a figure or table by its content, never by its position in a manuscript (`fig3a.svg`); editorial names belong
   to the submission package only (`MS-TRACE-007`).
-* `CODE-NB-004` **Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.**
-* `CODE-NB-005` **Notebooks are excluded from ruff and exempt from the docstring rules.**
-
 * `CODE-NB-006` **Write a navigable analysis.** Start with a Markdown cell stating the question, input sources,
   prerequisites, expected outputs and links to the relevant code map or modules. Use named sections for setup,
   inputs/checks, analysis, interpretation and export, omitting sections that do not apply. Each code cell SHOULD
@@ -1288,6 +1298,11 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   Keep orchestration, plots and their interpretation visible in the notebook; do not duplicate package code there.
   * *Why:* moving logic out of a notebook helps maintenance only if the reader can find and understand it.
     *Trade-off:* readers cross a file boundary; descriptive calls and source links make that boundary explicit.
+
+### Execution, commits and choice of format
+
+* `CODE-NB-004` **Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.**
+* `CODE-NB-005` **Notebooks are excluded from ruff and exempt from the docstring rules.**
 * `CODE-NB-009` **Verify execution separately from presentation.** Before handing over a changed notebook, run
   it top to bottom on a fresh kernel with the documented environment and a small suitable input; inspect the
   outputs before stripping them for git (`CODE-NB-004`, fresh execution). Autoreload is a convenience, not evidence
@@ -1311,6 +1326,9 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
     lines is a guide, more for a multi-panel figure.
   * *Deviate when:* the project is a library, a command-line tool or a service with no interactive analysis stage
     (record it in `PROJECT_CONTEXT.md` §3).
+
+### Numbering and the README route
+
 * `CODE-NB-011` **Assign stable three-digit reading positions on adoption.**
   Exploratory drafts carry no number (`_research/20261224_depth/inspect_tail.ipynb`). Maintained notebooks use
   `NNN_description.ipynb`: the analysis starts at 010 in steps of ten (090, 100, 110), and 015 can be inserted if
@@ -1336,6 +1354,9 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   * When `dvc.yaml` and a header disagree, neither wins: the agent reads the notebook's code to see which inputs and
     outputs it really uses, tells the user which declaration is stale (or that both are) and proposes the fix. This
     usually follows a manual edit of the notebook.
+
+### Handover, heavy notebooks and executed HTML
+
 * `CODE-NB-013` **Before handing over a notebook, remove its anti-patterns.** At the final check (`CODE-NB-009`) the agent
   acts on each case:
 
@@ -1421,9 +1442,6 @@ checks could not be run.
 reference to choose, results to report, files to delete or overwrite, a long or expensive job or download to launch,
 extra documents to create, or file edits to present.
 
-How agents scope, verify, report, delegate and hand over work is in `AGENTIC_GUIDELINES.md`, which builds on the
-rules of this section.
-
 * `CODE-AGENT-001` **Ask before assuming when a request admits more than one reading that changes the result**: a
   vague instruction, a term that can name more than one thing (two files, samples, rules or versions with the same
   name), or an unstated scope. First resolve what the project answers (code, `PROJECT_CONTEXT.md`, the decisions
@@ -1454,10 +1472,9 @@ rules of this section.
 * `CODE-AGENT-005` **Ask before launching jobs that are long-running, expensive, or download large resources.**
   * *Why:* compute, storage and shared resources are limited and their use is the user's decision; a misconfigured
     long job can also occupy resources for hours before the error is visible.
-* `CODE-AGENT-006` **Do not create documents, summaries or example scripts beyond the documentation set of §2
-  (documentation set) unless asked.**
-* `CODE-AGENT-007` **When presenting edits to an existing file, show only the changed sections unless the file is
-  short.**
+* `CODE-AGENT-006` **Create documents, summaries or example scripts beyond those of §2 (documentation set) only on
+  request.**
+* `CODE-AGENT-007` **Show only the changed sections when presenting edits to an existing file, unless it is short.**
 
 ## 26. Related guidelines
 
@@ -1467,7 +1484,8 @@ vendor, adapt or find in disagreement with its guide.
 Available in the same repository; copy the ones relevant to the project:
 
 * `AGENTIC_GUIDELINES.md` — agent working discipline: scope, evidence, verification, claims, decisions, batches,
-  delegation, confidential material, handoffs, iteration. Copy it into every project developed with agents.
+  delegation, confidential material, handoffs, iteration. It builds on the rules of §25 (working process); copy it
+  into every project developed with agents.
 * `MANUSCRIPT_GUIDELINES.md` — manuscripts built on the project's analyses: traceability of figures, tables and
   numbers, claims, citations, pre-submission review, revisions, writing.
 * `STATISTICS_GUIDELINES.md` — experimental design, test choice, multiple testing, reporting.
