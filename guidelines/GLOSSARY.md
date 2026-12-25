@@ -1,6 +1,6 @@
 # Glossary
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.0.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.1.0 (2026-12-25)
 
 What the technical terms of these guides mean. It is written for readers who come from biology rather than software,
 and for agents and experienced readers who need the exact sense a guide gives a word. Copy it unmodified into
@@ -49,7 +49,8 @@ Terms are grouped by topic and sorted alphabetically within each group.
   (`CODE-PROJ-009`, `AGT-USER-004`).
 - **Handoff**: a file (`handoffs/CURRENT.md`, or one per line of work) that holds the changing state of the work so
   that the next session, another agent or a person can continue: what is in progress, what is blocked, the next step.
-  It is a dated snapshot, checked against the live state before use (`AGT-SESS-001` to `AGT-SESS-004`,
+  It is a dated snapshot, updated when that state changes for the next session (a decision, a merge or push, a job, the
+  end of a session) and checked against the live state before use (`AGT-SESS-001` to `AGT-SESS-004`,
   `AGT-EVID-005`).
 - **Ledger**: the record of a long batch, written as each unit finishes; it outranks memory when the work resumes
   (`AGT-BATCH-009`).
@@ -79,7 +80,11 @@ Terms are grouped by topic and sorted alphabetically within each group.
   analysis reproduces it (`AGT-CLAIM-005`, `MS-CLAIM-003`).
 - **Fresh context**: a session or subagent that starts without the history of the current one. Reviews use it, so
   that the reviewer does not share the author's assumptions (`AGT-CHAL-002`, `AGT-REV-001`).
-- **Proportionality**: scaling the effort spent on checks to the cost of being wrong (`AGT-PROP-001`).
+- **Proportionality**: scaling the effort spent on checks to the cost of being wrong, not to the budget or compute
+  left over (`AGT-PROP-001`, `AGT-PROP-003`).
+- **Real output**: the deliverable the goal names, made from the target data or a share of it. Tests on simulated
+  data, pilots, benchmarks and checking runs are not real output; a status report starts with it (`AGT-BATCH-004`,
+  `AGT-USER-003`).
 - **Review**: an independent reading of work before it is integrated, with findings stated so that they can be acted
   on (`AGT-REV-001`, `AGT-REV-002`).
 - **Session**: one continuous conversation with an agent. It ends, and whatever must outlive it goes to files
@@ -288,6 +293,9 @@ Terms are grouped by topic and sorted alphabetically within each group.
   as Nextflow or Snakemake runs them, tracks which are done and restarts the ones that failed (`CODE-PIPE-001`).
 - **Pipeline deviation, return condition**: a recorded departure from an established pipeline, with the condition
   under which the project returns to it (`CODE-PIPE-004`, `CODE-PIPE-005`).
+- **Provenance record (manuscript)**: the table (e.g. `paper/provenance.tsv`) that says where each number or fact of
+  a manuscript that is not generated comes from: a command, a file, a citation, or why a chosen setting is not a
+  result (`MS-TRACE-006`).
 - **Sidecar**: a small text file next to a figure or table (`<name>.source.txt`) naming the script, the run and the
   commit that produced it (`MS-TRACE-001`).
 - **Source data**: the values behind a figure or a supplementary table, published as an open file

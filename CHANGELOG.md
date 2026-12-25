@@ -7,6 +7,65 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (upstream source review of 2026-12)
+
+Carries over the content of #16 that the maintainer approved, onto the current guides.
+
+### AGENTIC_GUIDELINES.md [1.10.0]
+
+#### Added
+
+- `AGT-PROP-003` (§1, proportionality): spare budget, compute or model allowance is never a reason for an extra
+  review or checking layer; the stakes of the result decide.
+
+#### Changed
+
+- `AGT-USER-003` (§7): on computational work spanning sessions, decisions open with the goal, its deliverables and
+  their real output; a choice explainable only through the project's own machinery is not put to the user.
+- `AGT-BATCH-004` (§8): status reports open with the real output made since the last report and give the checking
+  effort beside the production effort.
+- `AGT-SESS-003` (§11): the handoff is updated at decisions, merges or pushes, job submissions or completions and
+  the end of a session, not after every edit, and kept to a few thousand words.
+- `AGT-INTENT-004` (§13): ask only what would change what gets built; process steps are the agent's calls; open
+  questions until the why is known, then named choices with their trade-offs and a recommendation. MINOR: the rule's
+  aim (one question at a time, open before closed) is kept.
+- `AGT-INTENT-006` (§13): when the user has handed the how over, say which approach will be used instead of asking;
+  approval of a design shown in a message counts as approval of the written design (`AGT-INTENT-009`).
+- `AGT-INSTR-004` (§16): test scenarios of an instruction are kept out of the folders agents load instructions from.
+- §0: superpowers reviewed at commit `22f0b46`.
+
+#### Note
+
+Upstream: shocklab/co-scientist-toolkit at `df6784a` and obra/superpowers at `22f0b46` (v7.0.2), as reviewed in #16.
+Declined by the maintainer: `AGT-LOOP-007` (checking outgrowing the work), `AGT-LOOP-008` (a fresh reader before
+large compute) and the `AGT-INTENT-002` and `AGT-INTENT-003` changes; the identifiers were never assigned. The
+co-scientist checking route, approved in content, is a MAJOR change to §5 and §15 and waits in `TODO.md` for its own
+round.
+
+### MANUSCRIPT_GUIDELINES.md [1.5.0]
+
+#### Added
+
+- `MS-TRACE-006` (§2, traceability): MUST keep a provenance record (e.g. `paper/provenance.tsv`) for every number and
+  fact that is not generated: a recomputing command, a file, a citation, or the reason a chosen setting is not a
+  result. A script that checks the text against it at the printed precision is recommended.
+
+#### Changed
+
+- `MS-CITE-003` (§4, citations): a claim check runs once on a finished draft; after corrections only the changed
+  claims are checked again.
+- §0: the skill `paper-provenance` added to the sources.
+
+### GLOSSARY.md [1.1.0]
+
+- New entries *Real output* and *Provenance record (manuscript)*; *Handoff* and *Proportionality* follow
+  `AGT-SESS-003` and `AGT-PROP-003`.
+
+### references
+
+- `SOURCE_REPOS.toml`: co-scientist-toolkit, superpowers and single-cell-best-practices reviewed up to 2026-12-02;
+  paths for `paper-provenance`, `library-search` and superpowers' moved pressure scenarios.
+
 ## 2026-12-25 (glossary)
 
 ### GLOSSARY.md [1.0.0]

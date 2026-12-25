@@ -42,6 +42,13 @@ would go; remove an item in the change that completes it.
   (`CODE-PROJ-*`) or of an ordered list (`ID-ORDER-*`), where a label may suit. The other 116 remain to be audited;
   some already state a requirement (`AGT-CHAL-004` *Hold positions on merit*), others name a topic (`BULK-EXPL-002`
   *PCA*, `SC-TRAJ-002` *Pseudotime*, `STAT-HIER-001` *Pseudoreplication*).
+- `AGENTIC_GUIDELINES.md` §5 (verification) and §15 (reviews), a MAJOR round (AGENTIC 2.0.0): adapt the checking route
+  of co-scientist-toolkit (`guidance/CLAUDE-starter.md` at `df6784a`), approved in content in the review of #16.
+  Compare each value with what is expected at the printed digits or a tolerance fixed in advance; loud failures; one
+  review by another model; no check of a check; and an order for findings (a silent change blocks, a loud failure is
+  fixed when met, an impossible input is noted). It narrows `AGT-VER-005` (deliberately corrupted inputs) to failures
+  a real run can meet, except for inputs from outside (downloads, uploads), and touches `AGT-VER-001`; review the
+  *Overrides* of projects that adapt either rule.
 - `recipes/common/build_gene_groups.py`: the shipped lists predate source snapshots and cannot be rebuilt offline.
   The next networked rebuild (`python -m recipes.common.build_gene_groups --overwrite`) writes the first snapshot under
   `build/gene_groups_sources/<date and time>`; archive it outside git (the HGNC response is about 19 MB, above the pre-commit

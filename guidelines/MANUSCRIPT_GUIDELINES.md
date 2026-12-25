@@ -1,6 +1,6 @@
 # Manuscript guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.4.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.5.0 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Page 2021]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Walters 2023†]`, point to
@@ -29,8 +29,8 @@ apply to a manuscript you are handling, including one received for review.
   (itself adapted from Dominik Lukeš's agents-for-reproducibility course), the *Writing* and *Research papers*
   sections of `guidance/CLAUDE-starter.md`, and the skills `paper-review` (whose review templates are adapted from
   Dominik Lukeš's paper-reviewer skill, MIT), `claim-fact-checker` (adapted from Dominik Lukeš's agent skills,
-  MIT), `reference-verifier` and `convergence-check`. They were rewritten as rules with identifiers, generalised
-  beyond one agent and platform, and linked to the other guides of this repository.
+  MIT), `reference-verifier`, `paper-provenance` and `convergence-check`. They were rewritten as rules with
+  identifiers, generalised beyond one agent and platform, and linked to the other guides of this repository.
 
 ## 1. Layout and inputs
 
@@ -97,6 +97,20 @@ submission or its supplementary material, or write the data and code availabilit
   every dataset used (with the release), and the code repository with the submitted tag or an archived release with
   a persistent identifier (e.g. a DOI). The statements match the sources recorded under `CODE-PROV-002` (how to
   obtain inputs).
+* `MS-TRACE-006` **MUST keep a provenance record for every number and fact that is not generated.** Each row of a
+  tracked table (e.g. `paper/provenance.tsv`) quotes the manuscript text that states the number or fact, the value as
+  printed, its kind and its source: a command that recomputes it from stored results, a results or data file that
+  holds it, a citation (with the location in the cited work), or, for a setting the authors chose (a 0.05 threshold,
+  a minimum of 10 counts per gene), the reason it is not a result. A computed result is typed rather than generated
+  (`MS-TRACE-002`) only with the reason recorded in its row. The row is added in the same edit as the text it covers.
+  * A script that compares every number in the text with its generated file or its row, at the printed precision,
+    is recommended; where the project has one, a section is finished when it passes.
+  * *Why:* the record says where each number came from without tracing the analysis again, and with the script it
+    makes `MS-TRACE-004` (regeneration before submission) cheap enough to run at every edit (`AGT-INSTR-006`). A
+    check can also show that a number presented as a result is a constant: the Co-Scientist toolkit's check alters
+    each declared source in a scratch copy and fails when a printed decimal does not change.
+  * *Trade-off:* a row per number and fact is clerical work; it is smaller than tracing the numbers of a finished
+    draft after a reviewer asks where one came from.
 * `MS-TRACE-007` **The data behind figures and supplementary tables are published as open, machine-readable files,
   never only inside a PDF.** Each quantitative figure has a source-data file with the plotted values or summaries
   and the identifiers needed to reuse them, and each supplementary table its own file, in TSV, CSV or Parquet with
@@ -156,7 +170,8 @@ a cited paper.
   support. For load-bearing claims, read the cited passage in the cited work's text (not its abstract;
   `AGT-EVID-004`, primary sources) and classify the citation: supported, supported only through a secondary source,
   unsupported, contradicted, misattributed (the cited work does not say it), or a quotation that is not verbatim.
-  Check long lists one claim per fresh context (`AGT-DEL-005`).
+  Check long lists one claim per fresh context (`AGT-DEL-005`). Run such a check once on a finished draft; after
+  the corrections are applied, check only the claims that changed.
   * *Why:* in a meta-analysis of medical journal articles, about a quarter of quotations of cited work contained an
     error, and about one in eight a major one [Jergas 2015†].
   * *Trade-off:* reading the cited passage for every claim is expensive; scale it to the load-bearing claims of
