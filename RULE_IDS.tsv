@@ -171,7 +171,7 @@ BULK-TX-002	active	RNASEQ_BULK_GUIDELINES.md	DTE and DTU use inferential replica
 CODE-AGENT-001	active	CODING_GUIDELINES.md	Ask before assuming when a request admits more than one reading that changes the result
 CODE-AGENT-002	active	CODING_GUIDELINES.md	State important assumptions explicitly rather than silently choosing defaults
 CODE-AGENT-003	active	CODING_GUIDELINES.md	MUST NOT fabricate results, numbers, citations, accessions or tool outputs.
-CODE-AGENT-004	active	CODING_GUIDELINES.md	MUST NOT delete or overwrite data, results or user files without explicit confirmation.
+CODE-AGENT-004	active	CODING_GUIDELINES.md	MUST NOT delete or overwrite data or results, or user files outside the requested edit, without explicit confirmation.
 CODE-AGENT-005	active	CODING_GUIDELINES.md	Ask before launching jobs that are long-running, expensive, or download large resources.
 CODE-AGENT-006	active	CODING_GUIDELINES.md	Do not create documents, summaries or example scripts beyond the documentation set of §2 (documentation set) unless asked.
 CODE-AGENT-007	active	CODING_GUIDELINES.md	When presenting edits to an existing file, show only the changed sections unless the file is short.
@@ -183,7 +183,7 @@ CODE-CHG-005	active	CODING_GUIDELINES.md	If a broader refactor would materially 
 CODE-CHG-006	active	CODING_GUIDELINES.md	If you notice an unrelated bug, report it; do not fix it in the same change.
 CODE-CONF-001	active	CODING_GUIDELINES.md	The repository MUST be runnable from a fresh clone
 CODE-CONF-002	active	CODING_GUIDELINES.md	Library code MUST NOT contain absolute or machine-specific paths.
-CODE-CONF-003	active	CODING_GUIDELINES.md	In project scripts and applications, resolve the project root by locating pyproject.toml upwards from the calling file
+CODE-CONF-003	active	CODING_GUIDELINES.md	In project scripts and applications, locate the project root from the calling file upwards: pyproject.toml, or PROJECT_CONTEXT.md in a project without one
 CODE-CONF-004	active	CODING_GUIDELINES.md	Inputs that must live outside the repository (large data) are linked into data/ and their origin is documented as in §13 (data provenance).
 CODE-CONF-005	active	CODING_GUIDELINES.md	Executable scripts put their logic in a main() function guarded by if __name__ == "__main__":; importing a script MUST NOT run work.
 CODE-CONF-006	active	CODING_GUIDELINES.md	Command-line drivers use argparse (or typer if already a dependency), provide --help, and expose every analysis parameter that a user may need to change.
@@ -353,7 +353,7 @@ CODE-REPRO-001	active	CODING_GUIDELINES.md	Expose random seeds as parameters and
 CODE-REPRO-002	active	CODING_GUIDELINES.md	Results MUST NOT depend on the number of workers, parallel execution order, filesystem listing order or iteration order of unordered collections.
 CODE-REPRO-003	active	CODING_GUIDELINES.md	Document operations whose results may vary across runs or environments.
 CODE-REPRO-004	active	CODING_GUIDELINES.md	Keep the environment lockfile (see §3, environment) current.
-CODE-REPRO-005	active	CODING_GUIDELINES.md	Discrete results MUST be identical across thread counts and CPUs.
+CODE-REPRO-005	active	CODING_GUIDELINES.md	Discrete results MUST NOT depend on the thread count.
 CODE-REPRO-006	active	CODING_GUIDELINES.md	Declare the re-entry points.
 CODE-ROB-001	active	CODING_GUIDELINES.md	Validate important inputs and fail early with error messages that precisely match the failing condition
 CODE-ROB-002	active	CODING_GUIDELINES.md	MUST NOT use assert to validate inputs or enforce program logic
@@ -385,10 +385,10 @@ CODE-USE-001	active	CODING_GUIDELINES.md	This file is project-agnostic. Copy it 
 CODE-USE-002	active	CODING_GUIDELINES.md	Everything specific to a project (stack details, layout, vocabulary, data invariants, conventions, interfaces, decisions) goes into PROJECT_CONTEXT.md
 CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to adapt it to a project.
 CODE-USE-004	active	CODING_GUIDELINES.md	When this file and PROJECT_CONTEXT.md conflict, PROJECT_CONTEXT.md wins only for rules it explicitly lists under Overrides.
-CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are copied alongside this file when relevant to the project
-CODE-USE-006	active	CODING_GUIDELINES.md	Precedence between guidelines
+CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, single-cell, RNA-seq, …) are copied alongside this file when relevant to the project
+CODE-USE-006	active	CODING_GUIDELINES.md	Resolve conflicts between guidelines in a fixed order
 CODE-USE-007	active	CODING_GUIDELINES.md	Version each guideline file by whether overrides written against the previous version still apply, and record every change in CHANGELOG.md.
-CODE-USE-008	active	CODING_GUIDELINES.md	Rule identifiers.
+CODE-USE-008	active	CODING_GUIDELINES.md	Every rule carries a stable identifier
 CODE-USE-009	active	CODING_GUIDELINES.md	Write every guide in the routing format, and have agents read the tiers generated from it rather than whole guides.
 CODE-VAL-001	active	CODING_GUIDELINES.md	After modifying code, run the most relevant tests and static checks
 CODE-VAL-002	active	CODING_GUIDELINES.md	MUST NOT claim that tests or checks passed unless they were actually run
@@ -440,7 +440,7 @@ DECON-VAL-004	active	DECONVOLUTION_GUIDELINES.md	Report uncertainty, QC-flag ano
 DECON-VAL-005	active	DECONVOLUTION_GUIDELINES.md	Stability and perturbation analysis (LODO × bulk-noise / seeds)
 DECON-VAL-006	active	DECONVOLUTION_GUIDELINES.md	Distinguish estimator stability from target identifiability under incomplete references.
 HPC-AGENT-001	active	HPC_GUIDELINES.md	MUST NOT run computations on login nodes.
-HPC-AGENT-002	active	HPC_GUIDELINES.md	MUST ask before
+HPC-AGENT-002	active	HPC_GUIDELINES.md	MUST ask before large submissions, before using an unlisted partition or QoS, and before deleting or overwriting anything in WORK or ARCHIVE
 HPC-AGENT-003	active	HPC_GUIDELINES.md	Cancel only own jobs, by job ID
 HPC-AGENT-004	active	HPC_GUIDELINES.md	Check quotas (size and file count) before jobs that create large outputs, and report usage when it exceeds about 80% of a quota.
 HPC-AGENT-005	active	HPC_GUIDELINES.md	Report job IDs, the expected run time and how to monitor them (squeue, sacct) after submitting.
@@ -482,7 +482,7 @@ HPC-STOR-001	active	HPC_GUIDELINES.md	Every project has the same relative path o
 HPC-STOR-002	active	HPC_GUIDELINES.md	Fixed subdirectories inside each role root
 HPC-STOR-003	active	HPC_GUIDELINES.md	Code finds the roles through variables, never through absolute paths
 HPC-STOR-004	active	HPC_GUIDELINES.md	The repository exposes the roles as gitignored symbolic links
-HPC-STOR-005	active	HPC_GUIDELINES.md	Code, environments and caches never go to CODE beyond source and configuration.
+HPC-STOR-005	active	HPC_GUIDELINES.md	CODE holds the repository only: environments, caches and job output never go there.
 HPC-WF-001	active	HPC_GUIDELINES.md	Nextflow, Snakemake or similar submit each step as a job
 HPC-WF-002	active	HPC_GUIDELINES.md	Work directory, caches and outputs in WORK
 HPC-WF-003	active	HPC_GUIDELINES.md	Pin pipeline and engine versions
@@ -793,9 +793,9 @@ MS-REV-003	active	MANUSCRIPT_GUIDELINES.md	Review against the venue's current cr
 MS-REV-004	active	MANUSCRIPT_GUIDELINES.md	MUST NOT apply review changes without the author's approval of each item.
 MS-REV-005	active	MANUSCRIPT_GUIDELINES.md	After applying changes, verify them
 MS-TRACE-001	active	MANUSCRIPT_GUIDELINES.md	Every figure and table is produced by a script from an explicit run
-MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number in the text comes from a generated file.
+MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number the analysis computes comes from a generated file.
 MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Figure and table scripts MUST fail when given a superseded run
-MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every figure, table and number from a clean checkout
+MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every generated figure, table and number from a clean checkout
 MS-TRACE-005	active	MANUSCRIPT_GUIDELINES.md	Data and code availability statements name what a reader needs to obtain them
 MS-TRACE-006	active	MANUSCRIPT_GUIDELINES.md	MUST keep a provenance record for every number and fact that is not generated.
 MS-TRACE-007	active	MANUSCRIPT_GUIDELINES.md	The data behind figures and supplementary tables are published as open, machine-readable files, never only inside a PDF.
@@ -816,7 +816,7 @@ SC-CCC-004	active	SCRNASEQ_GUIDELINES.md	Results are hypotheses
 SC-CLUST-001	active	SCRNASEQ_GUIDELINES.md	Cluster with Leiden on the neighbour graph
 SC-CLUST-002	active	SCRNASEQ_GUIDELINES.md	Choose the resolution by stability
 SC-CLUST-003	active	SCRNASEQ_GUIDELINES.md	Record resolution, PCs, number of neighbours, random seed and stability values.
-SC-CLUST-004	active	SCRNASEQ_GUIDELINES.md	Clusterings that drive decisions MUST be identical across thread counts and CPUs.
+SC-CLUST-004	active	SCRNASEQ_GUIDELINES.md	Clusterings that drive decisions MUST NOT depend on the thread count.
 SC-CLUST-005	active	SCRNASEQ_GUIDELINES.md	Store decisions keyed by cluster label with a fingerprint of the clustering.
 SC-DA-001	active	SCRNASEQ_GUIDELINES.md	Count cells per sample and cell type, with explicit zeros
 SC-DA-002	active	SCRNASEQ_GUIDELINES.md	Account for compositionality

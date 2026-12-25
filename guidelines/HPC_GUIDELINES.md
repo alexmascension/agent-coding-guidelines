@@ -1,11 +1,12 @@
 # HPC guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.11.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.12.0 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Bonfield 2022]` point to `OMICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a project).
 > Each rule is followed by its rationale: ***Why***
-> (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they apply.
+> (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (situations the rule does not cover; after a MUST rule
+> they are outside its scope, not exceptions to it), where they apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `HPC-STOR-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 
@@ -25,8 +26,9 @@ project, or need the facts of one cluster: mount points, quotas, partitions, QoS
 
 ## 1. Storage roles and layout
 
-*Read when:* you create a project's directories on a cluster, decide where code, data, results, logs, environments or
-caches go, write paths in code or site files, or run the storage setup script.
+*Read when:* you create a project's directories on a cluster, decide where code, data, results, logs, environments,
+caches or exploratory work (`_research/`, `_sandbox/`) go, write paths in code or site files, or run the storage
+setup script.
 
 * `HPC-STOR-001` **Every project has the same relative path on every storage area**: `<root>/$USER/<repo>`, where `<repo>` is the
   repository name and `<root>` is the mount point of each role. Roles:
@@ -63,8 +65,8 @@ caches go, write paths in code or site files, or run the storage setup script.
     filesystems visible with `ls -l`.
   * `workspace project check` reports a missing link or one that points elsewhere when `PROJECT_WORK` is outside
     the clone.
-* `HPC-STOR-005` **Code, environments and caches never go to `CODE` beyond source and configuration.** Conda environments, pip
-  and container caches, Nextflow work directories and job output go to `WORK`.
+* `HPC-STOR-005` **`CODE` holds the repository only: environments, caches and job output never go there.** Conda
+  environments, pip and container caches, Nextflow work directories and job output go to `WORK`.
   * *Why:* home areas have small quotas and file-count limits; one conda environment holds tens of thousands of
     files.
 
@@ -304,7 +306,8 @@ read the same large input.
   * *Why:* a result on a shared cluster depends on the code, the environment and the node it ran on; without the
     manifest none of them can be reconstructed after the scratch area is cleaned.
 * `HPC-PROV-002` **Runs are named `YYYYMMDD_<descriptor>` as in `CODE-PROV-003`**; the same name is used in
-  `WORK/results/` and in `ARCHIVE/results/`. The commit goes into the manifest, not into the name.
+  `WORK/results/` and in `ARCHIVE/results/`. The commit goes into the manifest, not into the name. A project that
+  versions its results with DVC uses the stable paths of `CODE-EXP-003` instead.
 
 ## 8. Agents on shared clusters
 
@@ -314,9 +317,10 @@ overwrite cluster data, check quotas, or report submitted jobs.
 * `HPC-AGENT-001` **MUST NOT run computations on login nodes.** Inspect files, edit, submit, and run light commands only; anything
   that uses noticeable CPU, memory or I/O for more than a few seconds goes into a job. Centres terminate such
   processes and may suspend the account.
-* `HPC-AGENT-002` **MUST ask before** submitting more than a handful of jobs or any job array larger than the project's agreed
-  threshold, before using a partition or QoS not listed in `PROJECT_CONTEXT.md`, and before deleting or
-  overwriting anything in `WORK` or `ARCHIVE` (`CODE-AGENT-004`).
+* `HPC-AGENT-002` **MUST ask before large submissions, before using an unlisted partition or QoS, and before
+  deleting or overwriting anything in `WORK` or `ARCHIVE`** (`CODE-AGENT-004`). A submission is large when it holds
+  more than a handful of jobs or a job array larger than the project's agreed threshold; the listed partitions and
+  QoS are those in `PROJECT_CONTEXT.md`.
 * `HPC-AGENT-003` **Cancel only own jobs, by job ID**; never `scancel -u $USER` without confirmation.
 * `HPC-AGENT-004` **Check quotas (size and file count) before jobs that create large outputs, and report usage when it
   exceeds about 80% of a quota.**
