@@ -152,18 +152,14 @@ def _context_sections(text: str) -> list[Finding]:
         if position is None:
             continue
         if number != position or position < last:
-            belongs = (
-                f"'{number}. {CONTEXT_SECTIONS[number - 1]}' belongs"
-                if 1 <= number <= len(CONTEXT_SECTIONS)
-                else f"section {position} belongs"
-            )
-            findings.append(
-                _error(
-                    "CODE-PROJ-016",
-                    CONTEXT,
-                    f"sections out of order: '{number}. {title}' stands where {belongs}",
-                )
-            )
+            if number == position:  # right number, wrong place
+                where = f"comes after '{last}. {CONTEXT_SECTIONS[last - 1]}'"
+            elif 1 <= number <= len(CONTEXT_SECTIONS):
+                where = f"stands where '{number}. {CONTEXT_SECTIONS[number - 1]}' belongs"
+            else:
+                where = f"stands where section {position} belongs"
+            message = f"sections out of order: '{number}. {title}' {where}"
+            findings.append(_error("CODE-PROJ-016", CONTEXT, message))
             break
         last = position
     for k, (start, number, title) in enumerate(heads):

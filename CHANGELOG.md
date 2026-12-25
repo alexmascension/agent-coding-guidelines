@@ -102,7 +102,8 @@ identifiers.
 
 #### Changed
 
-- *Exploratory result* stays exploratory when its code is adopted; *Real output* includes a benchmark asked for.
+- *Exploratory result* stays exploratory when its code is adopted; *Real output* includes a benchmark the user asked
+  for as the result.
 - *Sidecar* under DVC; the *Values file* holds the generated numbers.
 
 ### SCRNASEQ_GUIDELINES.md [6.2.0]
@@ -156,9 +157,10 @@ Fixes found by the integrity review of the series #40–#50, each with a test th
 - `workspace`: `runs key`; `runs supersede --no-replacement`, refusing superseded replacements; `runs bundle
   --with-source`; reserved `RUN_ID` and `OVERWRITE`; no registry writes from a cluster job; patch exclusions for
   tracked files and an apply check at sealing that names why a patch cannot restore the code; patches capture
-  any file name and a project in a subfolder of its repository, measure deleted files at the commit, and match
-  `secret` and `credential` as whole words only (`secretome` is not a secret); deposits leave out only the
-  recorded patches, not other files under `source/`; `project check` requires `routing/CORE.md` and
+  any file name and a project in a subfolder of its repository (changes outside it listed as not copied), ignore
+  the user's diff settings, measure deleted files at the commit, and no longer take `secretome`, `secreted` or
+  `secretion` for secrets; a clean rerun removes the writer's earlier patch; deposits leave out only the recorded
+  patches, not other files under `source/`; `project check` requires `routing/CORE.md` and
   `ROUTER.md`, warns on a missing `GLOSSARY.md`, and checks each section's number and title together, whether
   or not another section is missing.
 - `setup_storage.sh`: on a local site, checks that `conda/` and `cache/` are ignored.
@@ -167,7 +169,7 @@ Fixes found by the integrity review of the series #40–#50, each with a test th
 
 - `build_core.py`: only the leading identifiers of an *Overrides* entry are overridden (one, or several listed
   before the colon), with a warning for entries in the old format; a `rule:` of the `pipeline_deviations` block
-  is still marked, and an unindented continuation line stays part of its item; the size in each header measures
+  is still marked (other code blocks are not read), and an unindented continuation line stays part of its item; the size in each header measures
   the whole generated file.
 - `README.md`: a MAJOR version may retire rules or change their meaning; identifiers are never reassigned.
 

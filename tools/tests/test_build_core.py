@@ -288,6 +288,13 @@ def test_listed_identifiers_deviation_blocks_and_lazy_continuations(tmp_path):
         "EX-QUANT-001",
     }
     assert old_format == []  # the unindented line continues the item above it
+    fenced = (
+        "# Project\n\n## Overrides\n\n- `EX-DATA-001`: x.\n"
+        "```yaml\nlinters:\n  - rule: EX-LINT-001\n```\n"
+        "EX-OLD-005 is retired.\n\n## Decisions log\n\nNone.\n"
+    )
+    found, _ = override_entries(fenced)
+    assert found == {"EX-DATA-001", "EX-OLD-005"}  # not a deviations block; fence ends the item
 
 
 def test_header_measures_the_whole_file(tmp_path):

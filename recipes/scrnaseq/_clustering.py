@@ -105,7 +105,7 @@ def leiden_labels(
         Random seed for the neighbour search and Leiden.
     knn : {"approximate", "tree"}
         ``approximate``: scanpy's default search (exploration); ``tree``: ``tree_knn_distances``,
-        the same partition for any thread count and CPU (``SC-CLUST-004``).
+        the same partition at any thread count (``SC-CLUST-004``).
 
     Returns
     -------
