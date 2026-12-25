@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.16.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.17.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -137,7 +137,12 @@ point those files describe.
   `FIGURE_GUIDELINES.md`, `RNASEQ_BULK_GUIDELINES.md`, …), handoff files in `handoffs/` (`AGENTIC_GUIDELINES.md`
   §11, sessions and handoffs), the manuscript and its claims table in `paper/` (`MANUSCRIPT_GUIDELINES.md` §1,
   layout and inputs), and, for repositories that are published, `LICENSE`, `CITATION.cff` and
-  `CHANGELOG.md`.
+  `CHANGELOG.md`. A repository shared with collaborators or the public also has `CONTRIBUTING.md` (setting up the
+  environment, checking the installation, the checks that must pass, how to propose changes, what must not be
+  shared) and a contact in `README.md`.
+  * Pending work lives in one inventory, declared in `PROJECT_CONTEXT.md` §3: `TODO.md` or the issues of the same
+    repository by default, or an external tracker or logbook when the user keeps one. Handoffs, notes and code
+    comments link to it instead of copying it (`CODE-DOC-009`).
 
 * `CODE-PROJ-014` **Multi-stage analyses with checkpoints MAY isolate each stage in a numbered folder with a `CONTEXT.md` contract.**
   For repeatable multi-stage pipelines (e.g. `stages/01_qc/`, `stages/02_integration/`), each stage folder MAY hold
@@ -530,7 +535,8 @@ cross-references; write rules with their rationale; or change code that existing
   request`, `changed after review`, `previously we used X`). Write the reason itself
   (`# Merge hits closer than MERGE_HITS_BP: aligners split one copy at short indels`).
   Decision history belongs only in the decisions log.
-* `CODE-DOC-008` **MUST NOT leave commented-out code; version control keeps old code.**
+* `CODE-DOC-008` **MUST NOT leave commented-out code; version control keeps old code.** To switch behaviour, use a
+  parameter or a branch, never lines commented in and out.
 * `CODE-DOC-009` **`TODO` comments use the format `# TODO: <issue or link> - <description>` and are reported to
   the user when created.**
 * `CODE-DOC-010` **Documents that define rules (guidelines, `PROJECT_CONTEXT.md`) give each non-obvious rule its
@@ -1001,7 +1007,8 @@ external data into `data/`, or are about to store a secret, token or credential.
 * `CODE-CONF-005` **Executable scripts put their logic in a `main()` function guarded by
   `if __name__ == "__main__":`; importing a script MUST NOT run work.**
 * `CODE-CONF-006` **Command-line drivers use `argparse` (or `typer` if already a dependency), provide `--help`, and
-  expose every analysis parameter that a user may need to change.**
+  expose every analysis parameter that a user may need to change.** The help, or the header of the script, shows at
+  least one complete invocation and typical values of the main parameters.
 * `CODE-CONF-007` **MUST NOT store secrets, tokens or credentials in code, configuration files or notebooks.**
   * Keep credentials in one folder of the user, outside every repository and readable only by the user (default
     `~/.config/credentials/`, mode 700; another path is declared in `PROJECT_CONTEXT.md` §3). Each project refers
@@ -1229,6 +1236,8 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   `%load_ext autoreload` / `%autoreload 2`.**
 * `CODE-NB-003` **Figures go to `results/<run>/figures/<analysis-id>_<name>.svg` (vector by default) and follow
   `FIGURE_GUIDELINES.md` when present.** Use a stable analysis ID across moves. Preserve existing published paths.
+  Name a figure or table by its content, never by its position in a manuscript (`fig3a.svg`); editorial names belong
+  to the submission package only (`MS-TRACE-007`).
 * `CODE-NB-004` **Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.**
 * `CODE-NB-005` **Notebooks are excluded from ruff and exempt from the docstring rules.**
 

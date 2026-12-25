@@ -1,6 +1,6 @@
 # Manuscript guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.3.1 (2026-12-06)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.4.0 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys such as
 > `[Page 2021]` point to `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Walters 2023†]`, point to
@@ -60,12 +60,14 @@ co-authors who use a word processor, or name groups, conditions or cell types in
 ## 2. Traceability of results
 
 *Read when:* you make or update a figure, table or number in a manuscript, supersede a run it uses, prepare a
-submission, or write the data and code availability statements.
+submission or its supplementary material, or write the data and code availability statements.
 
 * `MS-TRACE-001` **Every figure and table is produced by a script from an explicit run**, never from "the latest"
   results and never edited by hand. The script takes the run directory as an argument and writes, next to the
   output, a sidecar `<name>.source.txt` naming the script, the run directory (`CODE-PROV-003`, run provenance) and
   the commit.
+  * Outputs are named by content (`umap_celltypes.svg`), never by their position in the manuscript (`fig3a.svg`),
+    which changes with every revision; editorial names appear only in the submission package (`MS-TRACE-007`).
   * *Why:* two runs of the same script on different results produce figures that look the same; without the
     sidecar no one can say which run a submitted figure shows.
   * *Deviate when:* the final multi-panel layout is composed by hand. The scripted panels remain the source; the
@@ -95,6 +97,14 @@ submission, or write the data and code availability statements.
   every dataset used (with the release), and the code repository with the submitted tag or an archived release with
   a persistent identifier (e.g. a DOI). The statements match the sources recorded under `CODE-PROV-002` (how to
   obtain inputs).
+* `MS-TRACE-007` **The data behind figures and supplementary tables are published as open, machine-readable files,
+  never only inside a PDF.** Each quantitative figure has a source-data file with the plotted values or summaries
+  and the identifiers needed to reuse them, and each supplementary table its own file, in TSV, CSV or Parquet with
+  its dictionary (`CODE-DATA-011`). Supplementary code and commands go as source files. Files are named by content
+  (`CODE-NB-003`); a manifest maps them to the editorial numbers of the submission.
+  * *Why:* data extracted from a PDF are retyped or scraped, and reuse stops at what the reader can copy by hand.
+  * *Deviate when:* controlled-access or personal data: publish what the access terms allow and say where the rest
+    can be requested (`MS-TRACE-005`).
 
 ## 3. Claims
 

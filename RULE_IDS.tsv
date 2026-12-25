@@ -796,6 +796,7 @@ MS-TRACE-002	active	MANUSCRIPT_GUIDELINES.md	Every number in the text comes from
 MS-TRACE-003	active	MANUSCRIPT_GUIDELINES.md	Figure and table scripts MUST fail when given a superseded run
 MS-TRACE-004	active	MANUSCRIPT_GUIDELINES.md	Before each submission, regenerate every figure, table and number from a clean checkout
 MS-TRACE-005	active	MANUSCRIPT_GUIDELINES.md	Data and code availability statements name what a reader needs to obtain them
+MS-TRACE-007	active	MANUSCRIPT_GUIDELINES.md	The data behind figures and supplementary tables are published as open, machine-readable files, never only inside a PDF.
 MS-WRITE-001	active	MANUSCRIPT_GUIDELINES.md	Say what is computed and what it gives.
 MS-WRITE-002	active	MANUSCRIPT_GUIDELINES.md	Write for the reader who acts on the text.
 MS-WRITE-003	active	MANUSCRIPT_GUIDELINES.md	Text drafted or revised by an AI is the authors' responsibility

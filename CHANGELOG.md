@@ -7,6 +7,23 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (collaboration and publication)
+
+### CODING_GUIDELINES.md [4.17.0]
+
+- `CODE-PROJ-013`: `CONTRIBUTING.md` and a contact for shared or public repositories; one inventory of pending work
+  declared in `PROJECT_CONTEXT.md`, in the repository by default or external when the user keeps one.
+- `CODE-NB-003`: figures and tables are named by content, never by manuscript position.
+- `CODE-CONF-006`: the help shows an invocation and typical parameter values.
+- `CODE-DOC-008`: behaviour is switched with a parameter or a branch, not by commenting lines.
+
+### MANUSCRIPT_GUIDELINES.md [1.4.0]
+
+- New `MS-TRACE-007`: source data of figures and supplementary tables as open, machine-readable files with their
+  dictionary; a manifest maps content names to editorial numbers. `MS-TRACE-006` stays free for the provenance rule
+  of #16.
+- `MS-TRACE-001`: outputs are named by content, not by position in the manuscript.
+
 ## 2026-12-25 (data preparation, dictionaries and dependency checks)
 
 ### CODING_GUIDELINES.md [4.16.0]
