@@ -7,6 +7,33 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (navigation and core from the integrity review)
+
+Shorter reads for agents: subheadings that the routers can index, and shorter core rules with the same meaning.
+
+### CODING_GUIDELINES.md [4.21.0]
+
+#### Changed
+
+- §13 and §22: eight `###` subheadings (exploratory work and DVC; raw inputs and files in Git; run outputs,
+  sealing, replacement and recovery; backups and manual decisions; notebook structure, parameters and figures;
+  execution checks and choice of format; numbering and the README route; handover, heavy notebooks and executed
+  HTML). No rule moves; the router now gives line ranges for each, so a lookup of the sealing rules reads about
+  1,600 tokens of §13 instead of the whole section.
+- `CODE-USE-009` (§0): the cold walk counts two index lookups and one read, and its ~8,000-token budget includes
+  the guide's router; *Why* explains why two indices apply the one-step selection of the cited work.
+- `CODE-USE-003`, `CODE-USE-004`, `CODE-EXP-001`, `CODE-AGENT-006`, `CODE-AGENT-007`, `CODE-IFACE-003`: shorter
+  wording, same requirements; the reason of `CODE-USE-003` moves to *Why*, out of `CORE.md`.
+- §25: its opening sentence moves to the `AGENTIC_GUIDELINES.md` entry of §26, out of `CORE.md`.
+
+### AGENTIC_GUIDELINES.md [1.11.1]
+
+- `AGT-PROP-003`, `AGT-EVID-001`, `AGT-VER-003`, `AGT-VER-006`: shorter wording, same requirements.
+
+#### Note
+
+`CORE.md` goes from about 2,070 to 1,930 tokens (2,010 before the coherence fixes, which added to it).
+
 ## 2026-12-25 (coherence fixes from the integrity review)
 
 Contradictions between rules found by the integrity review of the series #40–#50, settled without changing

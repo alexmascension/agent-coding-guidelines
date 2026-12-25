@@ -76,7 +76,7 @@ AGT-PRIV-003	active	AGENTIC_GUIDELINES.md	MUST NOT send a manuscript, grant appl
 AGT-PRIV-004	active	AGENTIC_GUIDELINES.md	SHOULD NOT send the full text of a subscription paper to an AI service.
 AGT-PROP-001	active	AGENTIC_GUIDELINES.md	Scale the rigour of this guide to the cost of being wrong.
 AGT-PROP-002	active	AGENTIC_GUIDELINES.md	Within a task, spend the effort where the risk is
-AGT-PROP-003	active	AGENTIC_GUIDELINES.md	Spare capacity is not a reason to check more.
+AGT-PROP-003	active	AGENTIC_GUIDELINES.md	Spare budget, compute or model allowance never justifies more checks.
 AGT-REP-001	active	AGENTIC_GUIDELINES.md	Handoff files:
 AGT-REP-002	active	AGENTIC_GUIDELINES.md	Batch authorisations:
 AGT-REP-003	active	AGENTIC_GUIDELINES.md	Excluded material:
@@ -108,10 +108,10 @@ AGT-USER-004	active	AGENTIC_GUIDELINES.md	Record each substantive decision in th
 AGT-USER-005	active	AGENTIC_GUIDELINES.md	Turn a correction into a rule at the narrowest scope where it applies.
 AGT-VER-001	active	AGENTIC_GUIDELINES.md	Verify against the intended outcome, not against a rule written to stand for it.
 AGT-VER-002	active	AGENTIC_GUIDELINES.md	A finished process is not a result.
-AGT-VER-003	active	AGENTIC_GUIDELINES.md	MUST NOT loosen an acceptance criterion, expected value or test to obtain a pass.
+AGT-VER-003	active	AGENTIC_GUIDELINES.md	MUST NOT loosen acceptance criteria, expected values or tests to obtain a pass.
 AGT-VER-004	active	AGENTIC_GUIDELINES.md	Before fixing a discrepancy, read the underlying material to choose the reference point.
 AGT-VER-005	active	AGENTIC_GUIDELINES.md	Test that the workflow refuses bad input
-AGT-VER-006	active	AGENTIC_GUIDELINES.md	Every claim of progress or completion maps to an observation made in this session
+AGT-VER-006	active	AGENTIC_GUIDELINES.md	Back every claim of progress or completion with an observation made in this session
 AGT-VER-007	active	AGENTIC_GUIDELINES.md	Run the check that proves a statement about the work before making it.
 AGT-VER-008	active	AGENTIC_GUIDELINES.md	Check completion against the request, item by item.
 AGT-VER-009	active	AGENTIC_GUIDELINES.md	A check proves the state it ran on.
@@ -173,8 +173,8 @@ CODE-AGENT-002	active	CODING_GUIDELINES.md	State important assumptions explicitl
 CODE-AGENT-003	active	CODING_GUIDELINES.md	MUST NOT fabricate results, numbers, citations, accessions or tool outputs.
 CODE-AGENT-004	active	CODING_GUIDELINES.md	MUST NOT delete or overwrite data or results, or user files outside the requested edit, without explicit confirmation.
 CODE-AGENT-005	active	CODING_GUIDELINES.md	Ask before launching jobs that are long-running, expensive, or download large resources.
-CODE-AGENT-006	active	CODING_GUIDELINES.md	Do not create documents, summaries or example scripts beyond the documentation set of §2 (documentation set) unless asked.
-CODE-AGENT-007	active	CODING_GUIDELINES.md	When presenting edits to an existing file, show only the changed sections unless the file is short.
+CODE-AGENT-006	active	CODING_GUIDELINES.md	Create documents, summaries or example scripts beyond the documentation set (§2) only on request.
+CODE-AGENT-007	active	CODING_GUIDELINES.md	Show only changed sections when presenting edits, unless the file is short.
 CODE-CHG-001	active	CODING_GUIDELINES.md	Preserve existing behaviour and interfaces unless the requested change requires otherwise.
 CODE-CHG-002	active	CODING_GUIDELINES.md	Make the smallest coherent change that fully solves the requested problem.
 CODE-CHG-003	active	CODING_GUIDELINES.md	MUST NOT refactor or rewrite unrelated code while implementing a feature or bug fix.
@@ -249,7 +249,7 @@ CODE-EXT-004	active	CODING_GUIDELINES.md	Capture stderr and include its tail in 
 CODE-EXT-005	active	CODING_GUIDELINES.md	Parse tool outputs in dedicated parser functions that convert to internal conventions (see §11, coordinate convention) and return typed tables.
 CODE-IFACE-001	active	CODING_GUIDELINES.md	Treat public APIs, documented output schemas, filenames, column names and serialized formats as interfaces.
 CODE-IFACE-002	active	CODING_GUIDELINES.md	MUST NOT rename, remove or change the semantics of an interface unless the task requires it.
-CODE-IFACE-003	active	CODING_GUIDELINES.md	Record when a change to an output-defining rule makes previous outputs stale.
+CODE-IFACE-003	active	CODING_GUIDELINES.md	When a rule defining an output changes (filter, threshold, classification rule, key), say that previous outputs are stale and record it in the decisions log.
 CODE-IFACE-004	active	CODING_GUIDELINES.md	Code shared across repositories is imported from its home package, never copied.
 CODE-LANG-001	active	CODING_GUIDELINES.md	Python 3.12+ is the default language.
 CODE-LANG-002	active	CODING_GUIDELINES.md	Prefer a maintained Python implementation of an established method over calling R or another language.
@@ -383,8 +383,8 @@ CODE-TYPE-002	active	CODING_GUIDELINES.md	Use built-in generics (list[str], dict
 CODE-TYPE-003	active	CODING_GUIDELINES.md	Do not add annotations that reduce readability or that cannot express the type meaningfully.
 CODE-USE-001	active	CODING_GUIDELINES.md	This file is project-agnostic. Copy it verbatim into the folder guidelines/ at the root of every project
 CODE-USE-002	active	CODING_GUIDELINES.md	Everything specific to a project (stack details, layout, vocabulary, data invariants, conventions, interfaces, decisions) goes into PROJECT_CONTEXT.md
-CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to adapt it to a project.
-CODE-USE-004	active	CODING_GUIDELINES.md	When this file and PROJECT_CONTEXT.md conflict, PROJECT_CONTEXT.md wins only for rules it explicitly lists under Overrides.
+CODE-USE-003	active	CODING_GUIDELINES.md	Do not edit the copy of this file to adapt it to a project; record adaptations in the Overrides section of PROJECT_CONTEXT.md.
+CODE-USE-004	active	CODING_GUIDELINES.md	PROJECT_CONTEXT.md takes precedence over this guide only for rules explicitly listed under Overrides.
 CODE-USE-005	active	CODING_GUIDELINES.md	Domain guidelines from the same repository (statistics, single-cell, RNA-seq, …) are copied alongside this file when relevant to the project
 CODE-USE-006	active	CODING_GUIDELINES.md	Resolve conflicts between guidelines in a fixed order
 CODE-USE-007	active	CODING_GUIDELINES.md	Version each guideline file by whether overrides written against the previous version still apply, and record every change in CHANGELOG.md.
