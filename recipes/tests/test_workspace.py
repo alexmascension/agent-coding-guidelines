@@ -870,7 +870,33 @@ def test_project_in_a_subfolder_of_the_repository(project, tmp_path):
     text = (sub / source["patch"]).read_text()
     assert "SCALE = 7" in text and "B = 1" in text and "outside the project" not in text
     assert "a/analysis/src/norm.py" in text and "b/analysis/src/new.py" in text
-    assert any("restores its code" in m for m in ws.seal(sub, run.run_id, reason="QC"))
+    assert source["uncaptured"] == [":/README.md"]  # outside the project: listed, not copied
+    assert any("not copied (:/README.md)" in m for m in ws.seal(sub, run.run_id, reason="QC"))
+    git("checkout", "--", "README.md")
+    inside = ws.open_run("20261224_sub2", root=sub, writer=str(sub / "scripts" / "a.py"))
+    assert any("restores its code" in m for m in ws.seal(sub, inside.run_id, reason="QC"))
+
+
+def test_patches_ignore_user_git_settings_and_stale_patches_go(project, tmp_path):
+    git = _git_project(project)
+    for key, value in (("diff.noprefix", "true"), ("diff.relative", "true"),
+                       ("color.diff", "always"), ("color.ui", "always")):  # fmt: skip
+        git("config", key, value)
+    (project / "src" / "norm.py").write_text("SCALE = 10\n")
+    (project / "src" / "apiSecret.txt").write_text("hidden\n")  # camelCase secrets stay out
+    (project / "src" / "serviceAccountCredentials.json").write_text("{}\n")
+    writer = str(project / "scripts" / "a.py")
+    run = ws.open_run("20261224_cfg", root=project, writer=writer)
+    source = _provenance(run)["writers"]["scripts/a.py"]["source"]
+    assert source["uncaptured"] == ["src/apiSecret.txt", "src/serviceAccountCredentials.json"]
+    patch = project / source["patch"]
+    assert "\x1b[" not in patch.read_text() and "a/src/norm.py" in patch.read_text()
+    assert ws.provenance.patch_problem(project, source["commit"], patch) == ""
+    git("checkout", "--", "src/norm.py")
+    for name in ("apiSecret.txt", "serviceAccountCredentials.json"):
+        (project / "src" / name).unlink()
+    ws.open_run(run.run_id, root=project, writer=writer)  # the same writer, now clean
+    assert not patch.exists()  # its earlier patch would otherwise reach the deposit
 
 
 def test_a_deleted_large_file_stays_out_of_the_patch(project):

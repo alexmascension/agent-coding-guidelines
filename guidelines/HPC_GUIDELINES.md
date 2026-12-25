@@ -102,8 +102,8 @@ backups; or process a dataset larger than the work area in batches.
   * Exploratory material in `WORK/_research/` or `WORK/_sandbox/` is never promoted as a run: adopt it first
     (`CODE-EXP-002`) and regenerate a run under `WORK/results/`. Promote a run as you mark it `key`
     (`CODE-PROV-007`): `workspace runs key <run> --promote` (or `runs seal --key --promote`) runs
-    `promote.sh`, and without `--promote` it prints the command. With `PROJECT_ARCHIVE` set, `workspace runs
-    status` lists every `key` run that has no `PROMOTION.yaml` in `ARCHIVE` yet.
+    `promote.sh`, and without `--promote` it prints the command. On a cluster site with `PROJECT_ARCHIVE` set,
+    `workspace runs status` lists every `key` run that has no `PROMOTION.yaml` in `ARCHIVE` yet.
   * *Why:* results in `ARCHIVE` are then complete runs with provenance, never half-written outputs of a job that
     failed; and the rule works on sites where `ARCHIVE` is read-only from compute nodes.
   * On a cluster site, `open_run`, `workspace runs new` and `workspace runs execute` refuse a run whose
