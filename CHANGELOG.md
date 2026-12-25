@@ -7,6 +7,20 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (data preparation, dictionaries and dependency checks)
+
+### CODING_GUIDELINES.md [4.16.0]
+
+- New `CODE-DATA-010`: non-destructive preparation (open formats, sentinels to null, codes to labels) apart from
+  analytical filtering, which uses flags, masks or exclusion tables.
+- New `CODE-DATA-011`: a reusable table carries `<table>_schema.yaml` next to it, with unit, key and the meaning,
+  unit, values and missing-value coding of each column.
+- New `CODE-DATA-012`: prefer tidy tables; matrices and wide metadata tables are exceptions.
+- New `CODE-DEP-005`: check a library that shapes results on a small case with a known answer.
+- New `CODE-PROV-010`: an unavoidable manual step leaves a machine-readable record.
+- `CODE-DEPO-004`: dataset README and table dictionaries in data deposits; `CODE-DEPO-006`: `CITATION.cff` lists the
+  deposit DOIs.
+
 ## 2026-12-25 (recoverable run code and consistency of the stack)
 
 ### AGENTIC_GUIDELINES.md [1.9.0]

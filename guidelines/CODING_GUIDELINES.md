@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.15.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.16.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -402,8 +402,9 @@ mathematical name, or add or spell a categorical label, region name or classific
 
 ## 7. Data, tables and schemas
 
-*Read when:* you build, join, filter, aggregate or save tables; choose between polars and pandas; define schemas or
-entity keys; summarize counts; or choose the file format of intermediate or output tables.
+*Read when:* you build, join, filter, aggregate or save tables; read raw inputs into tables; choose between polars and
+pandas; define schemas, data dictionaries or entity keys; summarize counts; or choose the file format of intermediate
+or output tables.
 
 * `CODE-DATA-001` **polars is the default for every table.** pandas appears only at boundaries that require it
   (plotting libraries, `statsmodels`, third-party APIs): convert once, as late as possible, and
@@ -434,6 +435,46 @@ entity keys; summarize counts; or choose the file format of intermediate or outp
   human-facing exports or tool interoperability.
   * *Why:* CSV loses dtypes: identifiers with leading zeros become numbers, nulls become empty strings, and
     categorical columns are re-parsed on every load.
+* `CODE-DATA-010` **Keep non-destructive preparation apart from analytical filtering.** Raw inputs stay untouched
+  (`CODE-PROV-001`); the code that reads them produces the data as they should have arrived. It converts closed or
+  proprietary formats (`.xlsx`, `.sav`, instrument exports) to open ones (`CODE-DATA-009`), replaces sentinel codes
+  for missing values (`-99`, `999`, `"."`, `"N/A"`) with null (`STAT-EXPL-002`), and recodes opaque codes (`1`/`2`)
+  to the labels of the controlled vocabulary (`CODE-NAME-006`). Analytical decisions (thresholds, exclusions,
+  model-dependent transformations) come after, as flags, masks or an exclusion table with the reason, and leave the
+  prepared representation available.
+  * A large object needs no second full copy: a boolean column, an `obs` mask or a layer keeps the state before the
+    filter.
+  * *Why:* a filter applied while cleaning cannot be undone or varied in a sensitivity analysis, and a sentinel left
+    as a number enters every mean.
+* `CODE-DATA-011` **A table that other code or other people reuse carries a dictionary of its variables, in
+  `<table>_schema.yaml` next to it.** It states the observational unit and the key of the table and, for each column,
+  its meaning, type, unit, allowed values or range, and how missing values are coded and what they mean (not
+  measured, below detection, not applicable; `STAT-EXPL-002`). The file lives in the table's directory and shares
+  its name (`samples.parquet`, `samples_schema.yaml`), so the two travel together.
+
+  ```yaml
+  table: samples
+  unit: one row per biological sample
+  key: [sample_id]
+  columns:
+    sample_id: {type: string, meaning: biological sample identifier, missing: forbidden}
+    age: {type: float, unit: years, range: [0, 120], meaning: age at collection, missing: "null = not recorded"}
+    condition: {type: category, values: [WT, mutant], missing: forbidden}
+  ```
+
+  * Schema validation (`CODE-DATA-003`) reads the same file; a script that generates a reusable table writes its
+    dictionary with it; deposits include it (`CODE-DEPO-004`).
+  * *Why:* columns and dtypes say how to load a table, not what a value means; the difference between a zero, a
+    value below detection and a value never measured is lost without it.
+  * *Deviate when:* a scratch table read only by the script that wrote it.
+* `CODE-DATA-012` **Prefer tidy tables: one variable per column, one observation per row, units outside the
+  values.** Do not pack two variables into one column (`WT_Male_D7` becomes `genotype`, `sex` and `day`); keep `3.4`
+  with the unit in the column name or the dictionary, not `"3.4kg"`. A derived grouping column may sit next to its
+  components.
+  * *Why:* a packed column has to be parsed again by every reader, and a value with its unit is text, not a number.
+  * *Deviate when:* matrices (genes × samples, cells × genes, AnnData, distances, sparse) keep their shape, and a
+    table with many independent variables, such as a wide metadata table, keeps one column per variable instead of
+    being gathered into a long format.
 
 ## 8. Type hints
 
@@ -683,9 +724,10 @@ release.
 
 ## 13. Data management and provenance
 
-*Read when:* you adopt exploratory work, version data with DVC, handle raw inputs, decide what goes into git, name, write, seal, re-run
-or supersede run outputs, write provenance files, download files from public archives (ENA, SRA, Synapse, EGA,
-GEO), or deposit data, code or containers in an archive.
+*Read when:* you adopt exploratory work, version data with DVC, handle raw inputs, decide what goes into git or what
+needs a backup, name, write, seal, re-run or supersede run outputs, write provenance files, record a manual step,
+download files from public archives (ENA, SRA, Synapse, EGA, GEO), or deposit data, code or containers in an
+archive.
 
 * `CODE-EXP-001` **The maintained analysis MUST run from documented inputs to declared outputs with every exploratory root absent.**
   * *Read when:* always.
@@ -802,6 +844,10 @@ GEO), or deposit data, code or containers in an archive.
     applies as well.
   * *Why:* Git protects only what is committed and pushed; exploratory roots are ignored by design, and weeks of
     notes and drafts can live only on one disk.
+* `CODE-PROV-010` **An unavoidable manual step leaves a machine-readable record.** A region of interest drawn by hand,
+  a manual curation or an exclusion decided by eye is saved as a file (coordinates, a mask, a table of decisions)
+  that the analysis reads as a documented input, with who made it, when, why and on which source.
+  * *Why:* the action cannot be scripted, but its result can be kept, and only then can the analysis be run again.
 
 ### Downloads from public archives
 
@@ -912,6 +958,8 @@ GEO), or deposit data, code or containers in an archive.
     the artefacts it generated.
   * For a sealed run, `workspace runs bundle <run>` writes `deposits/<run>/MANIFEST.tsv`; the producer of each file
     comes from the run's provenance, where `open_run` records every path it hands out.
+  * A data deposit also carries a README about the dataset as a whole (title, authors, version, design, organism,
+    licence, access) and the `<table>_schema.yaml` of each table (`CODE-DATA-011`).
 
 * `CODE-DEPO-005` **Check the archive's size and file-count limits before building the bundle**, and record the
   headroom. Below about 10 % of headroom, split by a criterion that means something to a reader (per dataset, per
@@ -924,6 +972,7 @@ GEO), or deposit data, code or containers in an archive.
   submission where the archive allows it, so the manuscript can cite it.
   * *Why:* a deposit without a commit does not say which code produced it, and a repository without accessions makes
     the reader hunt for them in the paper.
+  * `CITATION.cff` says how to cite the project and lists the DOIs of its data and code deposits.
 
 * `CODE-DEPO-007` **State the re-entry point of each data deposit**: which stage of the analysis it lets a third party
   resume from, and what cannot be reproduced from it (`CODE-REPRO-006`, re-entry points).
@@ -1054,7 +1103,7 @@ interpolation or logging messages.
 
 ## 18. Dependencies
 
-*Read when:* you add, remove or make optional a library, arrange imports between modules, notebooks and drivers, choose
+*Read when:* you add, upgrade, remove or make optional a library, arrange imports between modules, notebooks and drivers, choose
 or review a licence, list dependency licences, or redistribute third-party data, containers or annotations.
 
 * `CODE-DEP-001` **Prefer the standard library and existing project dependencies when they provide a clear
@@ -1071,6 +1120,15 @@ or review a licence, list dependency licences, or redistribute third-party data,
   * *Why:* a maintainer should be able to change presentation without altering the computation layer.
     *Trade-off:* reorganizing established code can break interfaces; apply this to touched boundaries and propose
     unrelated restructuring separately (`CODE-CHG-003`, scope of refactors).
+* `CODE-DEP-005` **Before relying on a library or tool that shapes results, check it on a small case with a known
+  answer.** On adoption, and on upgrades with behaviour changes, test the conventions the project relies on:
+  coordinate base (0 or 1) and interval ends, logarithm base, handling of missing values and ties, strand, and the
+  order of the output. Keep the check as a test whose expected values come from outside the library
+  (`CODE-TEST-010`).
+  * *Why:* a well-maintained library can still follow a convention other than the project's, and the mismatch gives
+    plausible numbers rather than an error.
+  * *Deviate when:* the dependency does not touch results (plotting, progress bars) or the method is already
+    validated against its reference (`CODE-LANG-002`).
 
 
 ### Licensing

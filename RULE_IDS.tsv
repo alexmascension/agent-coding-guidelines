@@ -196,10 +196,14 @@ CODE-DATA-006	active	CODING_GUIDELINES.md	Prefer columnar or vectorized operatio
 CODE-DATA-007	active	CODING_GUIDELINES.md	Aggregates are derived, never accumulated.
 CODE-DATA-008	active	CODING_GUIDELINES.md	Entity keys are stable.
 CODE-DATA-009	active	CODING_GUIDELINES.md	Use Parquet for intermediate and output tables (it preserves dtypes).
+CODE-DATA-010	active	CODING_GUIDELINES.md	Keep non-destructive preparation apart from analytical filtering.
+CODE-DATA-011	active	CODING_GUIDELINES.md	A table that other code or other people reuse carries a dictionary of its variables, in <table>_schema.yaml next to it.
+CODE-DATA-012	active	CODING_GUIDELINES.md	Prefer tidy tables: one variable per column, one observation per row, units outside the values.
 CODE-DEP-001	active	CODING_GUIDELINES.md	Prefer the standard library and existing project dependencies when they provide a clear solution; check the project before adding a library.
 CODE-DEP-002	active	CODING_GUIDELINES.md	Add a dependency when it substantially improves correctness, maintainability, performance or reliability.
 CODE-DEP-003	active	CODING_GUIDELINES.md	Heavy or optional dependencies go into an extra in pyproject.toml; the core package MUST import without them.
 CODE-DEP-004	active	CODING_GUIDELINES.md	Keep dependencies directional and visible.
+CODE-DEP-005	active	CODING_GUIDELINES.md	Before relying on a library or tool that shapes results, check it on a small case with a known answer.
 CODE-DEPO-001	active	CODING_GUIDELINES.md	Each artefact goes to the archive that is its archive of record.
 CODE-DEPO-002	active	CODING_GUIDELINES.md	MUST NOT deposit a derived file as raw data.
 CODE-DEPO-003	active	CODING_GUIDELINES.md	A derived deposit cites every source accession it was computed from
@@ -339,6 +343,7 @@ CODE-PROV-006	active	CODING_GUIDELINES.md	Results that must no longer be used ar
 CODE-PROV-007	active	CODING_GUIDELINES.md	Seal a run as soon as it is used, and keep the status of every run in RUNS.tsv.
 CODE-PROV-008	active	CODING_GUIDELINES.md	A run records a version of the code that wrote it that can be recovered.
 CODE-PROV-009	active	CODING_GUIDELINES.md	Work written by people that lives outside Git has a copy off the working machine.
+CODE-PROV-010	active	CODING_GUIDELINES.md	An unavoidable manual step leaves a machine-readable record.
 CODE-RCP-001	active	CODING_GUIDELINES.md	Non-obvious procedures of the domain guidelines MAY have a reference implementation in recipes/ of the same repository
 CODE-RCP-002	active	CODING_GUIDELINES.md	When a guideline links a recipe, use it instead of re-implementing the procedure
 CODE-RCP-003	retired	CODING_GUIDELINES.md	Adapt a recipe through its parameters and named constants. A change to its logic
