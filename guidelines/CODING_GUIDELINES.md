@@ -85,9 +85,10 @@ core, or generate the reading tiers (`guidelines/routing/`).
     current (`python guidelines/build_core.py --check`, e.g. as a pre-commit hook), and never edits them by hand.
   * Cold walk test: validate changes to routing or project navigation with an agent that has no prior memory of the
     repo (`AGT-INSTR-004`): it MUST (a) reach the governing section with at most two index lookups (`ROUTER.md`,
-    then `<GUIDE>.router.md`) and one read of the source, (b) load at most ~8,000 tokens for `CORE.md` + `ROUTER.md`
-    + the guide's router + the routed section/subsection, (c) see every override without reading whole guides, and
-    (d) follow no broken relative link.
+    then `<GUIDE>.router.md`; a compact view used to narrow counts as a third) and one read of the source, (b) load
+    at most ~8,000 tokens for `CORE.md`, `ROUTER.md`, the guide's router and the routed section or subsection, (c)
+    see every override without reading whole guides, and (d) follow no broken relative link. A section that cannot
+    meet (a) and (b) is divided into `###` subsections.
   * Backstops: the `AGENTS.md` template (§2) names the sections read at fixed stages whatever the router selects,
     and results others will build on pass a fresh-context review (`AGT-REV-001`). When an agent missed a section
     that applied, correct its *Read when* line upstream (`AGT-INSTR-001`).
@@ -749,9 +750,9 @@ archive.
 
 * `CODE-EXP-001` **The maintained analysis MUST run from documented inputs to declared outputs with every exploratory root absent.**
   * *Read when:* always.
-  * Ignore `_research/`, `_sandbox/` and their `WORK` links (`HPC-EXP-001`) in Git and in automatic discovery.
-    Exploration may read maintained artefacts. Block reverse dependencies through imports, globs, shared state,
-    symlinks, environment variables, caches, trial environments and manual steps.
+  * Exploratory roots are `_research/`, `_sandbox/` and their `WORK` links (`HPC-EXP-001`); ignore them in Git and in
+    automatic discovery. Exploration may read maintained artefacts. Block reverse dependencies through imports, globs,
+    shared state, symlinks, environment variables, caches, trial environments and manual steps.
   * CI runs `workspace research check` (`recipes/common/workspace/`) for references from maintained code, links
     into exploratory roots and missing `.gitignore` entries; the clean-checkout run of `CODE-EXP-002` remains the
     real test.
@@ -1273,9 +1274,6 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   `FIGURE_GUIDELINES.md` when present.** Use a stable analysis ID across moves. Preserve existing published paths.
   Name a figure or table by its content, never by its position in a manuscript (`fig3a.svg`); editorial names belong
   to the submission package only (`MS-TRACE-007`).
-* `CODE-NB-004` **Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.**
-* `CODE-NB-005` **Notebooks are excluded from ruff and exempt from the docstring rules.**
-
 * `CODE-NB-006` **Write a navigable analysis.** Start with a Markdown cell stating the question, input sources,
   prerequisites, expected outputs and links to the relevant code map or modules. Use named sections for setup,
   inputs/checks, analysis, interpretation and export, omitting sections that do not apply. Each code cell SHOULD
@@ -1301,8 +1299,10 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   * *Why:* moving logic out of a notebook helps maintenance only if the reader can find and understand it.
     *Trade-off:* readers cross a file boundary; descriptive calls and source links make that boundary explicit.
 
-### Execution checks and choice of format
+### Execution, commits and choice of format
 
+* `CODE-NB-004` **Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.**
+* `CODE-NB-005` **Notebooks are excluded from ruff and exempt from the docstring rules.**
 * `CODE-NB-009` **Verify execution separately from presentation.** Before handing over a changed notebook, run
   it top to bottom on a fresh kernel with the documented environment and a small suitable input; inspect the
   outputs before stripping them for git (`CODE-NB-004`, fresh execution). Autoreload is a convenience, not evidence
@@ -1472,9 +1472,9 @@ extra documents to create, or file edits to present.
 * `CODE-AGENT-005` **Ask before launching jobs that are long-running, expensive, or download large resources.**
   * *Why:* compute, storage and shared resources are limited and their use is the user's decision; a misconfigured
     long job can also occupy resources for hours before the error is visible.
-* `CODE-AGENT-006` **Create documents, summaries or example scripts beyond the documentation set (§2) only on
+* `CODE-AGENT-006` **Create documents, summaries or example scripts beyond those of §2 (documentation set) only on
   request.**
-* `CODE-AGENT-007` **Show only changed sections when presenting edits, unless the file is short.**
+* `CODE-AGENT-007` **Show only the changed sections when presenting edits to an existing file, unless it is short.**
 
 ## 26. Related guidelines
 

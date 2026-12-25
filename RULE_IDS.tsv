@@ -173,8 +173,8 @@ CODE-AGENT-002	active	CODING_GUIDELINES.md	State important assumptions explicitl
 CODE-AGENT-003	active	CODING_GUIDELINES.md	MUST NOT fabricate results, numbers, citations, accessions or tool outputs.
 CODE-AGENT-004	active	CODING_GUIDELINES.md	MUST NOT delete or overwrite data or results, or user files outside the requested edit, without explicit confirmation.
 CODE-AGENT-005	active	CODING_GUIDELINES.md	Ask before launching jobs that are long-running, expensive, or download large resources.
-CODE-AGENT-006	active	CODING_GUIDELINES.md	Create documents, summaries or example scripts beyond the documentation set (§2) only on request.
-CODE-AGENT-007	active	CODING_GUIDELINES.md	Show only changed sections when presenting edits, unless the file is short.
+CODE-AGENT-006	active	CODING_GUIDELINES.md	Create documents, summaries or example scripts beyond those of §2 (documentation set) only on request.
+CODE-AGENT-007	active	CODING_GUIDELINES.md	Show only the changed sections when presenting edits to an existing file, unless it is short.
 CODE-CHG-001	active	CODING_GUIDELINES.md	Preserve existing behaviour and interfaces unless the requested change requires otherwise.
 CODE-CHG-002	active	CODING_GUIDELINES.md	Make the smallest coherent change that fully solves the requested problem.
 CODE-CHG-003	active	CODING_GUIDELINES.md	MUST NOT refactor or rewrite unrelated code while implementing a feature or bug fix.
