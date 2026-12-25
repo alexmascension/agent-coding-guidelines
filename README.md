@@ -28,9 +28,10 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `guidelines/MICROBIAL_PROFILING_GUIDELINES.md` | Taxonomic profiling of the non-host reads left over from host RNA-seq: protocols, controls, host removal, databases, profilers and parameter tiers, consensus, contaminants, statistics | stable |
 | `guidelines/RNASEQ_LONGREAD_GUIDELINES.md` | Long-read RNA-seq (ONT cDNA and direct RNA, PacBio Iso-Seq and Kinnex): design, basecalling, alignment, discovery and catalogue merging, curation, novelty and population context, quantification, DTE/DTU, targeted clinical splicing, single cell | draft |
 | `guidelines/hpc_sites/` | Site profiles (facts of one cluster, dated): `DIPC_HYPERION.md` | — |
+| `guidelines/GLOSSARY.md` | Plain definitions of the technical terms of the guides (handoff, pull request, provenance, run, …), each with the rules that govern it | 1.1.0 |
 | `guidelines/FIGURE_GUIDELINES.md` | Figures | planned |
 | `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`, `MAINTAINABILITY_REFERENCES.md`, `SOURCE_REPOS.toml` (maintenance only) | — |
-| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.17.0 |
+| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.22.0 |
 | `templates/CODE_MAP.template.md` | Adaptable human reading guide: dependencies, walkthrough and common edits | stable |
 | `CHANGELOG.md` | Changes per guide (semantic versioning per file) | — |
 | `TODO.md` | Planned work not yet in the guides, recipes or tooling | — |
@@ -41,10 +42,13 @@ RNA-seq (not metagenomics). Python first (scverse); R through
 scripts with a file interface when no validated Python implementation exists. Not covered: CITE-seq, multiome,
 TCR/BCR.
 
+See the [Git and DVC notebook example](recipes/notebook_project/README.md) for a runnable reading route,
+a clean rebuild and a README index generated from declared dependencies.
+
 ## Use in a project
 
-1. Copy `guidelines/CODING_GUIDELINES.md`, `guidelines/AGENTIC_GUIDELINES.md` and the domain guides the project
-   needs (plus any companion guides they cite), **verbatim**, into `guidelines/` at the project root; for clusters,
+1. Copy `guidelines/CODING_GUIDELINES.md`, `guidelines/AGENTIC_GUIDELINES.md`, `guidelines/GLOSSARY.md` and the
+   domain guides the project needs (plus any companion guides they cite), **verbatim**, into `guidelines/` at the project root; for clusters,
    the site profile into `guidelines/hpc_sites/`; and the `*_REFERENCES.md` files from `references/` into
    `guidelines/references/` (copy `*_REFERENCES.bib` only if writing a manuscript; `CODING_GUIDELINES.md` §0,
    `CODE-USE-001`):
@@ -52,7 +56,7 @@ TCR/BCR.
    ```bash
    UPSTREAM=/path/to/agent-coding-guidelines   # a clone at a pinned commit
    mkdir -p guidelines/references
-   cp "$UPSTREAM"/guidelines/{CODING,AGENTIC,STATISTICS,SCRNASEQ}_GUIDELINES.md guidelines/
+   cp "$UPSTREAM"/guidelines/{CODING,AGENTIC,STATISTICS,SCRNASEQ}_GUIDELINES.md "$UPSTREAM"/guidelines/GLOSSARY.md guidelines/
    cp "$UPSTREAM"/references/*_REFERENCES.md guidelines/references/
    mkdir -p guidelines/hpc_sites && cp "$UPSTREAM"/guidelines/hpc_sites/DIPC_HYPERION.md guidelines/hpc_sites/  # clusters only
    cp "$UPSTREAM"/tools/build_core.py guidelines/
@@ -60,8 +64,8 @@ TCR/BCR.
 2. Create `AGENTS.md` (entry point for agents; add one-line pointers such as `CLAUDE.md` with `@AGENTS.md` or
    `GEMINI.md` with `@./AGENTS.md`) and `PROJECT_CONTEXT.md` with
    the structure of `CODING_GUIDELINES.md` §2. Adaptations go to *Overrides* in `PROJECT_CONTEXT.md`, never into the
-   copied guides; *Overrides* starts with the list of adopted guides and their versions, and refers to rules by
-   their stable identifier (e.g. `SC-QC-003`; registry in `RULE_IDS.tsv`).
+   copied guides; *Overrides* starts with the line `Adopted guides:` (each copied guide and its version), and refers
+   to rules by their stable identifier (e.g. `SC-QC-003`; registry in `RULE_IDS.tsv`).
    Add a human reading route following `CODING_GUIDELINES.md` §2 (`CODE-PROJ-010` to `012`): adapt
    [`templates/CODE_MAP.template.md`](templates/CODE_MAP.template.md) into `CODE_MAP.md`, or put a short route in
    the README for a small project. Link it from the README and `PROJECT_CONTEXT.md`; verify its paths and examples.
@@ -79,10 +83,13 @@ TCR/BCR.
    `entry: python guidelines/build_core.py --check`, `language: system`, `pass_filenames: false` and
    `files: ^(guidelines/|PROJECT_CONTEXT\.md)`.
 4. For recipes, install this repository at a pinned commit (see `recipes/README.md`) or vendor the modules as
-   described in `CODING_GUIDELINES.md` §26 (recipes).
+   described in `CODING_GUIDELINES.md` §26 (recipes). With the recipes installed, run
+   `python -m recipes.common.workspace project check` in CI: it checks the documents above, `PROJECT_CONTEXT.md`,
+   the `Adopted guides:` line against the copies and the repository's hygiene.
 5. To update, compare the project's copies with upstream using `CHANGELOG.md`; MAJOR versions may renumber or remove
    rules that overrides point to. Copy `tools/build_core.py` again and regenerate `guidelines/routing/`; it reports
-   identifiers cited in *Overrides* that no adopted guide holds any more.
+   identifiers cited in *Overrides* that no adopted guide holds any more, and `workspace project check` reports
+   copies whose version no longer matches `Adopted guides:`.
 
 ## Development
 

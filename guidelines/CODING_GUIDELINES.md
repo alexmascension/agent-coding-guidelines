@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.10.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.18.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -126,7 +126,7 @@ point those files describe.
   |---|---|
   | `AGENTS.md` | Entry point read automatically by coding agents. Pointers only (template below). |
   | `PROJECT_CONTEXT.md` | Project-specific decisions and constraints for development (structure below). |
-  | `guidelines/CODING_GUIDELINES.md` | This file, unmodified (with copied domain guidelines and `*_REFERENCES.md`, §0). |
+  | `guidelines/CODING_GUIDELINES.md` | This file, unmodified (with copied domain guidelines, `*_REFERENCES.md` and `GLOSSARY.md`, §0). |
   | `guidelines/AGENTIC_GUIDELINES.md` | Agent working discipline, unmodified (referenced by the `AGENTS.md` backstops). |
   | `guidelines/routing/` | Reading tiers generated from the copied guides and *Overrides* (`CODE-USE-009`); never edited by hand. |
   | `README.md` | What the project does, how to install it, how to run it, where outputs go. |
@@ -137,7 +137,12 @@ point those files describe.
   `FIGURE_GUIDELINES.md`, `RNASEQ_BULK_GUIDELINES.md`, …), handoff files in `handoffs/` (`AGENTIC_GUIDELINES.md`
   §11, sessions and handoffs), the manuscript and its claims table in `paper/` (`MANUSCRIPT_GUIDELINES.md` §1,
   layout and inputs), and, for repositories that are published, `LICENSE`, `CITATION.cff` and
-  `CHANGELOG.md`.
+  `CHANGELOG.md`. A repository shared with collaborators or the public also has `CONTRIBUTING.md` (setting up the
+  environment, checking the installation, the checks that must pass, how to propose changes, what must not be
+  shared) and a contact in `README.md`.
+  * Pending work lives in one inventory, declared in `PROJECT_CONTEXT.md` §3: `TODO.md` or the issues of the same
+    repository by default, or an external tracker or logbook when the user keeps one. Handoffs, notes and code
+    comments link to it instead of copying it (`CODE-DOC-009`).
 
 * `CODE-PROJ-014` **Multi-stage analyses with checkpoints MAY isolate each stage in a numbered folder with a `CONTEXT.md` contract.**
   For repeatable multi-stage pipelines (e.g. `stages/01_qc/`, `stages/02_integration/`), each stage folder MAY hold
@@ -168,6 +173,8 @@ Before any work in this repository, read and follow, in this order:
    first. Look again when the task moves to another stage (analysis, code, cluster job, report). Site profiles are
    in `guidelines/hpc_sites/`.
 
+Look up a technical term in `guidelines/GLOSSARY.md` when its meaning in the guides is not certain.
+
 Do NOT load by default:
 - whole `guidelines/*_GUIDELINES.md` files (read only the routed line ranges);
 - `guidelines/references/*` unless verifying a specific citation or writing a manuscript;
@@ -194,6 +201,11 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
 
 * `CODE-PROJ-016` **`PROJECT_CONTEXT.md` MUST keep all nine sections in order and mark inapplicable ones `None.`** Keeping an
   inapplicable section with the text `None.` makes its absence an explicit decision rather than an omission.
+  * `workspace project check` (`recipes/common/workspace/`, in CI) checks this rule with the documentation set
+    (`CODE-PROJ-013`), the `Adopted guides:` line against the copies (`CODE-PROJ-008`, `CODE-USE-007`), the
+    paths in `CODE_MAP.md` and `README.md` (`CODE-PROJ-012`), `.gitignore` (`CODE-VCS-005`), the lockfile and
+    licence inventory (`CODE-REPRO-004`, `CODE-LIC-002`), absolute paths in code (`CODE-CONF-002`), files tracked
+    under `data/` or `results/` (`CODE-PROV-002`) and the `pipeline_deviations` block (`CODE-PIPE-004`).
 
 1. `CODE-PROJ-001` **Purpose** — one paragraph; link to `README.md` / `PROJECT_SCOPE.md` for detail.
 2. `CODE-PROJ-002` **Stack** — languages, key libraries, external tools **with versions**, environment name and
@@ -209,7 +221,8 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    normalization, thresholds and their rationale (see §11, numerical code).
 7. `CODE-PROJ-007` **Interfaces** — outputs consumed by notebooks, other repositories or people; sibling
    libraries that MUST be reused rather than copied (see §21, interfaces).
-8. `CODE-PROJ-008` **Overrides** — first, the version of each adopted guideline file; then every deviation
+8. `CODE-PROJ-008` **Overrides** — first, the version of each adopted guideline file, as one line
+   `Adopted guides: CODING_GUIDELINES.md 4.13.0, AGENTIC_GUIDELINES.md 1.8.0, …`; then every deviation
    from them, each with the rule identifier (e.g. `SC-QC-003`), the replacement rule and the reason; deviations from
    a pipeline or recipe go in the `pipeline_deviations` block (`CODE-PIPE-004`).
 9. `CODE-PROJ-009` **Decisions log** — dated entries: decision, rationale, affected outputs. MAY instead link to
@@ -219,7 +232,7 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    and environment; procedure and parameters; observed outcome, labelled provisional; whether the criterion was
    chosen after seeing the data (`AGT-CLAIM-005`); verdict; reproducibility (`reproducible_from_src`,
    `promoted_minimal_code` or `findings_only`). The commit of `src/` is recorded only with `reproducible_from_src`.
-   `workspace research decision` writes the entry (`recipes/common/workspace.py`).
+   `workspace research decision` writes the entry (`recipes/common/workspace/`).
 
 * `CODE-PROJ-017` **Keep `PROJECT_CONTEXT.md` synchronized with the code.** A change that alters a convention, an interface, a
   threshold or a data invariant MUST update `PROJECT_CONTEXT.md` in the same change.
@@ -396,8 +409,9 @@ mathematical name, or add or spell a categorical label, region name or classific
 
 ## 7. Data, tables and schemas
 
-*Read when:* you build, join, filter, aggregate or save tables; choose between polars and pandas; define schemas or
-entity keys; summarize counts; or choose the file format of intermediate or output tables.
+*Read when:* you build, join, filter, aggregate or save tables; read raw inputs into tables; choose between polars and
+pandas; define schemas, data dictionaries or entity keys; summarize counts; or choose the file format of intermediate
+or output tables.
 
 * `CODE-DATA-001` **polars is the default for every table.** pandas appears only at boundaries that require it
   (plotting libraries, `statsmodels`, third-party APIs): convert once, as late as possible, and
@@ -428,6 +442,46 @@ entity keys; summarize counts; or choose the file format of intermediate or outp
   human-facing exports or tool interoperability.
   * *Why:* CSV loses dtypes: identifiers with leading zeros become numbers, nulls become empty strings, and
     categorical columns are re-parsed on every load.
+* `CODE-DATA-010` **Keep non-destructive preparation apart from analytical filtering.** Raw inputs stay untouched
+  (`CODE-PROV-001`); the code that reads them produces the data as they should have arrived. It converts closed or
+  proprietary formats (`.xlsx`, `.sav`, instrument exports) to open ones (`CODE-DATA-009`), replaces sentinel codes
+  for missing values (`-99`, `999`, `"."`, `"N/A"`) with null (`STAT-EXPL-002`), and recodes opaque codes (`1`/`2`)
+  to the labels of the controlled vocabulary (`CODE-NAME-006`). Analytical decisions (thresholds, exclusions,
+  model-dependent transformations) come after, as flags, masks or an exclusion table with the reason, and leave the
+  prepared representation available.
+  * A large object needs no second full copy: a boolean column, an `obs` mask or a layer keeps the state before the
+    filter.
+  * *Why:* a filter applied while cleaning cannot be undone or varied in a sensitivity analysis, and a sentinel left
+    as a number enters every mean.
+* `CODE-DATA-011` **A table that other code or other people reuse carries a dictionary of its variables, in
+  `<table>_schema.yaml` next to it.** It states the observational unit and the key of the table and, for each column,
+  its meaning, type, unit, allowed values or range, and how missing values are coded and what they mean (not
+  measured, below detection, not applicable; `STAT-EXPL-002`). The file lives in the table's directory and shares
+  its name (`samples.parquet`, `samples_schema.yaml`), so the two travel together.
+
+  ```yaml
+  table: samples
+  unit: one row per biological sample
+  key: [sample_id]
+  columns:
+    sample_id: {type: string, meaning: biological sample identifier, missing: forbidden}
+    age: {type: float, unit: years, range: [0, 120], meaning: age at collection, missing: "null = not recorded"}
+    condition: {type: category, values: [WT, mutant], missing: forbidden}
+  ```
+
+  * Schema validation (`CODE-DATA-003`) reads the same file; a script that generates a reusable table writes its
+    dictionary with it; deposits include it (`CODE-DEPO-004`).
+  * *Why:* columns and dtypes say how to load a table, not what a value means; the difference between a zero, a
+    value below detection and a value never measured is lost without it.
+  * *Deviate when:* a scratch table read only by the script that wrote it.
+* `CODE-DATA-012` **Prefer tidy tables: one variable per column, one observation per row, units outside the
+  values.** Do not pack two variables into one column (`WT_Male_D7` becomes `genotype`, `sex` and `day`); keep `3.4`
+  with the unit in the column name or the dictionary, not `"3.4kg"`. A derived grouping column may sit next to its
+  components.
+  * *Why:* a packed column has to be parsed again by every reader, and a value with its unit is text, not a number.
+  * *Deviate when:* matrices (genes × samples, cells × genes, AnnData, distances, sparse) keep their shape, and a
+    table with many independent variables, such as a wide metadata table, keeps one column per variable instead of
+    being gathered into a long format.
 
 ## 8. Type hints
 
@@ -483,7 +537,8 @@ cross-references; write rules with their rationale; or change code that existing
   request`, `changed after review`, `previously we used X`). Write the reason itself
   (`# Merge hits closer than MERGE_HITS_BP: aligners split one copy at short indels`).
   Decision history belongs only in the decisions log.
-* `CODE-DOC-008` **MUST NOT leave commented-out code; version control keeps old code.**
+* `CODE-DOC-008` **MUST NOT leave commented-out code; version control keeps old code.** To switch behaviour, use a
+  parameter or a branch, never lines commented in and out.
 * `CODE-DOC-009` **`TODO` comments use the format `# TODO: <issue or link> - <description>` and are reported to
   the user when created.**
 * `CODE-DOC-010` **Documents that define rules (guidelines, `PROJECT_CONTEXT.md`) give each non-obvious rule its
@@ -597,6 +652,8 @@ release.
   with a message naming the missing tool.**
 * `CODE-EXT-003` **Log the exact command line and the tool version for every external call that produces a
   result**; store the version with the outputs (see §13, provenance).
+  * Inside an analysis run, `run.call([...])` of `recipes/common/workspace/` applies `CODE-EXT-001` to
+    `CODE-EXT-004` and records each call, with the tool's version, in the run's provenance file.
 * `CODE-EXT-004` **Capture stderr and include its tail in the error message when a tool fails.**
 * `CODE-EXT-005` **Parse tool outputs in dedicated parser functions that convert to internal conventions (see
   §11, coordinate convention) and return typed tables.**
@@ -670,12 +727,15 @@ release.
     found again only when someone rereads it.
 * `CODE-PIPE-005` **When the release or pinned commit changes, check every recorded deviation against its return
   condition** and return to the pipeline where it is met. The change makes previous outputs stale (`CODE-IFACE-003`).
+  * `workspace project check --online` evaluates the typed conditions against the latest release on GitHub and
+    lists the `manual` ones for review; without `--online` it only validates the block.
 
 ## 13. Data management and provenance
 
-*Read when:* you adopt exploratory work, handle raw inputs, decide what goes into git, name, write, seal, re-run
-or supersede run outputs, write provenance files, download files from public archives (ENA, SRA, Synapse, EGA,
-GEO), or deposit data, code or containers in an archive.
+*Read when:* you adopt exploratory work, version data with DVC, handle raw inputs, decide what goes into git or what
+needs a backup, name, write, seal, re-run or supersede run outputs, write provenance files, record a manual step,
+download files from public archives (ENA, SRA, Synapse, EGA, GEO), or deposit data, code or containers in an
+archive.
 
 * `CODE-EXP-001` **The maintained analysis MUST run from documented inputs to declared outputs with every exploratory root absent.**
   * *Read when:* always.
@@ -683,7 +743,7 @@ GEO), or deposit data, code or containers in an archive.
     maintained artefacts. Prevent reverse dependencies via imports, globs, shared state, symlinks, environment
     variables, caches, trial environments or manual steps. Exclude exploratory paths from automatic discovery and
     ignore them in Git.
-  * `workspace research check` (`recipes/common/workspace.py`, in CI) finds references from maintained code, links
+  * `workspace research check` (`recipes/common/workspace/`, in CI) finds references from maintained code, links
     into exploratory roots and missing `.gitignore` entries; the clean-checkout run of `CODE-EXP-002` remains the
     real test.
 * `CODE-EXP-002` **Adopt the steps needed to reproduce a result.**
@@ -697,6 +757,22 @@ GEO), or deposit data, code or containers in an archive.
   * A tool tried in `_sandbox/` is adopted by moving its specification into the maintained environment, with pinned
     versions and a lockfile, and rebuilding that environment; the pipeline never points at the trial environment.
   * Worked example of a hidden dependency (an exclusion table built in a draft): `recipes/README.md`.
+* `CODE-EXP-003` **Use DVC selectively where versioned inputs or checkpoints justify the storage cost.**
+  By default a project does not use DVC; adopt it per project when a persistent remote authorized for the data
+  exists. Keep code, parameters, `.dvc` pointers, `dvc.yaml` and `dvc.lock` in Git as applicable, and the data in
+  approved storage. Configure site paths and credentials locally (`CODE-CONF-007`). Push data before publishing the
+  Git commit. Verify recovery from another checkout. For reproduction, fetch inputs only and rebuild without a
+  populated cache.
+  * A project that versions results with DVC uses stable output paths that `dvc repro` overwrites, instead of the
+    dated run directories of `CODE-PROV-007`; do not mix both in one project.
+  * There the run rules map as follows. A result is identified by the commit and `dvc.lock`, not by a run ID
+    (`CODE-PROV-003`). Each stage that runs a notebook also writes its executed copy and HTML to a stable path as
+    declared outputs (`CODE-NB-014`); figures go to stable paths under `results/` (`CODE-NB-003`). Git history
+    replaces superseded runs, and a Git tag whose data are pushed to the remote replaces a key run (`CODE-PROV-006`,
+    `CODE-PROV-007`). Manuscript scripts cite that tag (`MS-TRACE-001`, `MS-TRACE-004`).
+  * A large file that changes frequently can consume substantial storage: each version is stored whole. Prefer
+    existing workflow managers for the stages they already own. The standalone example in
+    `recipes/notebook_project/` uses synthetic data.
 
 * `CODE-PROV-001` **Raw inputs of record are read-only.** The copy of record of each raw input (`data/raw/` or
   equivalent; `ARCHIVE/data/raw` on clusters, `HPC-FLOW-001`) MUST NOT be modified, overwritten or deleted. A
@@ -704,6 +780,10 @@ GEO), or deposit data, code or containers in an archive.
   verified to exist and to match its recorded checksum (`HPC_GUIDELINES.md` §2, data flow, staging and backups).
   * *Why:* only the copy of record cannot be regenerated; a replica can be copied again from it while that copy
     exists and is intact, which is what is checked before the replica is deleted.
+  * `workspace data verify` (`recipes/common/workspace/`) checks the copy of record against a tracked
+    `sha256sum` manifest (`config/raw_data.sha256`, or `Raw data manifest:` in `PROJECT_CONTEXT.md`) and that its
+    files are read-only; `--write` records new files and never replaces a recorded checksum. On a cluster site,
+    run it with `--dir archive/data/raw` before deleting a replica.
 * `CODE-PROV-002` **MUST NOT commit data, results or large binaries to git.** Record how to obtain each input
   (URL, accession, release, checksum) in `README.md` or a download script.
   * *Deviate when:* small derived tables (about 5 MB per file or less) needed to reproduce key results without
@@ -716,8 +796,11 @@ GEO), or deposit data, code or containers in an archive.
   * Name runs `YYYYMMDD_<descriptor>`, adding `_2`, `_3` for more runs of one name on the same day
     (`results/20261224_qc-min100/`), and their files `<analysis-id>_<content>.<ext>`
     (`filter_retained-samples.parquet`). Commit, parameters and environment go to the provenance file, not into
-    names. Notebooks and scripts write through `open_run` of `recipes/common/workspace.py`, which creates the
+    names. Notebooks and scripts write through `open_run` of `recipes/common/workspace/`, which creates the
     directory and its provenance and refuses writes to a sealed run; `workspace runs new` does the same from the shell.
+  * `open_run` and `workspace runs execute` record per writer the installed package versions, the checksums of
+    the declared inputs and the parameters, including the defaults of the `parameters` cell. Inputs larger than
+    `Input checksum limit:` in `PROJECT_CONTEXT.md` (5 GB by default) are identified by size and date.
 * `CODE-PROV-004` **Write outputs atomically (write to a temporary file in the same directory, then rename) so a
   failed run never leaves a valid-looking partial file.**
 * `CODE-PROV-005` **Scripts MUST NOT overwrite existing outputs unless an explicit `--overwrite` flag is given.**
@@ -749,6 +832,30 @@ GEO), or deposit data, code or containers in an archive.
   * The agent seals the runs it uses and says so; marking a run `key` is the user's decision or the agent's
     proposal. At the end of a work session the agent runs `workspace runs status` and reports the open runs. Open
     runs that nobody used may be deleted under the retention policy; sealed runs only with the user's confirmation.
+  * A project that versions its results with DVC uses stable paths instead (`CODE-EXP-003`).
+* `CODE-PROV-008` **A run records a version of the code that wrote it that can be recovered.** Each writer records
+  the commit at the time it writes and whether the tree had uncommitted changes. With changes, the run also keeps a
+  patch of the tracked code and configuration against that commit and the untracked source files, without data,
+  results or secrets, so that the commit plus the patch restores the code. The agent never commits on the user's
+  behalf to obtain a clean tree (`CODE-VCS-004`).
+  * `open_run` and `workspace runs execute` write `results/<run>/source/<writer>.patch`; files that look like
+    secrets and untracked files above 1 MB are listed, not copied. `workspace runs seal` warns about a writer with
+    uncommitted changes and no patch, and `runs status` reports it for sealed runs.
+  * *Why:* a commit and a "dirty" flag do not identify the code: the uncommitted changes that produced a kept result
+    are often edited or discarded afterwards.
+* `CODE-PROV-009` **Work written by people that lives outside Git has a copy off the working machine.** Notes,
+  exploratory code and notebooks in `_research/` and `_sandbox/`, environment specifications and irreplaceable raw
+  data are copied to storage that survives the loss of the machine (institutional backup, a synchronized folder, an
+  archive). Record the mechanism as `Backup:` in `PROJECT_CONTEXT.md`. The agent says so when relevant work exists
+  only on one machine; it never copies data on its own initiative, and outputs that can be regenerated need no copy.
+  * `workspace session` prints the declared backup, or warns that none is declared. On a cluster, `HPC-FLOW-003`
+    applies as well.
+  * *Why:* Git protects only what is committed and pushed; exploratory roots are ignored by design, and weeks of
+    notes and drafts can live only on one disk.
+* `CODE-PROV-010` **An unavoidable manual step leaves a machine-readable record.** A region of interest drawn by hand,
+  a manual curation or an exclusion decided by eye is saved as a file (coordinates, a mask, a table of decisions)
+  that the analysis reads as a documented input, with who made it, when, why and on which source.
+  * *Why:* the action cannot be scripted, but its result can be kept, and only then can the analysis be run again.
 
 ### Downloads from public archives
 
@@ -857,6 +964,10 @@ GEO), or deposit data, code or containers in an archive.
   not (`CODE-PROV-002`, data out of git).
   * *Why:* it is what lets a reader check that a download matches what was published, and what connects a commit to
     the artefacts it generated.
+  * For a sealed run, `workspace runs bundle <run>` writes `deposits/<run>/MANIFEST.tsv`; the producer of each file
+    comes from the run's provenance, where `open_run` records every path it hands out.
+  * A data deposit also carries a README about the dataset as a whole (title, authors, version, design, organism,
+    licence, access) and the `<table>_schema.yaml` of each table (`CODE-DATA-011`).
 
 * `CODE-DEPO-005` **Check the archive's size and file-count limits before building the bundle**, and record the
   headroom. Below about 10 % of headroom, split by a criterion that means something to a reader (per dataset, per
@@ -869,6 +980,7 @@ GEO), or deposit data, code or containers in an archive.
   submission where the archive allows it, so the manuscript can cite it.
   * *Why:* a deposit without a commit does not say which code produced it, and a repository without accessions makes
     the reader hunt for them in the paper.
+  * `CITATION.cff` says how to cite the project and lists the DOIs of its data and code deposits.
 
 * `CODE-DEPO-007` **State the re-entry point of each data deposit**: which stage of the analysis it lets a third party
   resume from, and what cannot be reproduced from it (`CODE-REPRO-006`, re-entry points).
@@ -897,7 +1009,8 @@ external data into `data/`, or are about to store a secret, token or credential.
 * `CODE-CONF-005` **Executable scripts put their logic in a `main()` function guarded by
   `if __name__ == "__main__":`; importing a script MUST NOT run work.**
 * `CODE-CONF-006` **Command-line drivers use `argparse` (or `typer` if already a dependency), provide `--help`, and
-  expose every analysis parameter that a user may need to change.**
+  expose every analysis parameter that a user may need to change.** The help, or the header of the script, shows at
+  least one complete invocation and typical values of the main parameters.
 * `CODE-CONF-007` **MUST NOT store secrets, tokens or credentials in code, configuration files or notebooks.**
   * Keep credentials in one folder of the user, outside every repository and readable only by the user (default
     `~/.config/credentials/`, mode 700; another path is declared in `PROJECT_CONTEXT.md` §3). Each project refers
@@ -999,7 +1112,7 @@ interpolation or logging messages.
 
 ## 18. Dependencies
 
-*Read when:* you add, remove or make optional a library, arrange imports between modules, notebooks and drivers, choose
+*Read when:* you add, upgrade, remove or make optional a library, arrange imports between modules, notebooks and drivers, choose
 or review a licence, list dependency licences, or redistribute third-party data, containers or annotations.
 
 * `CODE-DEP-001` **Prefer the standard library and existing project dependencies when they provide a clear
@@ -1016,6 +1129,15 @@ or review a licence, list dependency licences, or redistribute third-party data,
   * *Why:* a maintainer should be able to change presentation without altering the computation layer.
     *Trade-off:* reorganizing established code can break interfaces; apply this to touched boundaries and propose
     unrelated restructuring separately (`CODE-CHG-003`, scope of refactors).
+* `CODE-DEP-005` **Before relying on a library or tool that shapes results, check it on a small case with a known
+  answer.** On adoption, and on upgrades with behaviour changes, test the conventions the project relies on:
+  coordinate base (0 or 1) and interval ends, logarithm base, handling of missing values and ties, strand, and the
+  order of the output. Keep the check as a test whose expected values come from outside the library
+  (`CODE-TEST-010`).
+  * *Why:* a well-maintained library can still follow a convention other than the project's, and the mismatch gives
+    plausible numbers rather than an error.
+  * *Deviate when:* the dependency does not touch results (plotting, progress bars) or the method is already
+    validated against its reference (`CODE-LANG-002`).
 
 
 ### Licensing
@@ -1116,6 +1238,8 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   `%load_ext autoreload` / `%autoreload 2`.**
 * `CODE-NB-003` **Figures go to `results/<run>/figures/<analysis-id>_<name>.svg` (vector by default) and follow
   `FIGURE_GUIDELINES.md` when present.** Use a stable analysis ID across moves. Preserve existing published paths.
+  Name a figure or table by its content, never by its position in a manuscript (`fig3a.svg`); editorial names belong
+  to the submission package only (`MS-TRACE-007`).
 * `CODE-NB-004` **Notebooks MUST run top to bottom on a fresh kernel. Commit them with outputs stripped.**
 * `CODE-NB-005` **Notebooks are excluded from ruff and exempt from the docstring rules.**
 
@@ -1167,7 +1291,7 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
 * `CODE-NB-011` **Assign stable three-digit reading positions on adoption.**
   Exploratory drafts carry no number (`_research/20261224_depth/inspect_tail.ipynb`). Maintained notebooks use
   `NNN_description.ipynb`: the analysis starts at 010 in steps of ten (090, 100, 110), and 015 can be inserted if
-  helpful. 001 to 009 are kept for transversal notebooks whose role is not known in advance, such as an
+  helpful. 000 to 009 are kept for transversal notebooks whose role is not known in advance, such as an
   introduction or a final summary; configuration lives in YAML files, not in a notebook. Never infer execution
   dependencies from positions.
   * Use a flat series for a single question. Move to `NNN_topic/` folders, numbered independently inside, when the
@@ -1208,7 +1332,8 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   The HTML is a result and follows the run's life cycle (`CODE-PROV-007`): two runs on different dates have one HTML
   each. It sits at the notebook's path inside the run
   (`results/20260510_qc-min100/notebooks/010_quality/020_filter.html`), next to the executed copy, and the run's
-  provenance records the commit, the parameters, the date, the duration and a hash of the code cells.
+  provenance records the commit, the parameters, the date, the duration and a hash of the code cells. A project
+  that uses DVC writes it to a stable path instead (`CODE-EXP-003`).
   * `workspace runs execute` runs the notebook with papermill and exports the HTML with nbconvert. Interactive work
     in Jupyter leaves no valid HTML: a run is sealed only when every notebook that wrote into it has its HTML from a
     clean execution, so a notebook worked on interactively is executed again before sealing.

@@ -7,6 +7,221 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (upstream source review of 2026-12)
+
+Carries over the content of #16 that the maintainer approved, onto the current guides.
+
+### AGENTIC_GUIDELINES.md [1.10.0]
+
+#### Added
+
+- `AGT-PROP-003` (§1, proportionality): spare budget, compute or model allowance is never a reason for an extra
+  review or checking layer; the stakes of the result decide.
+
+#### Changed
+
+- `AGT-USER-003` (§7): on computational work spanning sessions, decisions open with the goal, its deliverables and
+  their real output; a choice explainable only through the project's own machinery is not put to the user.
+- `AGT-BATCH-004` (§8): status reports open with the real output made since the last report and give the checking
+  effort beside the production effort.
+- `AGT-SESS-003` (§11): the handoff is updated at decisions, merges or pushes, job submissions or completions and
+  the end of a session, not after every edit, and kept to a few thousand words.
+- `AGT-INTENT-004` (§13): ask only what would change what gets built; process steps are the agent's calls; open
+  questions until the why is known, then named choices with their trade-offs and a recommendation. MINOR: the rule's
+  aim (one question at a time, open before closed) is kept.
+- `AGT-INTENT-006` (§13): when the user has handed the how over, say which approach will be used instead of asking;
+  approval of a design shown in a message counts as approval of the written design (`AGT-INTENT-009`).
+- `AGT-INSTR-004` (§16): test scenarios of an instruction are kept out of the folders agents load instructions from.
+- §0: superpowers reviewed at commit `22f0b46`.
+
+#### Note
+
+Upstream: shocklab/co-scientist-toolkit at `df6784a` and obra/superpowers at `22f0b46` (v7.0.2), as reviewed in #16.
+Declined by the maintainer: `AGT-LOOP-007` (checking outgrowing the work), `AGT-LOOP-008` (a fresh reader before
+large compute) and the `AGT-INTENT-002` and `AGT-INTENT-003` changes; the identifiers were never assigned. The
+co-scientist checking route, approved in content, is a MAJOR change to §5 and §15 and waits in `TODO.md` for its own
+round.
+
+### MANUSCRIPT_GUIDELINES.md [1.5.0]
+
+#### Added
+
+- `MS-TRACE-006` (§2, traceability): MUST keep a provenance record (e.g. `paper/provenance.tsv`) for every number and
+  fact that is not generated: a recomputing command, a file, a citation, or the reason a chosen setting is not a
+  result. A script that checks the text against it at the printed precision is recommended.
+
+#### Changed
+
+- `MS-CITE-003` (§4, citations): a claim check runs once on a finished draft; after corrections only the changed
+  claims are checked again.
+- §0: the skill `paper-provenance` added to the sources.
+
+### GLOSSARY.md [1.1.0]
+
+- New entries *Real output* and *Provenance record (manuscript)*; *Handoff* and *Proportionality* follow
+  `AGT-SESS-003` and `AGT-PROP-003`.
+
+### references
+
+- `SOURCE_REPOS.toml`: co-scientist-toolkit, superpowers and single-cell-best-practices reviewed up to 2026-12-02;
+  paths for `paper-provenance`, `library-search` and superpowers' moved pressure scenarios.
+
+## 2026-12-25 (glossary)
+
+### GLOSSARY.md [1.0.0]
+
+- New `guidelines/GLOSSARY.md`: 136 plain entries for the technical terms of the guides, grouped by topic (reading
+  the guides, project documents, agents and sessions, version control, code, tests, data, notebooks and runs,
+  clusters, pipelines and manuscripts), each with the rules that govern it. Copied with the guides.
+
+### CODING_GUIDELINES.md [4.18.0]
+
+- `CODE-PROJ-013`: the glossary is copied with the guides; the `AGENTS.md` template points to it.
+
+### tools
+
+- `check_guides.py` checks the glossary's version line, rule identifiers, cross-references and links.
+
+## 2026-12-25 (collaboration and publication)
+
+### CODING_GUIDELINES.md [4.17.0]
+
+- `CODE-PROJ-013`: `CONTRIBUTING.md` and a contact for shared or public repositories; one inventory of pending work
+  declared in `PROJECT_CONTEXT.md`, in the repository by default or external when the user keeps one.
+- `CODE-NB-003`: figures and tables are named by content, never by manuscript position.
+- `CODE-CONF-006`: the help shows an invocation and typical parameter values.
+- `CODE-DOC-008`: behaviour is switched with a parameter or a branch, not by commenting lines.
+
+### MANUSCRIPT_GUIDELINES.md [1.4.0]
+
+- New `MS-TRACE-007`: source data of figures and supplementary tables as open, machine-readable files with their
+  dictionary; a manifest maps content names to editorial numbers. `MS-TRACE-006` stays free for the provenance rule
+  of #16.
+- `MS-TRACE-001`: outputs are named by content, not by position in the manuscript.
+
+## 2026-12-25 (data preparation, dictionaries and dependency checks)
+
+### CODING_GUIDELINES.md [4.16.0]
+
+- New `CODE-DATA-010`: non-destructive preparation (open formats, sentinels to null, codes to labels) apart from
+  analytical filtering, which uses flags, masks or exclusion tables.
+- New `CODE-DATA-011`: a reusable table carries `<table>_schema.yaml` next to it, with unit, key and the meaning,
+  unit, values and missing-value coding of each column.
+- New `CODE-DATA-012`: prefer tidy tables; matrices and wide metadata tables are exceptions.
+- New `CODE-DEP-005`: check a library that shapes results on a small case with a known answer.
+- New `CODE-PROV-010`: an unavoidable manual step leaves a machine-readable record.
+- `CODE-DEPO-004`: dataset README and table dictionaries in data deposits; `CODE-DEPO-006`: `CITATION.cff` lists the
+  deposit DOIs.
+
+## 2026-12-25 (recoverable run code and consistency of the stack)
+
+### AGENTIC_GUIDELINES.md [1.9.0]
+
+- `AGT-EXP-002`: notes, code and environment specifications of exploration have a copy off the working machine.
+- `AGT-EXP-003`: an exploratory project starts with the documents of `CODE-PROJ-013`, which `project check` requires.
+
+### CODING_GUIDELINES.md [4.15.0]
+
+- New `CODE-PROV-008`: each writer records the commit and, with uncommitted changes, a patch that restores the code.
+- New `CODE-PROV-009`: work written by people outside Git has a copy off the working machine (`Backup:`).
+- `CODE-EXP-003`: how the run rules map onto a DVC project; `CODE-NB-014` points to it.
+- `CODE-NB-011`: 000 to 009 are transversal, as the checker already treated them.
+
+### recipes [0.22.0]
+
+- `common/workspace/`: `source_state` writes `source/<writer>.patch`; `runs seal` and `runs status` warn about
+  uncommitted code without a patch; `session` prints `Backup:`.
+- `notebook_project/`: stages run their notebook with papermill and keep the executed copy and its HTML as outputs.
+
+## 2026-12-24 (raw data verification and deposit manifests)
+
+### CODING_GUIDELINES.md [4.14.0]
+
+- `CODE-PROV-001`: `workspace data verify` checks the copy of record against a tracked `sha256sum` manifest
+  (`config/raw_data.sha256` or `Raw data manifest:`) and that it is read-only.
+- `CODE-DEPO-004`: `workspace runs bundle <run>` writes `deposits/<run>/MANIFEST.tsv` for a sealed run.
+
+### recipes [0.21.0]
+
+- `common/workspace/data.py`: `data verify [--write] [--dir]` and `runs bundle`; `open_run` records the outputs of
+  each writer, and `runs seal` points to the bundle.
+
+## 2026-12-24 (project check and session report)
+
+### AGENTIC_GUIDELINES.md [1.8.0]
+
+- `AGT-SESS-002`: `workspace session` prints the live state next to each handoff.
+
+### CODING_GUIDELINES.md [4.13.0]
+
+- `CODE-PROJ-008`: the adopted guides and their versions go in one line, `Adopted guides: <FILE> <version>, …`.
+- `CODE-PROJ-016`: `workspace project check` checks it together with `CODE-PROJ-012`, `CODE-PROJ-013`,
+  `CODE-VCS-005`, `CODE-REPRO-004`, `CODE-LIC-002`, `CODE-CONF-002`, `CODE-PROV-002` and `CODE-PIPE-004`.
+- `CODE-PIPE-005`: `--online` evaluates the typed return conditions on GitHub.
+
+### HPC_GUIDELINES.md [1.10.0]
+
+- `HPC-STOR-004`: `workspace project check` checks the role links on a cluster site.
+- `HPC-AGENT-004`: the site profile names its quota command in `PROJECT_QUOTA_CMD` (`getquota` on Hyperion).
+
+### recipes [0.20.0]
+
+- `common/workspace/project.py` (`project check [--online]`) and `common/workspace/session.py` (`session`);
+  `hpc/sites/hyperion.env` exports `PROJECT_QUOTA_CMD`. Replaces the planned `tools/check_deviations.py`.
+
+## 2026-12-24 (complete run provenance)
+
+### CODING_GUIDELINES.md [4.12.0]
+
+- `CODE-PROV-003`: `open_run` and `runs execute` record package versions, input checksums and the parameters with
+  the defaults of the `parameters` cell; new setting `Input checksum limit:` in `PROJECT_CONTEXT.md`.
+- `CODE-EXT-003`: `run.call([...])` applies `CODE-EXT-001` to `CODE-EXT-004` and records each call in the run.
+
+### HPC_GUIDELINES.md [1.9.0]
+
+- `HPC-PROV-001`: the run's `provenance.json` is the manifest; Slurm job, node and image are recorded, and
+  `runs seal` adds the `sacct` rows.
+- `HPC-FLOW-002`, `HPC-ENV-003`: on a cluster site, runs outside `WORK` are refused and caches outside `WORK` are
+  reported.
+
+### recipes [0.19.0]
+
+- `common/workspace/provenance.py`: environment, input checksums with a cache, Slurm job and image, `sacct`,
+  cache and `WORK` checks, and `call` for external tools; `Run.call`, `open_run(inputs=...)` and
+  `parameter_defaults`.
+- `hpc/job.slurm` exports `PROJECT_IMAGE` and `PROJECT_IMAGE_SHA256`.
+
+## 2026-12-24 (workspace tool as a package)
+
+### AGENTIC_GUIDELINES.md [1.7.1]
+
+- `AGT-EXP-002`: points to `recipes/common/workspace/`.
+
+### CODING_GUIDELINES.md [4.11.1]
+
+- `CODE-PROJ-009`, `CODE-EXP-001`, `CODE-PROV-003`: point to `recipes/common/workspace/`.
+
+### recipes [0.18.1]
+
+- `common/workspace.py` becomes the package `common/workspace/` (`core`, `research`, `notebooks`, `runs`, `cli`),
+  one module per command group; the command line, `open_run` and every public name are unchanged.
+
+## 2026-12-24 (optional DVC versioning)
+
+### CODING_GUIDELINES.md [4.11.0]
+
+- New `CODE-EXP-003`: DVC is optional and adopted per project when a persistent authorized remote exists; such a
+  project uses stable output paths instead of run directories, never both. `CODE-PROV-007` points to it.
+
+### HPC_GUIDELINES.md [1.8.0]
+
+- `HPC-EXP-001`: with DVC, cache in `WORK` and the remote in separate persistent storage.
+
+### recipes [0.18.0]
+
+- `notebook_project/`: standalone three-notebook Git and DVC example with phase-local numbering, a README route
+  generated by `common/workspace.py` and a clean clone exercise; excluded from the wheel.
+
 ## 2026-12-24 (exploratory work, maintained notebooks and analysis runs)
 
 Merges the two proposals compared in the project's decision document (exploration in `_research/`, three-digit

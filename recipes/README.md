@@ -7,9 +7,20 @@ validity of a method on real data.
 Status: **implemented** (module and tests here), **external** (run with the cited tool; the guide describes how),
 **planned** (not yet available).
 
+## Standalone notebook project
+
+[Git and DVC walkthrough](notebook_project/README.md). Copy the project from a source checkout.
+[Inspect](notebook_project/src/notebooks/010_quality/010_inspect.ipynb) and
+[filter](notebook_project/src/notebooks/010_quality/020_filter.ipynb) run independently.
+[Summarize](notebook_project/src/notebooks/020_reporting/010_summarize.ipynb) consumes both outputs.
+The example versions its data and results with DVC (`CODE-EXP-003`), so its outputs have stable paths instead of
+run directories, and it is checked with `common/workspace/`. Its optional dependencies live in the example's own
+environment; the example is excluded from the recipes wheel. The [tests](tests/test_notebook_project.py) cover the
+reading route, links, input checks and synthetic counts.
+
 ## Exploration, notebooks and runs
 
-`common/workspace.py` is one command, `python -m recipes.common.workspace`, for the rules on exploratory work
+`common/workspace/` is one command, `python -m recipes.common.workspace`, for the rules on exploratory work
 (`AGENTIC_GUIDELINES.md` §2), maintained notebooks (`CODING_GUIDELINES.md` §22) and analysis runs (§13). It needs only
 the standard library; the `workspace` extra adds PyYAML (to read `dvc.yaml`), papermill and nbconvert (for
 `runs execute`).
@@ -18,11 +29,30 @@ the standard library; the `workspace` extra adds PyYAML (to read `dvc.yaml`), pa
 |---|---|---|
 | `research` | `init <question>`, `init-env <name>`, `check`, `decision` | Create `_research/YYYYMMDD_<question>/` or `_sandbox/YYYYMMDD_<name>/` with `notes.md`; check that maintained code, links and `.gitignore` keep exploration out (CI); print a decisions-log entry |
 | `notebooks` | `check`, `index [--write]` | Names, stripped outputs, `parameters` cell, anti-patterns and local links; the README route from `dvc.yaml` or notebook headers |
-| `runs` | `new`, `execute`, `seal`, `supersede`, `status` | Create `results/YYYYMMDD_<descriptor>/` and its `RUNS.tsv` row; run notebooks with papermill into the run with their HTML; seal (read-only, tags from `PROJECT_CONTEXT.md`); supersede; check the registry (`--registry-only` in CI) |
+| `runs` | `new`, `execute`, `seal`, `supersede`, `status`, `bundle` | Create `results/YYYYMMDD_<descriptor>/` and its `RUNS.tsv` row; run notebooks with papermill into the run with their HTML; seal (read-only, tags from `PROJECT_CONTEXT.md`); supersede; check the registry (`--registry-only` in CI); write the deposit manifest of a sealed run (`deposits/<run>/MANIFEST.tsv`) |
+| `data` | `verify [--write] [--dir]` | Check the copy of record of the raw inputs against its tracked `sha256sum` manifest and that its files are read-only; `--write` records new files only |
+| `project` | `check [--online]` | Documentation set, the nine sections of `PROJECT_CONTEXT.md`, `Adopted guides:` against the copies, paths in `CODE_MAP.md` and `README.md`, `.gitignore`, lockfile and licence inventory, absolute paths in code, files tracked under `data/` or `results/`, the `pipeline_deviations` block (with `--online`, its return conditions on GitHub), and on a cluster the role links and caches (CI) |
+| `session` | (none) | Branch, unpushed work, each handoff's date against the last commit, the declared `Backup:`, open runs and run status, stale exploratory folders, and on a cluster the user's Slurm jobs and `$PROJECT_QUOTA_CMD` |
 
 Notebooks and scripts write outputs through `open_run(RUN_ID)`, with `RUN_ID` from the cell tagged `parameters`
 (`"dev"` by default, a scratch run never registered). The agent runs `runs status` at the end of a session and
 seals the runs it used; the user decides which runs are `key`.
+
+Each run's `provenance.json` holds, besides commit and dirty state, one entry per writer:
+
+| Field | Comes from |
+|---|---|
+| `environment` | Python, platform and installed package versions of the process that wrote (the kernel, under `runs execute`), stored once under `environments` |
+| `parameters` | The defaults of the `parameters` cell overridden by those passed to `runs execute`; non-literal defaults go to `parameters_unevaluated` as source text |
+| `inputs` | SHA-256 of the declared inputs (`dvc.yaml` or the header's `Inputs:`; `open_run(inputs=...)` for scripts), cached in `results/.workspace/`; size and date above `Input checksum limit:` |
+| `job` | Slurm job, array index, node and image digest (`PROJECT_IMAGE_SHA256` from `hpc/job.slurm`); empty outside a job |
+| `source` | Commit and whether the tree had uncommitted changes when the writer ran; with changes, `source/<writer>.patch` inside the run restores the code on that commit |
+| `outputs` | Every path `run.path` or `run.atomic` handed out, so that `runs bundle` names each file's producer |
+| `commands` | Every `run.call([...])`: command, executable, version, exit status and timing |
+| `slurm_accounting` | `sacct` rows of the recorded jobs, added by `runs seal` |
+
+On a cluster site (`$PROJECT_WORK` outside the clone) a run whose `results/` does not resolve into `WORK` is
+refused, and caches outside `WORK` raise a warning.
 
 ### Worked example: a hidden dependency on a draft
 
@@ -46,7 +76,9 @@ that picks up exploratory samples, personal configuration, symbolic links, kerne
 
 | Guideline | Procedure | Status | Module | Test scope and limits |
 |---|---|---|---|---|
-| CODING §13, §22; AGENTIC §2 (`AGT-EXP-001`, `CODE-EXP-001`, `CODE-NB-011` to `CODE-NB-014`, `CODE-PROV-007`) | Exploratory folders and notes, independence check, decisions-log entries; notebook names, outputs, parameters cell, anti-patterns and README route; run directories, `RUNS.tsv`, papermill execution with HTML, sealing and superseding | implemented | `common/workspace.py` | Synthetic projects in a temporary Git repository: references from code and notebook code cells, links into `_research/`, missing `.gitignore` entries; duplicate positions, legacy names, outputs kept, repeated upper-case variables and functions, cycles, order violations, `dvc.yaml` against headers; run suffixes, overwrite refusal, interactive writes blocking the seal, read-only files, closed tag list, superseded runs refused, citations of open or superseded runs, changed code hash. One real papermill and nbconvert run when both are installed. Globs, environment variables and caches are not detected |
+| CODING §12, §13, §22; AGENTIC §2; HPC §2, §3, §7 (`AGT-EXP-001`, `CODE-EXP-001`, `CODE-EXT-001` to `CODE-EXT-004`, `CODE-NB-011` to `CODE-NB-014`, `CODE-PROV-003`, `CODE-PROV-007`, `HPC-ENV-003`, `HPC-FLOW-002`, `HPC-PROV-001`) | Exploratory folders and notes, independence check, decisions-log entries; notebook names, outputs, parameters cell, anti-patterns and README route; run directories, `RUNS.tsv`, papermill execution with HTML, sealing and superseding | implemented | `common/workspace/` | Synthetic projects in a temporary Git repository: references from code and notebook code cells, links into `_research/`, missing `.gitignore` entries; duplicate positions, legacy names, outputs kept, repeated upper-case variables and functions, cycles, order violations, `dvc.yaml` against headers; run suffixes, overwrite refusal, interactive writes blocking the seal, read-only files, closed tag list, superseded runs refused, citations of open or superseded runs, changed code hash. Package versions, input checksums and their cache, Slurm job and image fields, `sacct` rows at sealing (a fake `sacct`), `run.call` records and failures, defaults of the `parameters` cell, runs outside `WORK` refused and caches outside `WORK` reported. One real papermill and nbconvert run when both are installed. Globs, environment variables and caches are not detected |
+| CODING §2, §12, §13, §14, §15, §18, §23 (`CODE-PROJ-008`, `CODE-PROJ-012`, `CODE-PROJ-013`, `CODE-PROJ-016`, `CODE-VCS-005`, `CODE-REPRO-004`, `CODE-LIC-002`, `CODE-CONF-002`, `CODE-PROV-002`, `CODE-PIPE-004`, `CODE-PIPE-005`); AGENTIC §11 (`AGT-SESS-002`); HPC §1, §8 (`HPC-STOR-004`, `HPC-AGENT-004`) | Project check and session report | implemented | `common/workspace/project.py`, `common/workspace/session.py` | Synthetic projects in a temporary Git repository with controlled commit dates: missing documents, sections missing, empty or out of order, MINOR and MAJOR differences against `Adopted guides:`, uncopied or unlisted guides, ignores, a stale lockfile and licence inventory, absolute paths (comments, URLs and `config/sites/` excluded), tracked data and large files, broken links and missing paths in the map, invalid deviation entries, return conditions against stubbed GitHub answers, cluster links; the session report with a stale handoff, an open run, a stale exploratory folder and a quota command. No real network call |
+| CODING §13 (`CODE-PROV-001`, `CODE-DEPO-004`) | Raw inputs of record and deposit manifests | implemented | `common/workspace/data.py` | Unrecorded, writable, changed and missing raw files; the manifest read by `sha256sum -c`; a recorded checksum never replaced; `Raw data manifest:`; a bundle refused before sealing and its rows (size, SHA-256, producer from `open_run`, unknown producers reported) |
 | SCRNASEQ §1.1 (`SC-DATA-004`) | Input layer per step (QC, doublets: `counts`; normalization, pseudobulk: `counts_ambient_corrected` if it exists, else `counts`); integer check for count-based DE; count layers protected from derived output | implemented | `scrnaseq/layers.py` | Objects with deliberately different layers: defaults follow the table, explicit layers honoured; a non-integer corrected layer refused with its name and the remedies (explicit rounding recorded, or `layer="counts"`); derived layers refused on count layers |
 | SCRNASEQ §1.3 | Annotation from GTF, stable IDs, marker resolution | implemented | `common/gene_ids.py` | Ensembl/GENCODE versions, PAR suffix, duplicated and missing symbols |
 | SCRNASEQ §3 | STARsolo mapping and counting | external | — | — |

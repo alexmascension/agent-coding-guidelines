@@ -1,0 +1,48 @@
+stages:
+  inspect:
+    desc: What is the starting depth?
+    cmd:
+      - mkdir -p results/notebooks/010_quality
+      - papermill -k python3 src/notebooks/010_quality/010_inspect.ipynb results/notebooks/010_quality/010_inspect.ipynb
+      - jupyter nbconvert --to html results/notebooks/010_quality/010_inspect.ipynb
+    deps:
+      - pyproject.toml
+      - src/qc_demo/__init__.py
+      - src/notebooks/010_quality/010_inspect.ipynb
+      - data/counts.csv
+    outs:
+      - results/baseline.json
+      - results/notebooks/010_quality/010_inspect.ipynb
+      - results/notebooks/010_quality/010_inspect.html
+  filter:
+    desc: Which samples meet the minimum depth?
+    cmd:
+      - mkdir -p results/notebooks/010_quality
+      - papermill -k python3 src/notebooks/010_quality/020_filter.ipynb results/notebooks/010_quality/020_filter.ipynb
+      - jupyter nbconvert --to html results/notebooks/010_quality/020_filter.ipynb
+    deps:
+      - pyproject.toml
+      - src/qc_demo/__init__.py
+      - src/notebooks/010_quality/020_filter.ipynb
+      - data/counts.csv
+    params: [min_reads]
+    outs:
+      - results/retained.csv
+      - results/notebooks/010_quality/020_filter.ipynb
+      - results/notebooks/010_quality/020_filter.html
+  summarize:
+    desc: How many reads remain?
+    cmd:
+      - mkdir -p results/notebooks/020_reporting
+      - papermill -k python3 src/notebooks/020_reporting/010_summarize.ipynb results/notebooks/020_reporting/010_summarize.ipynb
+      - jupyter nbconvert --to html results/notebooks/020_reporting/010_summarize.ipynb
+    deps:
+      - pyproject.toml
+      - src/qc_demo/__init__.py
+      - src/notebooks/020_reporting/010_summarize.ipynb
+      - results/baseline.json
+      - results/retained.csv
+    outs:
+      - results/summary.json
+      - results/notebooks/020_reporting/010_summarize.ipynb
+      - results/notebooks/020_reporting/010_summarize.html
