@@ -137,21 +137,35 @@ def _context_sections(text: str) -> list[Finding]:
             findings.append(
                 _error("CODE-PROJ-016", CONTEXT, f"section '{number}. {expected}' missing")
             )
-    if not findings:
-        # Every title is there: each must also stand at its own position with its own number.
-        for position, (expected, (_, number, title)) in enumerate(
-            zip(CONTEXT_SECTIONS, heads, strict=False), start=1
-        ):
-            if number != position or not title.lower().startswith(expected.lower()):
-                findings.append(
-                    _error(
-                        "CODE-PROJ-016",
-                        CONTEXT,
-                        f"sections out of order: '{number}. {title}' stands where "
-                        f"'{position}. {expected}' belongs",
-                    )
+    # The sections that are there must stand at their own position, with their own number,
+    # whether or not another one is missing.
+    last = 0
+    for _, number, title in heads:
+        position = next(
+            (
+                k
+                for k, expected in enumerate(CONTEXT_SECTIONS, start=1)
+                if title.lower().startswith(expected.lower())
+            ),
+            None,
+        )
+        if position is None:
+            continue
+        if number != position or position < last:
+            belongs = (
+                f"'{number}. {CONTEXT_SECTIONS[number - 1]}' belongs"
+                if 1 <= number <= len(CONTEXT_SECTIONS)
+                else f"section {position} belongs"
+            )
+            findings.append(
+                _error(
+                    "CODE-PROJ-016",
+                    CONTEXT,
+                    f"sections out of order: '{number}. {title}' stands where {belongs}",
                 )
-                break
+            )
+            break
+        last = position
     for k, (start, number, title) in enumerate(heads):
         end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
         body = [line for line in lines[start + 1 : end] if line.strip()]

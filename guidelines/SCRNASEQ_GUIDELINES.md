@@ -1,6 +1,6 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.1.4 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.2.0 (2026-12-25)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
@@ -500,8 +500,8 @@ cells that remain, and its layer from normalization (§5) onwards.
   2. Remove cells with `doublet_consensus`.
   3. Remove clusters enriched in `doublet_any` that co-express markers of two lineages, measured on `counts`
      (`SC-QC-012`); review borderline clusters manually.
-  4. Run the final clustering and all downstream analyses without doublets: they MUST be removed before final
-     clustering, DE and abundance analysis, where they create spurious intermediate populations [Xi 2021].
+  4. Run the final clustering and all downstream analyses without doublets: doublets MUST be removed before final
+     clustering, DE and abundance analysis, because they create spurious intermediate populations [Xi 2021].
   * *Why:* removing true singlets of rare types costs more than leaving isolated doublets, which the cluster-level
     evidence captures.
   * *Note:* this is a precision-first default. [Neavin 2024] compared, for every combination of detectors, calling a
@@ -625,13 +625,14 @@ cells that remain, and its layer from normalization (§5) onwards.
   * *Trade-off:* $N$ clusterings per resolution; the size-dependent $N$ keeps the cost bounded on large datasets.
   * Recipe: `recipes/scrnaseq/clustering_stability.py`.
 * `SC-CLUST-003` **Record resolution, PCs, number of neighbours, random seed and stability values.**
-* `SC-CLUST-004` **Clusterings that drive decisions MUST be identical across thread counts and CPUs.** A clustering that drives decisions on cells (QC removal by cluster, doublet clusters, subsetting,
-  annotation by cluster) MUST give the same partition for any thread count and CPU (`CODE-REPRO-005`): exact k-NN
-  with a tree algorithm on the embedding in float64 rounded to a stated precision (1e-6), single-threaded, passed to
-  `scanpy.pp.neighbors` as precomputed `distances` in scanpy's convention (`n_neighbors - 1` neighbours, the cell
-  itself excluded; zero distances between duplicated cells replaced by a negligible positive value, because scanpy
-  drops stored zeros); Leiden and UMAP with a fixed seed. Approximate search (pynndescent, scanpy's default) and
-  scanpy's exact brute force (`transformer="sklearn"`, distances through BLAS) are for exploration only.
+* `SC-CLUST-004` **Clusterings that drive decisions MUST NOT depend on the thread count.** A clustering that drives
+  decisions on cells (QC removal by cluster, doublet clusters, subsetting, annotation by cluster) MUST give the same
+  partition at any thread count (`CODE-REPRO-005`), with the CPU model it was validated on recorded: exact k-NN with a
+  tree algorithm on the embedding in float64 rounded to a stated precision (1e-6), single-threaded, passed to
+  `scanpy.pp.neighbors` as precomputed `distances` in scanpy's convention (`n_neighbors - 1` neighbours, the cell itself
+  excluded; zero distances between duplicated cells replaced by a negligible positive value, because scanpy drops stored
+  zeros); Leiden and UMAP with a fixed seed. Approximate search (pynndescent, scanpy's default) and scanpy's exact brute
+  force (`transformer="sklearn"`, distances through BLAS) are for exploration only.
   * *Why:* the clustering is recomputed whenever the stage reruns. Observed on brain snRNA-seq captures (8-23 thousand
     nuclei, 50 PCs, 15 neighbours, resolution 2): both scanpy options changed the partition between 1 and 8 threads
     (ARI 0.72); the tree search gave identical graphs, partitions and UMAP on three CPU models with 1 and 8 threads.

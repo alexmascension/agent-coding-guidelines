@@ -20,9 +20,9 @@ conflict, cite a rule by its identifier, edit, version or add a rule of a guidel
 core, or generate the reading tiers (`guidelines/routing/`).
 
 * `CODE-USE-001` **This file is project-agnostic. Copy it *verbatim* into the folder `guidelines/` at the root of every
-  project**, together with `AGENTIC_GUIDELINES.md`, `GLOSSARY.md`, the domain guidelines (and any companion guides
-  their rules require) and, for clusters, the site profile (`guidelines/hpc_sites/`); copy the `*_REFERENCES.md` files the guides
-  cite to `guidelines/references/` (copy `*_REFERENCES.bib` only when the project writes a manuscript,
+  project**, together with `AGENTIC_GUIDELINES.md`, `GLOSSARY.md`, the domain guidelines (and any companion guides their
+  rules require) and, for clusters, the site profile (`guidelines/hpc_sites/`); copy the `*_REFERENCES.md` files the
+  guides cite to `guidelines/references/` (copy `*_REFERENCES.bib` only when the project writes a manuscript,
   `MANUSCRIPT_GUIDELINES.md`). In the upstream repository, guides and site profiles are under `guidelines/` and
   reference files under `references/`. `AGENTS.md`, `PROJECT_CONTEXT.md` and `README.md` stay in the project root.
 * `CODE-USE-002` **Everything specific to a project (stack details, layout, vocabulary, data invariants,
@@ -37,11 +37,11 @@ core, or generate the reading tiers (`guidelines/routing/`).
   * *Read when:* always.
 * `CODE-USE-005` **Domain guidelines from the same repository (statistics, single-cell, RNA-seq, …) are copied
   alongside this file when relevant to the project** and follow the same override mechanism.
-* `CODE-USE-006` **Resolve conflicts between guidelines in a fixed order**: `PROJECT_CONTEXT.md` *Overrides*, then
-  the most specific domain guideline for the question at hand (e.g. `SEX_INFERENCE_GUIDELINES.md` on reference routing over `RNASEQ_BULK_GUIDELINES.md`),
-  then the more general one, then this file. A conflict between domain guidelines that this order does not resolve
-  is decided in *Overrides* and reported upstream. The adopted guidelines and their versions are listed at the start
-  of *Overrides* (§2, required structure).
+* `CODE-USE-006` **Resolve conflicts between guidelines in a fixed order**: `PROJECT_CONTEXT.md` *Overrides*, then the
+  most specific domain guideline for the question at hand (e.g. `SEX_INFERENCE_GUIDELINES.md` on reference routing over
+  `RNASEQ_BULK_GUIDELINES.md`), then the more general one, then this file. A conflict between domain guidelines that
+  this order does not resolve is decided in *Overrides* and reported upstream. The adopted guidelines and their versions
+  are listed at the start of *Overrides* (§2, required structure).
 * `CODE-USE-007` **Version each guideline file by whether overrides written against the previous version still
   apply, and record every change in `CHANGELOG.md`.** Every guideline file carries a semantic version:
   * MAJOR: an override may no longer apply. A rule is removed (its identifier retired), or what it requires is
@@ -55,10 +55,10 @@ core, or generate the reading tiers (`guidelines/routing/`).
   * *Why:* the version tells a project whether its *Overrides* need review. A requirement added to a rule, or a scope
     narrowed or widened, changes what a project must do, so it is more than a PATCH; it leaves each override pointing
     to the same rule and the same requirement it replaced, so it is less than a MAJOR.
-* `CODE-USE-008` **Every rule carries a stable identifier.** Every rule (top-level list item of a section with rules)
-  carries an identifier `PREFIX-TOPIC-NNN` written as inline code after its list marker, e.g. `SC-QC-004`: the
-  prefix names the guide (one per guide, as listed in `RULE_IDS.tsv`), the topic names the section where the rule was
-  created, and the number is sequential within the topic.
+* `CODE-USE-008` **Every rule carries a stable identifier**, `PREFIX-TOPIC-NNN`, written as inline code after its list
+  marker (a rule is a top-level list item of a section with rules), e.g. `SC-QC-004`: the prefix names the guide (one
+  per guide, as listed in `RULE_IDS.tsv`), the topic names the section where the rule was created, and the number is
+  sequential within the topic.
   * Identifiers are never renumbered or reused. A rule moved to another section keeps its identifier; a removed
     rule's identifier is marked `retired` in `RULE_IDS.tsv`; a new rule takes the next free number of its topic
     (`tools/rule_ids.py assign`).
@@ -225,9 +225,10 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    libraries that MUST be reused rather than copied (see §21, interfaces).
 8. `CODE-PROJ-008` **Overrides** — first, the version of each adopted guideline file, as one line
    `Adopted guides: CODING_GUIDELINES.md 4.13.0, AGENTIC_GUIDELINES.md 1.8.0, …`; then every deviation
-   from them, one list item each that starts with the identifier of the rule it replaces (e.g. `- SC-QC-003: …`),
-   then the replacement rule and the reason; identifiers cited later in the item are references, not overrides.
-   Deviations from a pipeline or recipe go in the `pipeline_deviations` block (`CODE-PIPE-004`).
+   from them, one list item each that starts with the identifier of the rule it replaces (e.g. `- SC-QC-003: …`,
+   or several listed before the colon), then the replacement rule and the reason; identifiers cited later in the
+   item are references, not overrides. Deviations from a pipeline or recipe go in the `pipeline_deviations` block
+   (`CODE-PIPE-004`); its `rule:` field marks the rule as overridden too.
 9. `CODE-PROJ-009` **Decisions log** — dated entries: decision, rationale, affected outputs. MAY instead link to
    `DECISIONS.md`. A decision that comes from an exploration (`AGT-EXP-002`) adds its verdict. `clarification` and
    `discarded` get a short entry: question, verdict with one line of reason, and the `_research/` folder. `promoted`,
@@ -548,7 +549,7 @@ cross-references; write rules with their rationale; or change code that existing
 * `CODE-DOC-009` **`TODO` comments use the format `# TODO: <issue or link> - <description>` and are reported to
   the user when created.**
 * `CODE-DOC-010` **Documents that define rules (guidelines, `PROJECT_CONTEXT.md`) give each non-obvious rule its
-  rationale**: the mechanism (*Why*), its cost (*Trade-off*) and the justified exceptions (*Deviate when*).
+  rationale**: the mechanism (*Why*), its cost (*Trade-off*) and the situations it does not cover (*Deviate when*).
   * *Why:* a rule whose reason is visible can be checked and applied to cases it does not mention; a bare rule
     can only be obeyed or broken.
 * `CODE-DOC-011` **Keep documentation minimal and current: delete or update documents that no longer describe
@@ -641,7 +642,7 @@ parameters; compare or round numbers; report a count; or produce a classificatio
   * *Why:* a bound or an agreement computed from rounded output can be wrong by the rounding step, and a value
     rounded twice (stored rounded, rounded again for display) can differ from the value rounded once.
   * *Deviate when:* (a) inputs are rounded to a stated precision before comparisons or ranking to guarantee
-    cross-thread and cross-CPU reproducibility (`CODE-REPRO-005`, `SC-CLUST-004`), or (b) full-precision storage
+    reproducibility across thread counts (`CODE-REPRO-005`, `SC-CLUST-004`), or (b) full-precision storage
     would cause an excessive disk-space increase (e.g. storing large matrices in float32 or quantized precision),
     provided the precision loss is recorded and checked not to alter downstream decisions.
 
@@ -1026,11 +1027,11 @@ external data into `data/`, or are about to store a secret, token or credential.
 * `CODE-CONF-002` **Library code MUST NOT contain absolute or machine-specific paths.** Paths enter through
   function parameters, command-line arguments or tracked configuration, and are relative to the
   project root.
-* `CODE-CONF-003` **In project scripts and applications, resolve the project root by locating `pyproject.toml` upwards
-  from the calling file**, or `PROJECT_CONTEXT.md` in a project without one (an R project, `CODE-PROJ-013`); an
-  environment variable (e.g. `PROJECT_ROOT`) MAY override it. Library code that may be
-  installed as a package does not depend on the repository layout: it receives paths as parameters, and locates its own
-  data files with `importlib.resources`.
+* `CODE-CONF-003` **In project scripts and applications, locate the project root from the calling file upwards:
+  `pyproject.toml`, or `PROJECT_CONTEXT.md` in a project without one** (`CODE-PROJ-013`, documentation set), such as
+  an R project; an environment variable (e.g. `PROJECT_ROOT`) MAY override it. Library code that may be installed as
+  a package does not depend on the repository layout: it receives paths as parameters, and locates its own data files
+  with `importlib.resources`.
 * `CODE-CONF-004` **Inputs that must live outside the repository (large data) are linked into `data/` and their
   origin is documented as in §13 (data provenance).**
 * `CODE-CONF-005` **Executable scripts put their logic in a `main()` function guarded by
@@ -1459,8 +1460,9 @@ extra documents to create, or file edits to present.
     at once.
   * *Trade-off:* questions interrupt the user; asking what the project already answers, or about choices that do not
     change the result, moves the agent's work to the user.
-  * *Deviate when:* no one can answer in time (unattended runs): outside `AGT-EXP-001`, choose the most plausible
-    reversible reading, record it as an assumption in the output, and flag it for review.
+  * *Deviate when:* no one can answer in time (unattended runs): choose the most plausible reversible reading,
+    record it as an assumption in the output, and flag it for review; a doubt about where a file goes is deferred
+    instead (`AGT-EXP-001`, placement of new files).
 * `CODE-AGENT-002` **State important assumptions explicitly rather than silently choosing defaults**, especially
   analysis parameters, thresholds and reference versions (`CODE-AGENT-001`, stating assumptions).
 * `CODE-AGENT-003` **MUST NOT fabricate results, numbers, citations, accessions or tool outputs.** Report only what

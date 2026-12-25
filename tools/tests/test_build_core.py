@@ -268,6 +268,28 @@ def test_only_the_leading_identifier_of_an_override_is_overridden(tmp_path, caps
     assert "**Never overwrite raw data.** *(overridden in `PROJECT_CONTEXT.md`)*" in core
 
 
+def test_listed_identifiers_deviation_blocks_and_lazy_continuations(tmp_path):
+    context = (
+        "# Project\n\n## Overrides\n\nAdopted guides: EXAMPLE_GUIDELINES.md 1.2.3\n\n"
+        "- `EX-DATA-001`, `EX-DATA-002`: both relaxed, see EX-STEP-002.\n"
+        "- `EX-STEP-001`: custom order, because\n"
+        "EX-OLD-009 no longer applies here.\n\n"
+        "EX-OLD-007 and EX-OLD-008 are retired in this project.\n\n"
+        "```yaml\npipeline_deviations:\n  - rule: EX-QUANT-001\n    reason: x\n```\n\n"
+        "## Decisions log\n\nEX-STEP-002\n"
+    )
+    found, old_format = override_entries(context)
+    assert found == {
+        "EX-DATA-001",
+        "EX-DATA-002",
+        "EX-STEP-001",
+        "EX-OLD-007",
+        "EX-OLD-008",
+        "EX-QUANT-001",
+    }
+    assert old_format == []  # the unindented line continues the item above it
+
+
 def test_header_measures_the_whole_file(tmp_path):
     root = write_project(tmp_path)
     assert run(root) == 0
