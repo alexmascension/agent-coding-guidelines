@@ -54,10 +54,14 @@ SACCT_FORMAT = "JobID,State,Start,End,Elapsed,TotalCPU,MaxRSS,ReqMem,AllocCPUS,N
 SOURCE_DIR = "source"  # inside the run: one patch per writer with uncommitted changes
 SOURCE_EXCLUDE = ("RUNS.tsv", "deposits/", "handoffs/")  # bookkeeping, not code
 SECRET_NAME = re.compile(
-    r"(^|/)(\.env[^/]*|[^/]*(credential|secret)[^/]*|[^/]*\.(pem|key|p12)|id_[a-z0-9]+)$",
+    # `secret` as in secretome, secreted, secretion, secretory, secretase, secretin, secretogranin
+    # or secretary names biology or a role, not a secret.
+    r"(^|/)(\.env[^/]*|[^/]*(credential|secret(?!ome|ed|e[sd]|ion|or|ase|in|og|ar))[^/]*"
+    r"|[^/]*\.(pem|key|p12)|id_[a-z0-9]+)$",
     re.I,
 )
-UNTRACKED_LIMIT = 1_000_000  # bytes; larger untracked files are listed, not copied
+DATA_PREFIXES = ("data/", "results/")  # data and results never go into a patch
+SIZE_LIMIT = 1_000_000  # bytes; larger changed files are listed, not copied
 
 
 class ToolError(WorkspaceError):
@@ -261,49 +265,164 @@ def _write_bytes(path: Path, data: bytes) -> None:
     os.replace(handle.name, path)
 
 
+def _names(raw: bytes | None) -> list[str]:
+    """Split NUL-separated git output into path names, whatever characters they hold."""
+    return [os.fsdecode(part) for part in (raw or b"").split(b"\0") if part]
+
+
+def _head_sizes(root: Path, names: list[str]) -> dict[str, int]:
+    """Size of each path at ``HEAD``, so that a deleted or shrunk file is measured too."""
+    if not names:
+        return {}
+    raw = _git_raw(root, "--literal-pathspecs", "ls-tree", "-l", "-z", "HEAD", "--", *names)
+    sizes = {}
+    for entry in _names(raw):
+        meta, _, name = entry.partition("\t")
+        size = meta.split()[-1] if meta.split() else "-"
+        if size.isdigit():
+            sizes[name] = int(size)
+    return sizes
+
+
+def _left_out(root: Path, name: str, head_size: int = 0) -> bool:
+    """Whether a changed file stays out of the patch: data, results, secrets or above 1 MB."""
+    path = root / name
+    if name.startswith(DATA_PREFIXES) or SECRET_NAME.search(name):
+        return True
+    size = path.stat().st_size if path.is_file() else 0
+    return max(size, head_size) > SIZE_LIMIT
+
+
+def _git_text(root: Path, *args: str) -> str:
+    """One line of git output, decoded as a file name and with only its newline removed."""
+    return os.fsdecode(_git_raw(root, *args) or b"").removesuffix("\n")
+
+
+# Diffs are read by `git apply`, whatever the user's git settings say (diff.relative,
+# diff.noprefix, color.diff, external diff drivers and text conversions).
+PLAIN_DIFF = ("--no-color", "--no-ext-diff", "--no-textconv")
+
+
 def source_state(root: Path, run_dir: Path, writer: str) -> dict:
     """Record the code that is about to write into a run (``CODE-PROV-008``).
 
     Returns the commit and whether the tree had uncommitted changes. With changes, it writes
-    ``source/<writer>.patch`` inside the run: the diff of tracked files against the commit plus
-    the untracked files, so that ``git apply`` on that commit restores the code. Bookkeeping
-    files (``RUNS.tsv``, ``deposits/``, ``handoffs/``), ignored files, files that look like
-    secrets and untracked files above 1 MB are left out; the last two are listed under
-    ``uncaptured``. It never commits.
+    ``source/<writer>.patch`` inside the run: the diff of the changed tracked files against the
+    commit plus the untracked files, so that ``git apply`` on that commit restores the code.
+    Bookkeeping files (``RUNS.tsv``, ``deposits/``, ``handoffs/``) and ignored files are not
+    considered; files under ``data/`` or ``results/``, files that look like secrets and files
+    above 1 MB (now or at the commit), tracked or not, are listed under ``uncaptured`` instead
+    of copied. Paths are read NUL-separated, so that any file name is captured, and relative to
+    the project root, which may be a subfolder of the repository; changes outside that
+    subfolder are listed under ``uncaptured`` as ``:/<path from the repository top>``. A patch
+    left by an earlier, dirty run of the same writer is removed when this one writes none. It
+    never commits.
     """
-    commit = (_git_raw(root, "rev-parse", "HEAD") or b"").decode().strip()
+    commit = _git_text(root, "rev-parse", "HEAD").strip()
     if not commit:
         return {"commit": None, "dirty": None}
-    status = (_git_raw(root, "status", "--porcelain", "--untracked-files=all") or b"").decode()
-    changed = [
-        line[3:].split(" -> ")[-1]
-        for line in status.splitlines()
-        if len(line) > 3 and not line[3:].startswith(SOURCE_EXCLUDE)
+    target = run_dir / SOURCE_DIR / (re.sub(r"[^A-Za-z0-9._-]+", "__", writer) + ".patch")
+    names = ("diff", "HEAD", "--name-only", "-z", "--no-renames", *PLAIN_DIFF)
+    tracked = [
+        name
+        for name in _names(_git_raw(root, *names, "--relative"))
+        if not name.startswith(SOURCE_EXCLUDE)
     ]
-    state: dict = {"commit": commit, "dirty": bool(changed)}
-    if not changed:
+    untracked = [
+        name
+        for name in _names(_git_raw(root, "ls-files", "-z", "--others", "--exclude-standard"))
+        if not name.startswith(SOURCE_EXCLUDE)
+    ]
+    prefix = _git_text(root, "rev-parse", "--show-prefix")
+    outside = []
+    if prefix:  # the project is a subfolder: changes elsewhere in the repository are listed
+        everywhere = _names(_git_raw(root, *names, "--no-relative", "--", ":/")) + _names(
+            _git_raw(root, "ls-files", "-z", "--others", "--exclude-standard", "--full-name", ":/")
+        )
+        outside = [f":/{name}" for name in everywhere if not name.startswith(prefix)]
+    state: dict = {"commit": commit, "dirty": bool(tracked or untracked or outside)}
+    if not state["dirty"]:
+        target.unlink(missing_ok=True)
         return state
-    excluded = [f":(exclude){name.rstrip('/')}" for name in SOURCE_EXCLUDE]
-    parts = [_git_raw(root, "diff", "HEAD", "--binary", "--", ".", *excluded) or b""]
-    uncaptured = []
-    untracked = (_git_raw(root, "ls-files", "--others", "--exclude-standard") or b"").decode()
-    for name in untracked.splitlines():
-        if not name or name.startswith(SOURCE_EXCLUDE):
-            continue
-        path = root / name
-        if SECRET_NAME.search(name) or not path.is_file() or path.stat().st_size > UNTRACKED_LIMIT:
+    sizes = _head_sizes(root, tracked)
+    uncaptured = list(outside)
+    keep = []
+    for name in tracked:
+        (uncaptured if _left_out(root, name, sizes.get(name, 0)) else keep).append(name)
+    diff = (
+        "--literal-pathspecs",
+        "diff",
+        "HEAD",
+        "--binary",
+        "--no-renames",
+        "--no-relative",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        *PLAIN_DIFF,
+        "--",
+    )
+    parts = [_git_raw(root, *diff, *keep) or b""] if keep else []
+    for name in untracked:
+        if _left_out(root, name) or not (root / name).is_file():
             uncaptured.append(name)
             continue
         parts.append(
-            _git_raw(root, "diff", "--no-index", "--binary", "--", "/dev/null", name, ok=(0, 1))
+            _git_raw(
+                root,
+                "diff",
+                "--no-index",
+                "--binary",
+                *PLAIN_DIFF,
+                f"--src-prefix=a/{prefix}",
+                f"--dst-prefix=b/{prefix}",
+                "--",
+                "/dev/null",
+                name,
+                ok=(0, 1),
+            )
             or b""
         )
-    target = run_dir / SOURCE_DIR / (re.sub(r"[^A-Za-z0-9._-]+", "__", writer) + ".patch")
-    _write_bytes(target, b"".join(parts))
-    state["patch"] = _rel(root, target)
+    patch = b"".join(parts)
+    if patch:
+        _write_bytes(target, patch)
+        state["patch"] = _rel(root, target)
+    else:
+        target.unlink(missing_ok=True)
     if uncaptured:
         state["uncaptured"] = sorted(uncaptured)
     return state
+
+
+def patch_problem(root: Path, commit: str, patch: Path) -> str:
+    """Why ``patch`` does not restore the code of ``commit``, or ``""`` if it applies cleanly.
+
+    The check runs in a scratch index, from the top of the repository (patch paths are written
+    from there), so the working tree is never touched.
+    """
+    if shutil.which("git") is None:
+        return "git is not installed, so it could not be checked"
+    if not patch.is_file():
+        return "the patch file is missing"
+    top = _git_text(root, "rev-parse", "--show-toplevel")
+    if not top:
+        return "the project is not a git repository"
+    if _git_raw(root, "cat-file", "-e", f"{commit}^{{commit}}") is None:
+        return f"commit {commit[:12]} is not in this clone"
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        check = ["apply", "--cached", "--check", str(patch.resolve())]
+        for args in (["read-tree", commit], check):
+            result = subprocess.run(
+                ["git", "-C", top, *args], capture_output=True, check=False, env=env
+            )
+            if result.returncode != 0:
+                return f"it does not apply to {commit[:12]}"
+    return ""
+
+
+def patch_applies(root: Path, commit: str, patch: Path) -> bool:
+    """Whether ``patch`` applies cleanly to ``commit`` (see :func:`patch_problem`)."""
+    return not patch_problem(root, commit, patch)
 
 
 # --- external tools ---------------------------------------------------------------------------

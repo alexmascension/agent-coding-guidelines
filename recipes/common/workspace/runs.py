@@ -66,9 +66,11 @@ from .provenance import (
     accounting,
     cache_findings,
     call,
+    cluster_work,
     environment,
     input_checksums,
     job,
+    patch_problem,
     require_results_in_work,
     source_state,
     store_environment,
@@ -151,6 +153,18 @@ def _warn_caches(root: Path) -> None:
         warnings.warn(f"{finding.rule} {finding.path}: {finding.message}", stacklevel=3)
 
 
+RESERVED_PARAMETERS = ("RUN_ID", "OVERWRITE")  # injected by `runs execute`, never by hand
+
+
+def _refuse_in_job(root: Path, action: str) -> None:
+    """Refuse to write ``RUNS.tsv`` from a cluster job: it sits in ``CODE`` (``HPC-FLOW-002``)."""
+    if os.environ.get("SLURM_JOB_ID") and cluster_work(root) is not None:
+        raise WorkspaceError(
+            f"{action} writes {RUNS_FILE}, which sits in CODE; jobs write only to WORK: "
+            "run it on a login node (HPC-FLOW-002)"
+        )
+
+
 def new_run(root: Path, descriptor: str, *, date: str | None = None) -> str:
     """Create ``results/YYYYMMDD_<descriptor>[_N]/`` with provenance and an ``open`` row.
 
@@ -171,6 +185,7 @@ def new_run(root: Path, descriptor: str, *, date: str | None = None) -> str:
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", descriptor):
         raise WorkspaceError(f"descriptor {descriptor!r} must be lowercase words joined by '-'")
     require_results_in_work(root)
+    _refuse_in_job(root, "`runs new`")
     token = _date_token(date)
     rows = read_registry(root)
     base_id = f"{token}_{descriptor}"
@@ -367,6 +382,11 @@ def open_run(
     rows = read_registry(base)
     row = rows.get(run_id)
     if row is None:
+        if os.environ.get("SLURM_JOB_ID") and cluster_work(base) is not None:
+            raise WorkspaceError(
+                f"run {run_id} is not in {RUNS_FILE}: register it with `workspace runs new` "
+                "before submitting the jobs that write it (HPC-FLOW-002)"
+            )
         match = RUN_ID.fullmatch(run_id)
         created = new_run(base, match.group("desc"), date=match.group("date"))
         if created != run_id:
@@ -448,6 +468,11 @@ def execute(
         If the run is not open, a notebook is heavy without ``allow_heavy``, a notebook lives in
         exploratory work, an output exists without ``overwrite``, or a command is missing.
     """
+    reserved = sorted(set(parameters or {}) & set(RESERVED_PARAMETERS))
+    if reserved:
+        raise WorkspaceError(
+            f"{', '.join(reserved)} belong to the runner: use --run and --overwrite (CODE-NB-007)"
+        )
     row = read_registry(root).get(run_id)
     if row is None:
         raise WorkspaceError(f"run {run_id} is not in {RUNS_FILE}; create it with `runs new`")
@@ -587,6 +612,7 @@ def seal(
     WorkspaceError
         If the run is not open or not ready to seal.
     """
+    _refuse_in_job(root, "`runs seal`")
     rows = read_registry(root)
     row = rows.get(run_id)
     if row is None:
@@ -618,19 +644,11 @@ def seal(
             problems.append(f"{name}: HTML missing; rerun it with `runs execute`")
     if problems:
         raise WorkspaceError("run not ready to seal:\n  " + "\n  ".join(problems))
-    notes = []
-    for name, entry in sorted(writers.items()):
-        source = entry.get("source") or {}
-        if source.get("dirty") and source.get("patch"):
-            notes.append(
-                f"{name} ran with uncommitted changes; {source['patch']} applied to "
-                f"{source['commit'][:12]} restores its code (CODE-PROV-008)"
-            )
-        elif source.get("dirty"):
-            notes.append(
-                f"WARNING {name} ran with uncommitted changes and no patch: its code may not be "
-                "recoverable (CODE-PROV-008)"
-            )
+    notes = [
+        note
+        for name, entry in sorted(writers.items())
+        if (note := _source_note(root, name, entry.get("source") or {}))
+    ]
     data = _read_provenance(run_dir)
     job_ids = sorted(
         {
@@ -658,32 +676,102 @@ def seal(
     write_registry(root, rows)
     messages = [f"{run_id} is {row['status']}; its files are now read-only", *notes]
     if key:
-        script = root / "recipes" / "hpc" / "promote.sh"
-        if promote:
-            if not script.is_file():
-                raise WorkspaceError("recipes/hpc/promote.sh not found in the project")
-            subprocess.run(["bash", str(script), run_id], check=True, cwd=root)
-            messages.append(f"{run_id} copied to ARCHIVE")
-        else:
-            messages.append(
-                f"on a cluster, copy it to ARCHIVE: recipes/hpc/promote.sh {run_id} (HPC-FLOW-002)"
-            )
-        messages.append(
-            f"for a deposit, write its manifest: workspace runs bundle {run_id} (CODE-DEPO-004)"
-        )
+        messages += _key_steps(root, run_id, promote)
     return messages
 
 
-def supersede(root: Path, run_id: str, *, by: str, reason: str) -> Path:
-    """Move a run to ``results/_superseded/`` with ``DO_NOT_USE.md`` (``CODE-PROV-006``)."""
+def _source_note(root: Path, name: str, source: dict) -> str:
+    """Say whether the recorded commit and patch restore a writer's code (``CODE-PROV-008``)."""
+    if not source.get("dirty"):
+        return ""
+    patch = source.get("patch")
+    missing = source.get("uncaptured") or []
+    if not patch and not missing:
+        return (
+            f"WARNING {name} ran with uncommitted changes and no patch: its code may not be "
+            "recoverable (CODE-PROV-008)"
+        )
+    if missing:
+        shown = ", ".join(missing[:5]) + (
+            f" and {len(missing) - 5} more" if len(missing) > 5 else ""
+        )
+        return (
+            f"WARNING {name} ran with uncommitted changes that were not copied ({shown}): "
+            "its code may not be recoverable (CODE-PROV-008)"
+        )
+    if problem := patch_problem(root, source["commit"], root / patch):
+        return (
+            f"WARNING {patch}: {problem}; the code of {name} may not be recoverable "
+            "(CODE-PROV-008)"
+        )
+    return (
+        f"{name} ran with uncommitted changes; {patch} applied to {source['commit'][:12]} "
+        "restores its code (CODE-PROV-008)"
+    )
+
+
+def _key_steps(root: Path, run_id: str, promote: bool) -> list[str]:
+    """Promote a key run to ARCHIVE, or say how, and point to the deposit manifest."""
+    script = root / "recipes" / "hpc" / "promote.sh"
+    if promote:
+        if not script.is_file():
+            raise WorkspaceError("recipes/hpc/promote.sh not found in the project")
+        subprocess.run(["bash", str(script), run_id], check=True, cwd=root)
+        steps = [f"{run_id} copied to ARCHIVE"]
+    else:
+        steps = [
+            f"on a cluster, copy it to ARCHIVE: recipes/hpc/promote.sh {run_id} (HPC-FLOW-002)"
+        ]
+    steps.append(
+        f"for a deposit, write its manifest: workspace runs bundle {run_id} (CODE-DEPO-004)"
+    )
+    return steps
+
+
+def mark_key(root: Path, run_id: str, *, reason: str = "", promote: bool = False) -> list[str]:
+    """Mark a sealed run as ``key`` without touching its files (``CODE-PROV-007``).
+
+    The milestone is the user's decision and may come after the run was sealed. With
+    ``promote`` the run is also copied to ARCHIVE with ``recipes/hpc/promote.sh``.
+
+    Raises
+    ------
+    WorkspaceError
+        If the run is not sealed.
+    """
+    _refuse_in_job(root, "`runs key`")
+    rows = read_registry(root)
+    row = rows.get(run_id)
+    if row is None:
+        raise WorkspaceError(f"run {run_id} is not in {RUNS_FILE}")
+    if row["status"] != "sealed":
+        raise WorkspaceError(f"run {run_id} is {row['status']}; only a sealed run is marked key")
+    row.update(status="key", date=_today().isoformat())
+    if reason.strip():
+        row["reason"] = f"{row['reason']}; key: {reason}" if row["reason"] else f"key: {reason}"
+    write_registry(root, rows)
+    return [f"{run_id} is key", *_key_steps(root, run_id, promote)]
+
+
+def supersede(root: Path, run_id: str, *, by: str | None, reason: str) -> Path:
+    """Move a run to ``results/_superseded/`` with ``DO_NOT_USE.md`` (``CODE-PROV-006``).
+
+    ``by`` names the active run that replaces it, or is ``None`` for a run withdrawn without a
+    successor. A replacement that is itself superseded is refused, which also rules out cycles.
+    """
+    _refuse_in_job(root, "`runs supersede`")
     rows = read_registry(root)
     row = rows.get(run_id)
     if row is None or row["status"] == "superseded":
         raise WorkspaceError(f"run {run_id} is not an active run in {RUNS_FILE}")
-    if by not in rows or by == run_id:
-        raise WorkspaceError(f"replacement run {by} is not in {RUNS_FILE}")
+    if by is not None:
+        if by not in rows or by == run_id:
+            raise WorkspaceError(f"replacement run {by} is not in {RUNS_FILE}")
+        if rows[by]["status"] == "superseded":
+            raise WorkspaceError(f"replacement run {by} is itself superseded; name an active run")
     if not reason.strip():
         raise WorkspaceError("state why the run must no longer be used")
+    replacement = by or "none (withdrawn without a successor)"
     source = _run_dir(root, run_id)
     target = root / RESULTS / SUPERSEDED / run_id
     if source.is_dir():
@@ -691,11 +779,14 @@ def supersede(root: Path, run_id: str, *, by: str, reason: str) -> Path:
         os.replace(source, target)
         _atomic_write_text(
             target / "DO_NOT_USE.md",
-            f"# Do not use {run_id}\n\n- Reason: {reason}\n- Replaced by: {by}\n"
+            f"# Do not use {run_id}\n\n- Reason: {reason}\n- Replaced by: {replacement}\n"
             f"- Date: {_today().isoformat()}\n",
         )
     row.update(
-        status="superseded", reason=reason, link=f"replaced by {by}", date=_today().isoformat()
+        status="superseded",
+        reason=reason,
+        link=f"replaced by {by}" if by else "withdrawn, no replacement",
+        date=_today().isoformat(),
     )
     write_registry(root, rows)
     return target
@@ -764,7 +855,8 @@ def run_status(
                 ):
                     findings.append(_error("CODE-NB-014", where, f"HTML of {name} missing"))
                 source = entry.get("source") or {}
-                if source.get("dirty") and not (root / source.get("patch", "")).is_file():
+                patch = source.get("patch", "")
+                if source.get("dirty") and patch and not (root / patch).is_file():
                     findings.append(
                         _warning(
                             "CODE-PROV-008",
@@ -772,6 +864,29 @@ def run_status(
                             f"{name} ran with uncommitted changes and its patch is missing",
                         )
                     )
+                elif source.get("dirty") and (source.get("uncaptured") or not patch):
+                    findings.append(
+                        _warning(
+                            "CODE-PROV-008",
+                            where,
+                            f"{name} ran with uncommitted changes that its patch does not hold: "
+                            + (", ".join(source.get("uncaptured", [])) or "no patch"),
+                        )
+                    )
+            archive = os.environ.get("PROJECT_ARCHIVE")
+            if (
+                row["status"] == "key"
+                and archive
+                and cluster_work(root) is not None
+                and not (Path(archive) / RESULTS / run_id / "PROMOTION.yaml").is_file()
+            ):
+                findings.append(
+                    _warning(
+                        "HPC-FLOW-002",
+                        where,
+                        f"key run not yet in ARCHIVE: recipes/hpc/promote.sh {run_id}",
+                    )
+                )
         if row["status"] == "open" and row["date"]:
             try:
                 age = (_today() - dt.date.fromisoformat(row["date"])).days

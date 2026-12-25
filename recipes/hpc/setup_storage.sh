@@ -45,7 +45,11 @@ link _research_work "${PROJECT_WORK}/_research"
 link _sandbox_work "${PROJECT_WORK}/_sandbox"
 link archive "${PROJECT_ARCHIVE}"
 
-for l in "${links[@]}" _research _sandbox _research_work _sandbox_work archive; do
+ignored=("${links[@]}" _research _sandbox _research_work _sandbox_work archive)
+if [[ "$(realpath -m "${PROJECT_WORK}")" == "$(realpath -m "${PROJECT_ROOT}")" ]]; then
+    ignored+=(conda cache)  # local site: WORK is the clone, so these folders sit inside it
+fi
+for l in "${ignored[@]}"; do
     if ! git -C "${PROJECT_ROOT}" check-ignore -q "${l}"; then
         echo "WARNING: '${l}' is not ignored by git; add '/${l}' to .gitignore" >&2
     fi

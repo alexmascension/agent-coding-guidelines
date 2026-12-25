@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from tools.build_core import main, overridden_ids, parse_guide
+from tools.build_core import main, overridden_ids, override_entries, parse_guide
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -247,3 +247,60 @@ def test_core_rules_of_one_section_share_one_heading(tmp_path):
     core = (root / "guidelines" / "routing" / "CORE.md").read_text(encoding="utf-8")
     assert core.count("### EXAMPLE_GUIDELINES.md §1 Data (core rules only)") == 1
     assert core.index("`EX-DATA-001`") < core.index("`EX-DATA-002`")
+
+
+def test_only_the_leading_identifier_of_an_override_is_overridden(tmp_path, capsys):
+    context = (
+        "# Project\n\n## Overrides\n\nAdopted guides: EXAMPLE_GUIDELINES.md 1.2.3\n\n"
+        "- `EX-DATA-001`: copy raw data first, because `EX-STEP-001` needs them.\n"
+        "  * see also EX-STEP-002\n"
+        "1. **EX-DATA-002** CSV only.\n\n"
+        "We relax EX-OLD-009 here.\n\n## Decisions log\n\nEX-STEP-002\n"
+    )
+    found, old_format = override_entries(context)
+    assert found == {"EX-DATA-001", "EX-DATA-002", "EX-OLD-009"}
+    assert old_format == ["We relax EX-OLD-009 here."]
+    root = write_project(tmp_path, context)
+    assert run(root) == 0
+    assert "does not start with the identifier of the rule it replaces" in capsys.readouterr().err
+    core = (root / "guidelines" / "routing" / "CORE.md").read_text(encoding="utf-8")
+    assert "before step two.** *(overridden" not in core  # EX-STEP-001 is only a reference
+    assert "**Never overwrite raw data.** *(overridden in `PROJECT_CONTEXT.md`)*" in core
+
+
+def test_listed_identifiers_deviation_blocks_and_lazy_continuations(tmp_path):
+    context = (
+        "# Project\n\n## Overrides\n\nAdopted guides: EXAMPLE_GUIDELINES.md 1.2.3\n\n"
+        "- `EX-DATA-001`, `EX-DATA-002`: both relaxed, see EX-STEP-002.\n"
+        "- `EX-STEP-001`: custom order, because\n"
+        "EX-OLD-009 no longer applies here.\n\n"
+        "EX-OLD-007 and EX-OLD-008 are retired in this project.\n\n"
+        "```yaml\npipeline_deviations:\n  - rule: EX-QUANT-001\n    reason: x\n```\n\n"
+        "## Decisions log\n\nEX-STEP-002\n"
+    )
+    found, old_format = override_entries(context)
+    assert found == {
+        "EX-DATA-001",
+        "EX-DATA-002",
+        "EX-STEP-001",
+        "EX-OLD-007",
+        "EX-OLD-008",
+        "EX-QUANT-001",
+    }
+    assert old_format == []  # the unindented line continues the item above it
+    fenced = (
+        "# Project\n\n## Overrides\n\n- `EX-DATA-001`: x.\n"
+        "```yaml\nlinters:\n  - rule: EX-LINT-001\n```\n"
+        "EX-OLD-005 is retired.\n\n## Decisions log\n\nNone.\n"
+    )
+    found, _ = override_entries(fenced)
+    assert found == {"EX-DATA-001", "EX-OLD-005"}  # not a deviations block; fence ends the item
+
+
+def test_header_measures_the_whole_file(tmp_path):
+    root = write_project(tmp_path)
+    assert run(root) == 0
+    for path in (root / "guidelines" / "routing").glob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        stated = int(re.search(r"About (\d+) tokens", text).group(1))
+        assert abs(stated - len(text) / 4) <= 10, path.name
