@@ -7,6 +7,22 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (glossary)
+
+### GLOSSARY.md [1.0.0]
+
+- New `guidelines/GLOSSARY.md`: 136 plain entries for the technical terms of the guides, grouped by topic (reading
+  the guides, project documents, agents and sessions, version control, code, tests, data, notebooks and runs,
+  clusters, pipelines and manuscripts), each with the rules that govern it. Copied with the guides.
+
+### CODING_GUIDELINES.md [4.18.0]
+
+- `CODE-PROJ-013`: the glossary is copied with the guides; the `AGENTS.md` template points to it.
+
+### tools
+
+- `check_guides.py` checks the glossary's version line, rule identifiers, cross-references and links.
+
 ## 2026-12-25 (collaboration and publication)
 
 ### CODING_GUIDELINES.md [4.17.0]

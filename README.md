@@ -28,6 +28,7 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `guidelines/MICROBIAL_PROFILING_GUIDELINES.md` | Taxonomic profiling of the non-host reads left over from host RNA-seq: protocols, controls, host removal, databases, profilers and parameter tiers, consensus, contaminants, statistics | stable |
 | `guidelines/RNASEQ_LONGREAD_GUIDELINES.md` | Long-read RNA-seq (ONT cDNA and direct RNA, PacBio Iso-Seq and Kinnex): design, basecalling, alignment, discovery and catalogue merging, curation, novelty and population context, quantification, DTE/DTU, targeted clinical splicing, single cell | draft |
 | `guidelines/hpc_sites/` | Site profiles (facts of one cluster, dated): `DIPC_HYPERION.md` | — |
+| `guidelines/GLOSSARY.md` | Plain definitions of the technical terms of the guides (handoff, pull request, provenance, run, …), each with the rules that govern it | 1.0.0 |
 | `guidelines/FIGURE_GUIDELINES.md` | Figures | planned |
 | `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`, `MAINTAINABILITY_REFERENCES.md`, `SOURCE_REPOS.toml` (maintenance only) | — |
 | `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.22.0 |
@@ -46,8 +47,8 @@ a clean rebuild and a README index generated from declared dependencies.
 
 ## Use in a project
 
-1. Copy `guidelines/CODING_GUIDELINES.md`, `guidelines/AGENTIC_GUIDELINES.md` and the domain guides the project
-   needs (plus any companion guides they cite), **verbatim**, into `guidelines/` at the project root; for clusters,
+1. Copy `guidelines/CODING_GUIDELINES.md`, `guidelines/AGENTIC_GUIDELINES.md`, `guidelines/GLOSSARY.md` and the
+   domain guides the project needs (plus any companion guides they cite), **verbatim**, into `guidelines/` at the project root; for clusters,
    the site profile into `guidelines/hpc_sites/`; and the `*_REFERENCES.md` files from `references/` into
    `guidelines/references/` (copy `*_REFERENCES.bib` only if writing a manuscript; `CODING_GUIDELINES.md` §0,
    `CODE-USE-001`):
@@ -55,7 +56,7 @@ a clean rebuild and a README index generated from declared dependencies.
    ```bash
    UPSTREAM=/path/to/agent-coding-guidelines   # a clone at a pinned commit
    mkdir -p guidelines/references
-   cp "$UPSTREAM"/guidelines/{CODING,AGENTIC,STATISTICS,SCRNASEQ}_GUIDELINES.md guidelines/
+   cp "$UPSTREAM"/guidelines/{CODING,AGENTIC,STATISTICS,SCRNASEQ}_GUIDELINES.md "$UPSTREAM"/guidelines/GLOSSARY.md guidelines/
    cp "$UPSTREAM"/references/*_REFERENCES.md guidelines/references/
    mkdir -p guidelines/hpc_sites && cp "$UPSTREAM"/guidelines/hpc_sites/DIPC_HYPERION.md guidelines/hpc_sites/  # clusters only
    cp "$UPSTREAM"/tools/build_core.py guidelines/

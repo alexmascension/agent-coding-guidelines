@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.17.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.18.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -126,7 +126,7 @@ point those files describe.
   |---|---|
   | `AGENTS.md` | Entry point read automatically by coding agents. Pointers only (template below). |
   | `PROJECT_CONTEXT.md` | Project-specific decisions and constraints for development (structure below). |
-  | `guidelines/CODING_GUIDELINES.md` | This file, unmodified (with copied domain guidelines and `*_REFERENCES.md`, §0). |
+  | `guidelines/CODING_GUIDELINES.md` | This file, unmodified (with copied domain guidelines, `*_REFERENCES.md` and `GLOSSARY.md`, §0). |
   | `guidelines/AGENTIC_GUIDELINES.md` | Agent working discipline, unmodified (referenced by the `AGENTS.md` backstops). |
   | `guidelines/routing/` | Reading tiers generated from the copied guides and *Overrides* (`CODE-USE-009`); never edited by hand. |
   | `README.md` | What the project does, how to install it, how to run it, where outputs go. |
@@ -172,6 +172,8 @@ Before any work in this repository, read and follow, in this order:
    sections above ~1,500 tokens, use the subsection line ranges or `guidelines/routing/<GUIDE>.compact.md` to narrow
    first. Look again when the task moves to another stage (analysis, code, cluster job, report). Site profiles are
    in `guidelines/hpc_sites/`.
+
+Look up a technical term in `guidelines/GLOSSARY.md` when its meaning in the guides is not certain.
 
 Do NOT load by default:
 - whole `guidelines/*_GUIDELINES.md` files (read only the routed line ranges);
