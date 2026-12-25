@@ -7,6 +7,26 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (recoverable run code and consistency of the stack)
+
+### AGENTIC_GUIDELINES.md [1.9.0]
+
+- `AGT-EXP-002`: notes, code and environment specifications of exploration have a copy off the working machine.
+- `AGT-EXP-003`: an exploratory project starts with the documents of `CODE-PROJ-013`, which `project check` requires.
+
+### CODING_GUIDELINES.md [4.15.0]
+
+- New `CODE-PROV-008`: each writer records the commit and, with uncommitted changes, a patch that restores the code.
+- New `CODE-PROV-009`: work written by people outside Git has a copy off the working machine (`Backup:`).
+- `CODE-EXP-003`: how the run rules map onto a DVC project; `CODE-NB-014` points to it.
+- `CODE-NB-011`: 000 to 009 are transversal, as the checker already treated them.
+
+### recipes [0.22.0]
+
+- `common/workspace/`: `source_state` writes `source/<writer>.patch`; `runs seal` and `runs status` warn about
+  uncommitted code without a patch; `session` prints `Backup:`.
+- `notebook_project/`: stages run their notebook with papermill and keep the executed copy and its HTML as outputs.
+
 ## 2026-12-24 (raw data verification and deposit manifests)
 
 ### CODING_GUIDELINES.md [4.14.0]

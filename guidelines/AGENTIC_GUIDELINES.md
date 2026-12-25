@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.8.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.9.0 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
 > e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
@@ -85,6 +85,7 @@ work, or are about to launch an expensive run.
   | `NNN_` numbering | No writes to the project's `results/`; an exception needs the user's yes and a line in `notes.md` |
   | | Findings labelled provisional (`AGT-CLAIM-005`); confidentiality checked in metadata, embedded outputs and file names |
   | | No overwriting maintained outputs (`CODE-AGENT-004`); exploratory work deleted only under the retention policy or after asking |
+  | | Notes, code and environment specifications have a copy off the working machine (`CODE-PROV-009`) |
 
   * Every question folder has a `notes.md`: question, date and who asked, inputs and the `_sandbox/` environment
     used, what was tried, status (`open`, `clarified`, `discarded` or `promoted to <path>`) and the link to its
@@ -108,7 +109,7 @@ work, or are about to launch an expensive run.
   |---|---|---|---|
   | New project meant to grow | Complete: package, `src/notebooks/`, tests, README with the notebook route | Flat questions; folders as they grow | A question gathers several iterations or outputs |
   | Branch of a long project | The parent's conventions (numbering, environments, data paths); inputs are declared outputs of the parent, with commit or version | Question folders from the start | The parent adopts it (it becomes a `NNN_topic/` phase there) or it grows on its own (it becomes a new project) |
-  | Exploratory project of an idea | Minimal: README, `PROJECT_CONTEXT.md`, environment specification | The main working area; flat questions | The first result to keep: build the maintained tree by adoption (`CODE-EXP-002`) |
+  | Exploratory project of an idea | Minimal: the documents of `CODE-PROJ-013` (`AGENTS.md` and the guide copies are copied as they are) and the environment specification | The main working area; flat questions | The first result to keep: build the maintained tree by adoption (`CODE-EXP-002`) |
 
   * The agent proposes a change of type and the user approves it; the agent does not reorganize folders on its own.
 

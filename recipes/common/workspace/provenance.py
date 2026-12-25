@@ -1,8 +1,8 @@
 """What a run records about how it was made: environment, inputs, cluster job and tools.
 
-Rules ``CODE-PROV-003``, ``CODE-EXT-001`` to ``CODE-EXT-004``, ``HPC-PROV-001``, ``HPC-ENV-002``,
-``HPC-ENV-003`` and ``HPC-FLOW-002``. Everything here runs with the standard library; on a laptop
-the cluster parts record nothing.
+Rules ``CODE-PROV-003``, ``CODE-PROV-008``, ``CODE-EXT-001`` to ``CODE-EXT-004``, ``HPC-PROV-001``,
+``HPC-ENV-002``, ``HPC-ENV-003`` and ``HPC-FLOW-002``. Everything here runs with the standard
+library; on a laptop the cluster parts record nothing.
 """
 
 from __future__ import annotations
@@ -17,9 +17,18 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-from .core import RESULTS, Finding, WorkspaceError, _atomic_write_text, _project_setting, _warning
+from .core import (
+    RESULTS,
+    Finding,
+    WorkspaceError,
+    _atomic_write_text,
+    _project_setting,
+    _rel,
+    _warning,
+)
 
 CACHE_DIR = ".workspace"  # under results/, so it lives in WORK on a cluster
 CHECKSUM_CACHE = "checksums.json"
@@ -42,6 +51,13 @@ CACHE_VARIABLES = (
     "NXF_APPTAINER_CACHEDIR",
 )
 SACCT_FORMAT = "JobID,State,Start,End,Elapsed,TotalCPU,MaxRSS,ReqMem,AllocCPUS,NodeList"
+SOURCE_DIR = "source"  # inside the run: one patch per writer with uncommitted changes
+SOURCE_EXCLUDE = ("RUNS.tsv", "deposits/", "handoffs/")  # bookkeeping, not code
+SECRET_NAME = re.compile(
+    r"(^|/)(\.env[^/]*|[^/]*(credential|secret)[^/]*|[^/]*\.(pem|key|p12)|id_[a-z0-9]+)$",
+    re.I,
+)
+UNTRACKED_LIMIT = 1_000_000  # bytes; larger untracked files are listed, not copied
 
 
 class ToolError(WorkspaceError):
@@ -226,6 +242,68 @@ def input_checksums(root: Path, paths: list[str], run_id: str) -> dict[str, dict
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         _atomic_write_text(cache_path, json.dumps(cache, sort_keys=True))
     return recorded
+
+
+# --- source code -----------------------------------------------------------------------------
+
+
+def _git_raw(root: Path, *args: str, ok: tuple[int, ...] = (0,)) -> bytes | None:
+    if shutil.which("git") is None:
+        return None
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)
+    return result.stdout if result.returncode in ok else None
+
+
+def _write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        handle.write(data)
+    os.replace(handle.name, path)
+
+
+def source_state(root: Path, run_dir: Path, writer: str) -> dict:
+    """Record the code that is about to write into a run (``CODE-PROV-008``).
+
+    Returns the commit and whether the tree had uncommitted changes. With changes, it writes
+    ``source/<writer>.patch`` inside the run: the diff of tracked files against the commit plus
+    the untracked files, so that ``git apply`` on that commit restores the code. Bookkeeping
+    files (``RUNS.tsv``, ``deposits/``, ``handoffs/``), ignored files, files that look like
+    secrets and untracked files above 1 MB are left out; the last two are listed under
+    ``uncaptured``. It never commits.
+    """
+    commit = (_git_raw(root, "rev-parse", "HEAD") or b"").decode().strip()
+    if not commit:
+        return {"commit": None, "dirty": None}
+    status = (_git_raw(root, "status", "--porcelain", "--untracked-files=all") or b"").decode()
+    changed = [
+        line[3:].split(" -> ")[-1]
+        for line in status.splitlines()
+        if len(line) > 3 and not line[3:].startswith(SOURCE_EXCLUDE)
+    ]
+    state: dict = {"commit": commit, "dirty": bool(changed)}
+    if not changed:
+        return state
+    excluded = [f":(exclude){name.rstrip('/')}" for name in SOURCE_EXCLUDE]
+    parts = [_git_raw(root, "diff", "HEAD", "--binary", "--", ".", *excluded) or b""]
+    uncaptured = []
+    untracked = (_git_raw(root, "ls-files", "--others", "--exclude-standard") or b"").decode()
+    for name in untracked.splitlines():
+        if not name or name.startswith(SOURCE_EXCLUDE):
+            continue
+        path = root / name
+        if SECRET_NAME.search(name) or not path.is_file() or path.stat().st_size > UNTRACKED_LIMIT:
+            uncaptured.append(name)
+            continue
+        parts.append(
+            _git_raw(root, "diff", "--no-index", "--binary", "--", "/dev/null", name, ok=(0, 1))
+            or b""
+        )
+    target = run_dir / SOURCE_DIR / (re.sub(r"[^A-Za-z0-9._-]+", "__", writer) + ".patch")
+    _write_bytes(target, b"".join(parts))
+    state["patch"] = _rel(root, target)
+    if uncaptured:
+        state["uncaptured"] = sorted(uncaptured)
+    return state
 
 
 # --- external tools ---------------------------------------------------------------------------

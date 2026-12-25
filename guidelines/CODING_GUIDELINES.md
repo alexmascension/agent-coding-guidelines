@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.14.0 (2026-12-24)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.15.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -715,6 +715,11 @@ GEO), or deposit data, code or containers in an archive.
   populated cache.
   * A project that versions results with DVC uses stable output paths that `dvc repro` overwrites, instead of the
     dated run directories of `CODE-PROV-007`; do not mix both in one project.
+  * There the run rules map as follows. A result is identified by the commit and `dvc.lock`, not by a run ID
+    (`CODE-PROV-003`). Each stage that runs a notebook also writes its executed copy and HTML to a stable path as
+    declared outputs (`CODE-NB-014`); figures go to stable paths under `results/` (`CODE-NB-003`). Git history
+    replaces superseded runs, and a Git tag whose data are pushed to the remote replaces a key run (`CODE-PROV-006`,
+    `CODE-PROV-007`). Manuscript scripts cite that tag (`MS-TRACE-001`, `MS-TRACE-004`).
   * A large file that changes frequently can consume substantial storage: each version is stored whole. Prefer
     existing workflow managers for the stages they already own. The standalone example in
     `recipes/notebook_project/` uses synthetic data.
@@ -778,6 +783,25 @@ GEO), or deposit data, code or containers in an archive.
     proposal. At the end of a work session the agent runs `workspace runs status` and reports the open runs. Open
     runs that nobody used may be deleted under the retention policy; sealed runs only with the user's confirmation.
   * A project that versions its results with DVC uses stable paths instead (`CODE-EXP-003`).
+* `CODE-PROV-008` **A run records a version of the code that wrote it that can be recovered.** Each writer records
+  the commit at the time it writes and whether the tree had uncommitted changes. With changes, the run also keeps a
+  patch of the tracked code and configuration against that commit and the untracked source files, without data,
+  results or secrets, so that the commit plus the patch restores the code. The agent never commits on the user's
+  behalf to obtain a clean tree (`CODE-VCS-004`).
+  * `open_run` and `workspace runs execute` write `results/<run>/source/<writer>.patch`; files that look like
+    secrets and untracked files above 1 MB are listed, not copied. `workspace runs seal` warns about a writer with
+    uncommitted changes and no patch, and `runs status` reports it for sealed runs.
+  * *Why:* a commit and a "dirty" flag do not identify the code: the uncommitted changes that produced a kept result
+    are often edited or discarded afterwards.
+* `CODE-PROV-009` **Work written by people that lives outside Git has a copy off the working machine.** Notes,
+  exploratory code and notebooks in `_research/` and `_sandbox/`, environment specifications and irreplaceable raw
+  data are copied to storage that survives the loss of the machine (institutional backup, a synchronized folder, an
+  archive). Record the mechanism as `Backup:` in `PROJECT_CONTEXT.md`. The agent says so when relevant work exists
+  only on one machine; it never copies data on its own initiative, and outputs that can be regenerated need no copy.
+  * `workspace session` prints the declared backup, or warns that none is declared. On a cluster, `HPC-FLOW-003`
+    applies as well.
+  * *Why:* Git protects only what is committed and pushed; exploratory roots are ignored by design, and weeks of
+    notes and drafts can live only on one disk.
 
 ### Downloads from public archives
 
@@ -1198,7 +1222,7 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
 * `CODE-NB-011` **Assign stable three-digit reading positions on adoption.**
   Exploratory drafts carry no number (`_research/20261224_depth/inspect_tail.ipynb`). Maintained notebooks use
   `NNN_description.ipynb`: the analysis starts at 010 in steps of ten (090, 100, 110), and 015 can be inserted if
-  helpful. 001 to 009 are kept for transversal notebooks whose role is not known in advance, such as an
+  helpful. 000 to 009 are kept for transversal notebooks whose role is not known in advance, such as an
   introduction or a final summary; configuration lives in YAML files, not in a notebook. Never infer execution
   dependencies from positions.
   * Use a flat series for a single question. Move to `NNN_topic/` folders, numbered independently inside, when the
@@ -1239,7 +1263,8 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   The HTML is a result and follows the run's life cycle (`CODE-PROV-007`): two runs on different dates have one HTML
   each. It sits at the notebook's path inside the run
   (`results/20260510_qc-min100/notebooks/010_quality/020_filter.html`), next to the executed copy, and the run's
-  provenance records the commit, the parameters, the date, the duration and a hash of the code cells.
+  provenance records the commit, the parameters, the date, the duration and a hash of the code cells. A project
+  that uses DVC writes it to a stable path instead (`CODE-EXP-003`).
   * `workspace runs execute` runs the notebook with papermill and exports the HTML with nbconvert. Interactive work
     in Jupyter leaves no valid HTML: a run is sealed only when every notebook that wrote into it has its HTML from a
     clean execution, so a notebook worked on interactively is executed again before sealing.

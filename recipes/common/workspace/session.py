@@ -1,7 +1,8 @@
 """The live state of a project next to its handoff files, for the start and end of a session.
 
-Rules ``AGT-SESS-001`` to ``AGT-SESS-003``, ``CODE-PROV-007`` (end of a session) and
-``HPC-AGENT-004`` (quotas). The report only reads: it never edits a handoff.
+Rules ``AGT-SESS-001`` to ``AGT-SESS-003``, ``CODE-PROV-007`` (end of a session),
+``CODE-PROV-009`` (a copy off the machine) and ``HPC-AGENT-004`` (quotas). The report only reads:
+it never edits a handoff.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .core import EXPLORATORY_ROOTS, _git, _rel, _today
+from .core import EXPLORATORY_ROOTS, _git, _project_setting, _rel, _today
 from .runs import read_registry, run_status
 
 HANDOFFS = "handoffs"
@@ -69,6 +70,16 @@ def _handoff_lines(root: Path, last_commit: float | None) -> list[str]:
             note = f"; {days:.0f} days older than the last commit: update it if the state changed"
         lines.append(f"  {_rel(root, path)}: changed {_date(changed)}{note}")
     return lines
+
+
+def _backup_lines(root: Path) -> list[str]:
+    declared = _project_setting(root, "Backup")
+    if declared:
+        return [f"Backup: {declared}"]
+    return [
+        "Backup: not declared in PROJECT_CONTEXT.md; notes, `_research/`, `_sandbox/` and "
+        "environment specifications outside Git may exist only on this machine (CODE-PROV-009)"
+    ]
 
 
 def _run_lines(root: Path) -> list[str]:
@@ -130,13 +141,15 @@ def session_report(root: Path, *, stale_days: int = DEFAULT_STALE_DAYS) -> list[
     Returns
     -------
     list[str]
-        Git state, handoff files and their age against the last commit, open runs and the
-        run status, stale exploratory folders, and on a cluster the user's jobs and quota.
+        Git state, handoff files and their age against the last commit, the declared backup,
+        open runs and the run status, stale exploratory folders, and on a cluster the user's
+        jobs and quota.
     """
     git_lines, last_commit = _git_lines(root)
     return [
         *git_lines,
         *_handoff_lines(root, last_commit),
+        *_backup_lines(root),
         *_run_lines(root),
         *_exploration_lines(root, stale_days),
         *_cluster_lines(),

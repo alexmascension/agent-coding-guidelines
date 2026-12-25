@@ -70,6 +70,7 @@ from .provenance import (
     input_checksums,
     job,
     require_results_in_work,
+    source_state,
     store_environment,
 )
 
@@ -388,6 +389,7 @@ def open_run(
         "clean": bool(writer) and not name.endswith(".ipynb"),
         "written_at": dt.datetime.now().isoformat(timespec="seconds"),
         "job": job(),
+        "source": source_state(base, run.dir, name),
     }
     if inputs:
         entry["inputs"] = input_checksums(base, list(inputs), run_id)
@@ -507,7 +509,13 @@ def execute(
         _update_writer(
             run_dir,
             rel,
-            {"kind": "notebook", "clean": False, "started_at": _now(), "job": job()},
+            {
+                "kind": "notebook",
+                "clean": False,
+                "started_at": _now(),
+                "job": job(),
+                "source": source_state(root, run_dir, rel),
+            },
             reset=True,
         )
         start = time.monotonic()
@@ -611,6 +619,18 @@ def seal(
     if problems:
         raise WorkspaceError("run not ready to seal:\n  " + "\n  ".join(problems))
     notes = []
+    for name, entry in sorted(writers.items()):
+        source = entry.get("source") or {}
+        if source.get("dirty") and source.get("patch"):
+            notes.append(
+                f"{name} ran with uncommitted changes; {source['patch']} applied to "
+                f"{source['commit'][:12]} restores its code (CODE-PROV-008)"
+            )
+        elif source.get("dirty"):
+            notes.append(
+                f"WARNING {name} ran with uncommitted changes and no patch: its code may not be "
+                "recoverable (CODE-PROV-008)"
+            )
     data = _read_provenance(run_dir)
     job_ids = sorted(
         {
@@ -743,6 +763,15 @@ def run_status(
                     and not (root / entry.get("html", "")).is_file()
                 ):
                     findings.append(_error("CODE-NB-014", where, f"HTML of {name} missing"))
+                source = entry.get("source") or {}
+                if source.get("dirty") and not (root / source.get("patch", "")).is_file():
+                    findings.append(
+                        _warning(
+                            "CODE-PROV-008",
+                            where,
+                            f"{name} ran with uncommitted changes and its patch is missing",
+                        )
+                    )
         if row["status"] == "open" and row["date"]:
             try:
                 age = (_today() - dt.date.fromisoformat(row["date"])).days

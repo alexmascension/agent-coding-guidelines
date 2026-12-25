@@ -20,9 +20,9 @@ notebook moves. The numbers guide people and the DVC dependencies drive executio
 
 | Phase | Notebook | Question | Requires | Writes |
 |---|---|---|---|---|
-| 010_quality | [010_inspect](src/notebooks/010_quality/010_inspect.ipynb) | What is the starting depth? | Raw input | `results/baseline.json` |
-| 010_quality | [020_filter](src/notebooks/010_quality/020_filter.ipynb) | Which samples meet the minimum depth? | Raw input | `results/retained.csv` |
-| 020_reporting | [010_summarize](src/notebooks/020_reporting/010_summarize.ipynb) | How many reads remain? | [010_inspect](src/notebooks/010_quality/010_inspect.ipynb), [020_filter](src/notebooks/010_quality/020_filter.ipynb) | `results/summary.json` |
+| 010_quality | [010_inspect](src/notebooks/010_quality/010_inspect.ipynb) | What is the starting depth? | Raw input | `results/baseline.json`, `results/notebooks/010_quality/010_inspect.ipynb`, `results/notebooks/010_quality/010_inspect.html` |
+| 010_quality | [020_filter](src/notebooks/010_quality/020_filter.ipynb) | Which samples meet the minimum depth? | Raw input | `results/retained.csv`, `results/notebooks/010_quality/020_filter.ipynb`, `results/notebooks/010_quality/020_filter.html` |
+| 020_reporting | [010_summarize](src/notebooks/020_reporting/010_summarize.ipynb) | How many reads remain? | [010_inspect](src/notebooks/010_quality/010_inspect.ipynb), [020_filter](src/notebooks/010_quality/020_filter.ipynb) | `results/summary.json`, `results/notebooks/020_reporting/010_summarize.ipynb`, `results/notebooks/020_reporting/010_summarize.html` |
 
 <!-- notebooks:end -->
 
@@ -47,7 +47,8 @@ git add data/counts.csv.dvc
 git commit -m "Reproduce synthetic depth filtering and summary"
 ```
 
-Each stage runs the notebook in its own fresh IPython process. Inspect rich displays separately in Jupyter.
+Each stage runs its notebook top to bottom in a fresh kernel with papermill and keeps the executed copy and
+its HTML under `results/notebooks/`, as declared outputs: the DVC form of `CODE-NB-014` (`CODE-EXP-003`).
 Expect A, C and D with 380 of the initial 460 reads (82.6%). Open the notebooks with this environment as kernel.
 Use a clean project for interactive runs. If parameters change, run `dvc repro` to refresh
 outputs before rereading. DVC owns these outputs and can replace them. Keep manual work elsewhere.
@@ -121,5 +122,5 @@ files.
 2. On adoption, update the dependencies and notebook links together. Preserve stable outputs.
 3. Check `python -m recipes.common.workspace notebooks check` and inspect the notebook from a fresh kernel. Run the
    clone exercise before relying on a new version. Confirm the read totals, not just exit codes.
-4. For this example the IPython command executes cells without saving rich output.
-   Inspect plots and their interpretation in Jupyter when adding visual analyses.
+4. Read the HTML of each stage in `results/notebooks/` to check plots and their interpretation; it is
+   the record of the run that produced the committed `dvc.lock`.

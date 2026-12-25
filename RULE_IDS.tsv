@@ -337,6 +337,8 @@ CODE-PROV-004	active	CODING_GUIDELINES.md	Write outputs atomically (write to a t
 CODE-PROV-005	active	CODING_GUIDELINES.md	Scripts MUST NOT overwrite existing outputs unless an explicit --overwrite flag is given.
 CODE-PROV-006	active	CODING_GUIDELINES.md	Results that must no longer be used are marked and refused.
 CODE-PROV-007	active	CODING_GUIDELINES.md	Seal a run as soon as it is used, and keep the status of every run in RUNS.tsv.
+CODE-PROV-008	active	CODING_GUIDELINES.md	A run records a version of the code that wrote it that can be recovered.
+CODE-PROV-009	active	CODING_GUIDELINES.md	Work written by people that lives outside Git has a copy off the working machine.
 CODE-RCP-001	active	CODING_GUIDELINES.md	Non-obvious procedures of the domain guidelines MAY have a reference implementation in recipes/ of the same repository
 CODE-RCP-002	active	CODING_GUIDELINES.md	When a guideline links a recipe, use it instead of re-implementing the procedure
 CODE-RCP-003	retired	CODING_GUIDELINES.md	Adapt a recipe through its parameters and named constants. A change to its logic

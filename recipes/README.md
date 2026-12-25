@@ -32,7 +32,7 @@ the standard library; the `workspace` extra adds PyYAML (to read `dvc.yaml`), pa
 | `runs` | `new`, `execute`, `seal`, `supersede`, `status`, `bundle` | Create `results/YYYYMMDD_<descriptor>/` and its `RUNS.tsv` row; run notebooks with papermill into the run with their HTML; seal (read-only, tags from `PROJECT_CONTEXT.md`); supersede; check the registry (`--registry-only` in CI); write the deposit manifest of a sealed run (`deposits/<run>/MANIFEST.tsv`) |
 | `data` | `verify [--write] [--dir]` | Check the copy of record of the raw inputs against its tracked `sha256sum` manifest and that its files are read-only; `--write` records new files only |
 | `project` | `check [--online]` | Documentation set, the nine sections of `PROJECT_CONTEXT.md`, `Adopted guides:` against the copies, paths in `CODE_MAP.md` and `README.md`, `.gitignore`, lockfile and licence inventory, absolute paths in code, files tracked under `data/` or `results/`, the `pipeline_deviations` block (with `--online`, its return conditions on GitHub), and on a cluster the role links and caches (CI) |
-| `session` | (none) | Branch, unpushed work, each handoff's date against the last commit, open runs and run status, stale exploratory folders, and on a cluster the user's Slurm jobs and `$PROJECT_QUOTA_CMD` |
+| `session` | (none) | Branch, unpushed work, each handoff's date against the last commit, the declared `Backup:`, open runs and run status, stale exploratory folders, and on a cluster the user's Slurm jobs and `$PROJECT_QUOTA_CMD` |
 
 Notebooks and scripts write outputs through `open_run(RUN_ID)`, with `RUN_ID` from the cell tagged `parameters`
 (`"dev"` by default, a scratch run never registered). The agent runs `runs status` at the end of a session and
@@ -46,6 +46,7 @@ Each run's `provenance.json` holds, besides commit and dirty state, one entry pe
 | `parameters` | The defaults of the `parameters` cell overridden by those passed to `runs execute`; non-literal defaults go to `parameters_unevaluated` as source text |
 | `inputs` | SHA-256 of the declared inputs (`dvc.yaml` or the header's `Inputs:`; `open_run(inputs=...)` for scripts), cached in `results/.workspace/`; size and date above `Input checksum limit:` |
 | `job` | Slurm job, array index, node and image digest (`PROJECT_IMAGE_SHA256` from `hpc/job.slurm`); empty outside a job |
+| `source` | Commit and whether the tree had uncommitted changes when the writer ran; with changes, `source/<writer>.patch` inside the run restores the code on that commit |
 | `outputs` | Every path `run.path` or `run.atomic` handed out, so that `runs bundle` names each file's producer |
 | `commands` | Every `run.call([...])`: command, executable, version, exit status and timing |
 | `slurm_accounting` | `sacct` rows of the recorded jobs, added by `runs seal` |

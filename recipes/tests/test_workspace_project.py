@@ -343,6 +343,11 @@ def test_session_report(analysis, monkeypatch):
     assert "Open runs: 1" in text and "20261220_qc (since 2026-12-20)" in text
     assert "_research/20261101_depth: notes.md unchanged for" in text
     assert "Quota (echo scratch 81% used" in text and "  scratch 81% used" in text
+    assert "Backup: not declared in PROJECT_CONTEXT.md" in text
+    (analysis / "PROJECT_CONTEXT.md").write_text(
+        _context(extra="\n- Backup: Nextcloud sync of ~/projects\n")
+    )
+    assert "Backup: Nextcloud sync of ~/projects" in ws.session_report(analysis)
 
 
 def test_cli_project_and_session(analysis, capsys):

@@ -658,6 +658,60 @@ def test_seal_records_slurm_accounting(project, monkeypatch, tmp_path):
     assert "sacct not available" in ws.seal(project, other.run_id, reason="x")[1]
 
 
+def _git_project(project):
+    def git(*args):
+        subprocess.run(["git", "-C", str(project), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                       check=True, capture_output=True)  # fmt: skip
+
+    (project / ".gitignore").write_text("/results/\n/data/\n")
+    (project / "src").mkdir(exist_ok=True)
+    (project / "src" / "norm.py").write_text("SCALE = 1\n")
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-qm", "start")
+    return git
+
+
+def test_uncommitted_code_is_kept_as_a_patch(project, tmp_path):
+    _git_project(project)
+    writer = str(project / "scripts" / "qc.py")
+    clean = ws.open_run("20261224_clean", root=project, writer=writer)
+    source = _provenance(clean)["writers"]["scripts/qc.py"]["source"]
+    assert source["dirty"] is False and "patch" not in source  # RUNS.tsv changes do not count
+    (project / "src" / "norm.py").write_text("SCALE = 2\n")
+    (project / "src" / "extra.py").write_text("OFFSET = 3\n")
+    (project / "src" / "api_credentials.txt").write_text("not for the patch\n")
+    run = ws.open_run("20261224_dirty", root=project, writer=writer)
+    source = _provenance(run)["writers"]["scripts/qc.py"]["source"]
+    assert source["dirty"] is True and source["uncaptured"] == ["src/api_credentials.txt"]
+    patch = project / source["patch"]
+    assert "not for the patch" not in patch.read_text()
+    copy = tmp_path / "copy"  # the commit plus the patch restores the code that wrote
+    subprocess.run(["git", "clone", "-q", str(project), str(copy)], check=True)
+    subprocess.run(["git", "-C", str(copy), "checkout", "-q", source["commit"]], check=True)
+    subprocess.run(["git", "-C", str(copy), "apply", str(patch)], check=True)
+    assert (copy / "src" / "norm.py").read_text() == "SCALE = 2\n"
+    assert (copy / "src" / "extra.py").read_text() == "OFFSET = 3\n"
+    messages = ws.seal(project, run.run_id, reason="QC")
+    assert any("uncommitted changes; results/20261224_dirty/source/" in m for m in messages)
+
+
+def test_seal_warns_when_uncommitted_code_left_no_patch(project):
+    _git_project(project)
+    (project / "src" / "norm.py").write_text("SCALE = 5\n")
+    run = ws.open_run("20261224_lost", root=project, writer=str(project / "scripts" / "a.py"))
+    data = _provenance(run)
+    (project / data["writers"]["scripts/a.py"]["source"].pop("patch")).unlink()
+    (run.dir / "provenance.json").write_text(json.dumps(data))
+    messages = ws.seal(project, run.run_id, reason="QC")
+    assert any(
+        m.startswith("WARNING scripts/a.py ran with uncommitted changes and no patch")
+        for m in messages
+    )
+    found = [f for f in ws.run_status(project) if f.rule == "CODE-PROV-008"]
+    assert [f.level for f in found] == ["WARNING"]
+
+
 # --- raw inputs and deposits -----------------------------------------------------------------
 
 

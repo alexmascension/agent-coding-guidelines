@@ -129,6 +129,10 @@ def verify_raw(
 def _producers(root: Path, run_id: str, provenance: dict) -> dict[str, str]:
     """Map each file of a run to the notebook or script that wrote it."""
     producers: dict[str, str] = {PROVENANCE: "recipes/common/workspace"}
+    for entry in provenance.get("writers", {}).values():
+        patch = (entry.get("source") or {}).get("patch", "")
+        if patch.startswith(f"results/{run_id}/"):
+            producers[patch.removeprefix(f"results/{run_id}/")] = "recipes/common/workspace"
     for writer, entry in provenance.get("writers", {}).items():
         for name in entry.get("outputs", []):
             producers.setdefault(name, writer)
