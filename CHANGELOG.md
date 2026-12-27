@@ -7,6 +7,53 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-25 (workspace fixes from the integrity review)
+
+Fixes found by the integrity review of the series #40–#50, each with a test that reproduces it.
+
+### CODING_GUIDELINES.md [4.19.0]
+
+#### Changed
+
+- `CODE-PROV-008` (§13): tracked and untracked files get the same exclusions from the code patch (data, results,
+  secrets, files above 1 MB), and sealing claims that the code can be restored only when the patch applies and
+  nothing was left out; deposits leave the patches out unless asked.
+- `CODE-PROV-007` (§13): a sealed run can be marked `key` later, without touching its files.
+- `CODE-PROV-006` (§13): the replacement of a superseded run is an active run, or none; a copy in `ARCHIVE` is
+  refused through the registry.
+- `CODE-PROV-005` (§13): the `dev` run is scratch space, always overwritten and never cited.
+- `CODE-NB-007` (§22): `RUN_ID` and `OVERWRITE` belong to the runner.
+- `CODE-PROJ-008` (§2): each override starts with the identifier of the rule it replaces (or several, listed
+  before the colon); later identifiers are references; a `rule:` of the `pipeline_deviations` block overrides too.
+
+### HPC_GUIDELINES.md [1.11.0]
+
+#### Changed
+
+- `HPC-FLOW-002` (§2): a run is registered before its jobs are submitted, and jobs never write `RUNS.tsv`; a `key`
+  run is promoted as it is marked (`--promote`), and `runs status` lists one not yet in `ARCHIVE`.
+
+### recipes [0.23.0]
+
+- `workspace`: `runs key`; `runs supersede --no-replacement`, refusing superseded replacements; `runs bundle
+  --with-source`; reserved `RUN_ID` and `OVERWRITE`; no registry writes from a cluster job; patch exclusions for
+  tracked files and an apply check at sealing that names why a patch cannot restore the code; patches capture
+  any file name and a project in a subfolder of its repository (changes outside it listed as not copied), ignore
+  the user's diff settings, measure deleted files at the commit, and no longer take `secretome`, `secreted` or
+  `secretion` for secrets; a clean rerun removes the writer's earlier patch; deposits leave out only the recorded
+  patches, not other files under `source/`; `project check` requires `routing/CORE.md` and
+  `ROUTER.md`, warns on a missing `GLOSSARY.md`, and checks each section's number and title together, whether
+  or not another section is missing.
+- `setup_storage.sh`: on a local site, checks that `conda/` and `cache/` are ignored.
+
+### tools
+
+- `build_core.py`: only the leading identifiers of an *Overrides* entry are overridden (one, or several listed
+  before the colon), with a warning for entries in the old format; a `rule:` of the `pipeline_deviations` block
+  is still marked (other code blocks are not read), and an unindented continuation line stays part of its item; the size in each header measures
+  the whole generated file.
+- `README.md`: a MAJOR version may retire rules or change their meaning; identifiers are never reassigned.
+
 ## 2026-12-25 (upstream source review of 2026-12)
 
 Carries over the content of #16 that the maintainer approved, onto the current guides.

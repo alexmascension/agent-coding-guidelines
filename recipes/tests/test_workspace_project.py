@@ -78,6 +78,8 @@ def analysis(tmp_path: Path) -> Path:
     _guide(root / "guidelines" / "AGENTIC_GUIDELINES.md", "1.7.1")
     (root / "guidelines" / "routing").mkdir()
     (root / "guidelines" / "routing" / "CORE.md").write_text("core\n")
+    (root / "guidelines" / "routing" / "ROUTER.md").write_text("router\n")
+    (root / "guidelines" / "GLOSSARY.md").write_text("# Glossary\n")
     (root / "src" / "pkg").mkdir(parents=True)
     (root / "src" / "pkg" / "io.py").write_text("PATH = 'data/raw/counts.csv'\n")
     _commit(root, "start")
@@ -112,7 +114,49 @@ def test_documents_and_sections(analysis):
         .replace("## 3. Layout", "## 1. Layout")
     )
     (analysis / "PROJECT_CONTEXT.md").write_text(swapped)
-    assert any("not in order" in m for m in _messages(ws.check_project(analysis)))
+    assert any("out of order" in m for m in _messages(ws.check_project(analysis)))
+    # Titles swapped with the numbers left in sequence are out of order too.
+    titles = (
+        _context()
+        .replace("## 1. Purpose", "## 1. @@")
+        .replace("## 2. Stack", "## 2. Purpose")
+        .replace("## 1. @@", "## 1. Stack")
+    )
+    (analysis / "PROJECT_CONTEXT.md").write_text(titles)
+    assert any(
+        "'1. Stack' stands where '1. Purpose' belongs" in m
+        for m in _messages(ws.check_project(analysis))
+    )
+    # A missing section does not hide one that is out of order, nor the reverse.
+    (analysis / "PROJECT_CONTEXT.md").write_text(
+        titles.replace("## 5. Data model and invariants\n\nNone.\n", "")
+    )
+    found = _messages(ws.check_project(analysis))
+    assert any("'5. Data model and invariants' missing" in m for m in found)
+    assert any("'1. Stack' stands where '1. Purpose' belongs" in m for m in found)
+    (analysis / "PROJECT_CONTEXT.md").write_text(text)
+    assert not any("out of order" in m for m in _messages(ws.check_project(analysis)))
+    # Numbers kept, places swapped.
+    moved = (
+        _context()
+        .replace("## 1. Purpose\n\nNone.\n", "")
+        .replace("## 3. Layout", "## 1. Purpose\n\nNone.\n\n## 3. Layout")
+    )
+    (analysis / "PROJECT_CONTEXT.md").write_text(moved)
+    assert any(
+        "'1. Purpose' comes after '2. Stack'" in m for m in _messages(ws.check_project(analysis))
+    )
+
+
+def test_routing_files_and_glossary(analysis):
+    (analysis / "guidelines" / "routing" / "CORE.md").unlink()
+    (analysis / "guidelines" / "routing" / "ROUTER.md").unlink()
+    (analysis / "guidelines" / "GLOSSARY.md").unlink()
+    found = _messages(ws.check_project(analysis))
+    assert "ERROR CODE-PROJ-013 guidelines/routing/CORE.md: missing from the required " \
+        "documentation set" in found  # fmt: skip
+    assert any(m.startswith("ERROR CODE-PROJ-013 guidelines/routing/ROUTER.md") for m in found)
+    assert any(m.startswith("WARNING CODE-USE-001 guidelines/GLOSSARY.md") for m in found)
 
 
 def test_adopted_guides_against_copies(analysis):

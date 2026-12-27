@@ -31,7 +31,7 @@ For a reading route and common edit locations, see [CODE_MAP.md](CODE_MAP.md).
 | `guidelines/GLOSSARY.md` | Plain definitions of the technical terms of the guides (handoff, pull request, provenance, run, …), each with the rules that govern it | 1.1.0 |
 | `guidelines/FIGURE_GUIDELINES.md` | Figures | planned |
 | `references/` | `OMICS_REFERENCES.md` / `.bib`, `STATISTICS_REFERENCES.md` / `.bib`, `MAINTAINABILITY_REFERENCES.md`, `SOURCE_REPOS.toml` (maintenance only) | — |
-| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.22.0 |
+| `recipes/` | Reference implementations and tests; coverage in `recipes/README.md` | 0.23.0 |
 | `templates/CODE_MAP.template.md` | Adaptable human reading guide: dependencies, walkthrough and common edits | stable |
 | `CHANGELOG.md` | Changes per guide (semantic versioning per file) | — |
 | `TODO.md` | Planned work not yet in the guides, recipes or tooling | — |
@@ -86,8 +86,9 @@ a clean rebuild and a README index generated from declared dependencies.
    described in `CODING_GUIDELINES.md` §26 (recipes). With the recipes installed, run
    `python -m recipes.common.workspace project check` in CI: it checks the documents above, `PROJECT_CONTEXT.md`,
    the `Adopted guides:` line against the copies and the repository's hygiene.
-5. To update, compare the project's copies with upstream using `CHANGELOG.md`; MAJOR versions may renumber or remove
-   rules that overrides point to. Copy `tools/build_core.py` again and regenerate `guidelines/routing/`; it reports
+5. To update, compare the project's copies with upstream using `CHANGELOG.md`; MAJOR versions may retire rules or
+   change their meaning; identifiers are never reassigned (`CODE-USE-008`), so review the overrides that point to
+   retired or changed rules. Copy `tools/build_core.py` again and regenerate `guidelines/routing/`; it reports
    identifiers cited in *Overrides* that no adopted guide holds any more, and `workspace project check` reports
    copies whose version no longer matches `Adopted guides:`.
 

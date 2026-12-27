@@ -140,6 +140,17 @@ def test_local_site_uses_real_directories(project):
     assert (repo / "archive" / "results").is_dir()
 
 
+def test_local_site_checks_that_conda_and_cache_are_ignored(project):
+    repo = project["repo"]
+    result = _run("setup_storage.sh", repo, site="local")
+    for name in ("conda", "cache"):
+        assert f"'{name}' is not ignored by git" in result.stderr
+    with (repo / ".gitignore").open("a") as handle:
+        handle.write("/conda\n/cache\n")
+    assert "not ignored" not in _run("setup_storage.sh", repo, site="local").stderr
+    assert "'conda' is not ignored" not in _run("setup_storage.sh", repo).stderr  # WORK elsewhere
+
+
 def test_setup_warns_when_exploratory_roots_are_not_ignored(project):
     repo = project["repo"]
     (repo / ".gitignore").write_text("/data\n/work\n/results\n/logs\n/images\n/archive\n")

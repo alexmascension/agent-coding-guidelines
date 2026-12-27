@@ -33,6 +33,7 @@ from .research import (
 )
 from .runs import (
     execute,
+    mark_key,
     new_run,
     run_status,
     seal,
@@ -121,11 +122,21 @@ def _parser() -> argparse.ArgumentParser:
     sealp.add_argument("--tag", action="append", default=[])
     sealp.add_argument("--key", action="store_true", help="milestone run: never deleted")
     sealp.add_argument("--promote", action="store_true", help="with --key, copy to ARCHIVE")
+    keyp = ucmd.add_parser(
+        "key", help="mark a sealed run as a milestone; its files stay as they are"
+    )
+    keyp.add_argument("run_id")
+    keyp.add_argument("--reason", default="")
+    keyp.add_argument("--promote", action="store_true", help="copy it to ARCHIVE")
     sup = ucmd.add_parser(
         "supersede", help="move a run to results/_superseded/ with DO_NOT_USE.md"
     )
     sup.add_argument("run_id")
-    sup.add_argument("--by", required=True)
+    replacement = sup.add_mutually_exclusive_group(required=True)
+    replacement.add_argument("--by", help="the active run that replaces it")
+    replacement.add_argument(
+        "--no-replacement", action="store_true", help="withdraw it without a successor"
+    )
     sup.add_argument("--reason", required=True)
     stat_ = ucmd.add_parser("status", help="check RUNS.tsv, sealed runs and cited runs")
     stat_.add_argument("--registry-only", action="store_true", help="for CI: no results/ needed")
@@ -135,6 +146,9 @@ def _parser() -> argparse.ArgumentParser:
     bundle.add_argument("run_id")
     bundle.add_argument(
         "--out", type=Path, help="manifest path (default deposits/<run>/MANIFEST.tsv)"
+    )
+    bundle.add_argument(
+        "--with-source", action="store_true", help="include the code patches of source/"
     )
 
     data = groups.add_parser("data", help="raw inputs of record")
@@ -222,7 +236,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.group == "runs" and args.command == "bundle":
             out = args.out.resolve() if args.out else None
-            target, findings = bundle_run(root, args.run_id, out=out)
+            target, findings = bundle_run(root, args.run_id, out=out, with_source=args.with_source)
             print(_rel(root, target))
             for finding in findings:
                 print(finding)
@@ -258,6 +272,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 key=args.key,
                 promote=args.promote,
             ):
+                print(message)
+            return 0
+        if args.command == "key":
+            for message in mark_key(root, args.run_id, reason=args.reason, promote=args.promote):
                 print(message)
             return 0
         if args.command == "supersede":

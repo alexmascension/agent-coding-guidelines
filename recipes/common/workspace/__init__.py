@@ -15,6 +15,7 @@ notebooks (§22, ``CODE-NB-010`` to ``CODE-NB-014``) and analysis runs (§13, ``
     python -m recipes.common.workspace runs execute src/notebooks/010_qc.ipynb \
         --run 20261224_qc-min100
     python -m recipes.common.workspace runs seal 20261224_qc-min100 --reason "Figure 2"
+    python -m recipes.common.workspace runs key 20261224_qc-min100 --reason "submitted version"
     python -m recipes.common.workspace runs supersede 20261224_qc-min100 --by 20261230_qc-min100 \
         --reason "wrong reference"
     python -m recipes.common.workspace runs status
@@ -115,6 +116,7 @@ from .runs import (
     Run,
     execute,
     is_heavy,
+    mark_key,
     new_run,
     open_run,
     read_registry,
@@ -189,6 +191,7 @@ __all__ = [
     "is_heavy",
     "load_deviations",
     "main",
+    "mark_key",
     "new_run",
     "open_run",
     "parameter_defaults",

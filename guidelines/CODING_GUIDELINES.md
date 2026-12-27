@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.18.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.19.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -223,8 +223,10 @@ For agents that read another entry filename, add a one-line pointer to `AGENTS.m
    libraries that MUST be reused rather than copied (see §21, interfaces).
 8. `CODE-PROJ-008` **Overrides** — first, the version of each adopted guideline file, as one line
    `Adopted guides: CODING_GUIDELINES.md 4.13.0, AGENTIC_GUIDELINES.md 1.8.0, …`; then every deviation
-   from them, each with the rule identifier (e.g. `SC-QC-003`), the replacement rule and the reason; deviations from
-   a pipeline or recipe go in the `pipeline_deviations` block (`CODE-PIPE-004`).
+   from them, one list item each that starts with the identifier of the rule it replaces (e.g. `- SC-QC-003: …`,
+   or several listed before the colon), then the replacement rule and the reason; identifiers cited later in the
+   item are references, not overrides. Deviations from a pipeline or recipe go in the `pipeline_deviations` block
+   (`CODE-PIPE-004`); its `rule:` field marks the rule as overridden too.
 9. `CODE-PROJ-009` **Decisions log** — dated entries: decision, rationale, affected outputs. MAY instead link to
    `DECISIONS.md`. A decision that comes from an exploration (`AGT-EXP-002`) adds its verdict. `clarification` and
    `discarded` get a short entry: question, verdict with one line of reason, and the `_research/` folder. `promoted`,
@@ -808,22 +810,28 @@ archive.
   * *Why:* re-running a script by mistake should never destroy hours of results; an explicit flag makes overwriting
     a deliberate act.
   * An open run (`CODE-PROV-007`) may be overwritten with `--overwrite` (`open_run(..., overwrite=True)`); a sealed
-    run is never modified.
+    run is never modified. The `dev` run is scratch space for interactive work: it is always overwritten, is not
+    in `RUNS.tsv` and is never sealed or cited; a result that will be shown is regenerated in a named run.
 * `CODE-PROV-006` **Results that must no longer be used are marked and refused.** A run found to be broken or
-  superseded is moved to `results/_superseded/<run>/` with a `DO_NOT_USE.md` stating why and which run replaces
-  it, and the decision is recorded in the decisions log (`CODE-IFACE-003`, stale outputs). Functions that load
-  results MUST raise when given a run under `_superseded/` or containing `DO_NOT_USE.md`.
+  superseded is moved to `results/_superseded/<run>/` with a `DO_NOT_USE.md` stating why and which active run
+  replaces it, or that none does, and the decision is recorded in the decisions log (`CODE-IFACE-003`, stale
+  outputs). Functions that load results MUST raise when given a run under `_superseded/`, containing
+  `DO_NOT_USE.md` or marked `superseded` in `RUNS.tsv`; a copy in `ARCHIVE`, which is not moved, is refused
+  through the registry.
   * *Why:* a superseded run left readable is eventually loaded by a script whose path was not updated, and its
     numbers are indistinguishable from current ones; an error at load time is a signal that cannot be missed.
   * *Deviate when:* a superseded run is read on purpose (to compare old and new results): through an explicit
     argument (e.g. `allow_superseded=True`) whose use is logged.
-  * `workspace runs supersede` moves the run and writes `DO_NOT_USE.md`; `read_run` refuses superseded runs.
+  * `workspace runs supersede` moves the run and writes `DO_NOT_USE.md`; it refuses a replacement that is itself
+    superseded or that would close a cycle, and takes `--no-replacement` for a run withdrawn without a successor.
+    `read_run` refuses superseded runs.
 * `CODE-PROV-007` **Seal a run as soon as it is used, and keep the status of every run in `RUNS.tsv`.**
   A run is `open` while it is iterated and nobody uses it. It becomes `sealed` once it supports a decision, a
   figure, a promotion or anything shown to someone, and is not modified again: `workspace runs seal` checks it
   (`CODE-NB-014`), makes its files read-only and records the reason and a link. `key` marks a milestone that the
-  user chooses: it is never deleted, it is copied to `ARCHIVE` on a cluster (`HPC-FLOW-002`), and when final it is
-  the candidate for a public deposit. Superseded runs follow `CODE-PROV-006`. A substantive change of code or
+  user chooses, when sealing or later (`workspace runs key <run>` changes the status of a sealed run and never its
+  files): it is never deleted, it is copied to `ARCHIVE` on a cluster (`HPC-FLOW-002`), and when final it is the
+  candidate for a public deposit. Superseded runs follow `CODE-PROV-006`. A substantive change of code or
   parameters opens a new run.
   * `RUNS.tsv` sits at the repository root and is tracked in Git, with columns `run_id`, `status`, `tags`, `date`,
     `reason` and `link`; inside `results/` it would sit behind the cluster link to `WORK`, outside Git. Tags come from
@@ -835,12 +843,15 @@ archive.
   * A project that versions its results with DVC uses stable paths instead (`CODE-EXP-003`).
 * `CODE-PROV-008` **A run records a version of the code that wrote it that can be recovered.** Each writer records
   the commit at the time it writes and whether the tree had uncommitted changes. With changes, the run also keeps a
-  patch of the tracked code and configuration against that commit and the untracked source files, without data,
-  results or secrets, so that the commit plus the patch restores the code. The agent never commits on the user's
-  behalf to obtain a clean tree (`CODE-VCS-004`).
-  * `open_run` and `workspace runs execute` write `results/<run>/source/<writer>.patch`; files that look like
-    secrets and untracked files above 1 MB are listed, not copied. `workspace runs seal` warns about a writer with
-    uncommitted changes and no patch, and `runs status` reports it for sealed runs.
+  patch of the changed source and configuration against that commit, tracked or untracked, without data, results
+  or secrets, so that the commit plus the patch restores the code. The agent never commits on the user's behalf to
+  obtain a clean tree (`CODE-VCS-004`).
+  * `open_run` and `workspace runs execute` write `results/<run>/source/<writer>.patch`. Tracked and untracked
+    files get the same exclusions: files under `data/` or `results/`, files that look like secrets and files above
+    1 MB are listed under `uncaptured`, not copied. `workspace runs seal` checks that the patch applies to the
+    commit in a clean copy and says that the code can be restored only when nothing was left uncaptured; otherwise
+    it names the missing files, and `runs status` keeps that warning for sealed runs. `runs bundle` leaves the
+    patches out of a deposit unless `--with-source` is given.
   * *Why:* a commit and a "dirty" flag do not identify the code: the uncommitted changes that produced a kept result
     are often edited or discarded afterwards.
 * `CODE-PROV-009` **Work written by people that lives outside Git has a copy off the working machine.** Notes,
@@ -1255,8 +1266,10 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   * Name important intermediate results. Avoid hidden inputs from other kernels, `%run` chains and ad hoc
     `sys.path` edits; use the installed project package. Across notebooks, exchange documented files.
   * Tag that cell `parameters`: `workspace runs execute` injects `RUN_ID`, `OVERWRITE` and other values after it
-    with papermill (`CODE-NB-014`), and its defaults (`RUN_ID = "dev"`) keep interactive work unchanged. Values that
-    several notebooks share live in the project configuration and are read in this cell (`CODE-NB-013`).
+    with papermill (`CODE-NB-014`), and its defaults (`RUN_ID = "dev"`) keep interactive work unchanged. `RUN_ID`
+    and `OVERWRITE` belong to the runner: a parameter of either name passed by hand is refused before the notebook
+    starts. Values that several notebooks share live in the project configuration and are read in this cell
+    (`CODE-NB-013`).
   * *Why:* a single edit point makes the effect of a parameter change traceable.
     *Trade-off:* this is a small configuration surface to maintain; keep it limited to useful analysis choices.
 * `CODE-NB-008` **Keep imported logic discoverable.** At the first non-obvious package call, identify the source
