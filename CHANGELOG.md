@@ -7,6 +7,62 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2026-12-27 (preambles and SCRNASEQ §10 subsections)
+
+The two items the reviews of #53 and #54 left in `TODO.md` for the domain guides. No rule changes.
+
+### MANUSCRIPT_GUIDELINES.md [1.6.1]
+
+#### Changed
+
+- Preamble: *Deviate when* names the situations a rule does not cover (after a MUST rule they are outside its
+  scope, not exceptions to it), as in the CODING, AGENTIC and HPC preambles and the glossary.
+
+### MICROBIAL_PROFILING_GUIDELINES.md [2.0.5]
+
+#### Changed
+
+- Preamble: *Deviate when* as in `MANUSCRIPT_GUIDELINES.md` above.
+
+### RNASEQ_BULK_GUIDELINES.md [4.2.1]
+
+#### Changed
+
+- Preamble: *Deviate when* as in `MANUSCRIPT_GUIDELINES.md` above.
+
+### RNASEQ_LONGREAD_GUIDELINES.md [1.0.2]
+
+#### Changed
+
+- Preamble: *Deviate when* as in `MANUSCRIPT_GUIDELINES.md` above.
+
+### SCRNASEQ_GUIDELINES.md [6.2.1]
+
+#### Changed
+
+- Preamble: *Deviate when* as in `MANUSCRIPT_GUIDELINES.md` above.
+- §10 (differential expression between conditions): three `###` subsections, 10.1 Pseudobulk and mixed models
+  (`SC-DE-001` to `SC-DE-004` and `SC-DE-006`), 10.2 Correction, calibration and reading DE lists (`SC-DE-005`,
+  `SC-DE-007` to `SC-DE-010`) and 10.3 Other aggregations, detection, variability and zero inflation (`SC-DE-011` to
+  `SC-DE-014`). No rule moves. The router now lists their line ranges, so a lookup in §10 reads about 1,500 tokens
+  instead of 4,100, and the route stays within the ~8,000 tokens of `CODE-USE-009`.
+
+### SEX_INFERENCE_GUIDELINES.md [3.0.4]
+
+#### Changed
+
+- Preamble: *Deviate when* as in `MANUSCRIPT_GUIDELINES.md` above.
+
+### STATISTICS_GUIDELINES.md [3.3.1]
+
+#### Changed
+
+- `STAT-USE-002` (§0), the note on the audience: *Deviate when* as in `MANUSCRIPT_GUIDELINES.md` above.
+
+### TODO.md
+
+- The preamble item is done; the item on large sections no longer lists SCRNASEQ §10.
+
 ## 2026-12-25 (navigation and core from the integrity review)
 
 Shorter reads for agents: subheadings that the routers can index, and shorter core rules with the same meaning.
