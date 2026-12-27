@@ -1,6 +1,6 @@
 # Coding guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.19.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 4.20.0 (2026-12-25)
 >
 > The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** are used as in
 > RFC 2119. Bracketed keys such as `[Ewels 2020]` point to `OMICS_REFERENCES.md` (`references/` upstream,
@@ -20,9 +20,9 @@ conflict, cite a rule by its identifier, edit, version or add a rule of a guidel
 core, or generate the reading tiers (`guidelines/routing/`).
 
 * `CODE-USE-001` **This file is project-agnostic. Copy it *verbatim* into the folder `guidelines/` at the root of every
-  project**, together with `AGENTIC_GUIDELINES.md`, the domain guidelines (and any companion guides their rules
-  require) and, for clusters, the site profile (`guidelines/hpc_sites/`); copy the `*_REFERENCES.md` files the guides
-  cite to `guidelines/references/` (copy `*_REFERENCES.bib` only when the project writes a manuscript,
+  project**, together with `AGENTIC_GUIDELINES.md`, `GLOSSARY.md`, the domain guidelines (and any companion guides their
+  rules require) and, for clusters, the site profile (`guidelines/hpc_sites/`); copy the `*_REFERENCES.md` files the
+  guides cite to `guidelines/references/` (copy `*_REFERENCES.bib` only when the project writes a manuscript,
   `MANUSCRIPT_GUIDELINES.md`). In the upstream repository, guides and site profiles are under `guidelines/` and
   reference files under `references/`. `AGENTS.md`, `PROJECT_CONTEXT.md` and `README.md` stay in the project root.
 * `CODE-USE-002` **Everything specific to a project (stack details, layout, vocabulary, data invariants,
@@ -35,13 +35,13 @@ core, or generate the reading tiers (`guidelines/routing/`).
 * `CODE-USE-004` **When this file and `PROJECT_CONTEXT.md` conflict, `PROJECT_CONTEXT.md` wins *only* for
   rules it explicitly lists under *Overrides*.** Otherwise this file wins.
   * *Read when:* always.
-* `CODE-USE-005` **Domain guidelines from the same repository (statistics, figures, RNA-seq, …) are copied
+* `CODE-USE-005` **Domain guidelines from the same repository (statistics, single-cell, RNA-seq, …) are copied
   alongside this file when relevant to the project** and follow the same override mechanism.
-* `CODE-USE-006` **Precedence between guidelines**: `PROJECT_CONTEXT.md` *Overrides*, then the most specific domain guideline for
-  the question at hand (e.g. `SEX_INFERENCE_GUIDELINES.md` on reference routing over `RNASEQ_BULK_GUIDELINES.md`),
-  then the more general one, then this file. A conflict between domain guidelines that this order does not resolve
-  is decided in *Overrides* and reported upstream. The adopted guidelines and their versions are listed at the start
-  of *Overrides* (§2, required structure).
+* `CODE-USE-006` **Resolve conflicts between guidelines in a fixed order**: `PROJECT_CONTEXT.md` *Overrides*, then the
+  most specific domain guideline for the question at hand (e.g. `SEX_INFERENCE_GUIDELINES.md` on reference routing over
+  `RNASEQ_BULK_GUIDELINES.md`), then the more general one, then this file. A conflict between domain guidelines that
+  this order does not resolve is decided in *Overrides* and reported upstream. The adopted guidelines and their versions
+  are listed at the start of *Overrides* (§2, required structure).
 * `CODE-USE-007` **Version each guideline file by whether overrides written against the previous version still
   apply, and record every change in `CHANGELOG.md`.** Every guideline file carries a semantic version:
   * MAJOR: an override may no longer apply. A rule is removed (its identifier retired), or what it requires is
@@ -55,10 +55,10 @@ core, or generate the reading tiers (`guidelines/routing/`).
   * *Why:* the version tells a project whether its *Overrides* need review. A requirement added to a rule, or a scope
     narrowed or widened, changes what a project must do, so it is more than a PATCH; it leaves each override pointing
     to the same rule and the same requirement it replaced, so it is less than a MAJOR.
-* `CODE-USE-008` **Rule identifiers.** Every rule (top-level list item of a section with rules) carries a stable
-  identifier `PREFIX-TOPIC-NNN` written as inline code after its list marker, e.g. `SC-QC-004`: the prefix names
-  the guide (`CODE`, `STAT`, `BULK`, `SC`, `SP`, `META`, `SEX`, `ID`, `DECON`, `HPC`, `AGT`, `MS`, `MPROF`), the topic names the section where the
-  rule was created, and the number is sequential within the topic.
+* `CODE-USE-008` **Every rule carries a stable identifier**, `PREFIX-TOPIC-NNN`, written as inline code after its list
+  marker (a rule is a top-level list item of a section with rules), e.g. `SC-QC-004`: the prefix names the guide (one
+  per guide, as listed in `RULE_IDS.tsv`), the topic names the section where the rule was created, and the number is
+  sequential within the topic.
   * Identifiers are never renumbered or reused. A rule moved to another section keeps its identifier; a removed
     rule's identifier is marked `retired` in `RULE_IDS.tsv`; a new rule takes the next free number of its topic
     (`tools/rule_ids.py assign`).
@@ -134,7 +134,7 @@ point those files describe.
   Add further documents only when they carry information that does not fit the above, e.g.
   `PROJECT_SCOPE.md` (scientific scope and design rationale), `DECISIONS.md` (if the decisions log
   outgrows `PROJECT_CONTEXT.md`), copied domain guidelines in `guidelines/` (`STATISTICS_GUIDELINES.md`,
-  `FIGURE_GUIDELINES.md`, `RNASEQ_BULK_GUIDELINES.md`, …), handoff files in `handoffs/` (`AGENTIC_GUIDELINES.md`
+  `SCRNASEQ_GUIDELINES.md`, `RNASEQ_BULK_GUIDELINES.md`, …), handoff files in `handoffs/` (`AGENTIC_GUIDELINES.md`
   §11, sessions and handoffs), the manuscript and its claims table in `paper/` (`MANUSCRIPT_GUIDELINES.md` §1,
   layout and inputs), and, for repositories that are published, `LICENSE`, `CITATION.cff` and
   `CHANGELOG.md`. A repository shared with collaborators or the public also has `CONTRIBUTING.md` (setting up the
@@ -332,6 +332,9 @@ Python libraries; create or export the conda environment; or decide where files 
     file does not run the solver again. `--no-builds` removes the build specification, so the same versions can be
     installed with other builds; the export still lists platform-specific dependencies (conda documents
     `--from-history` for a file meant for other platforms).
+  * *Deviate when:* on a cluster, environments are images built from tracked definitions (`HPC-ENV-001`), and the
+    definition and its lock file are the record; a project with Python dependencies only MAY use `venv` or `uv` with a
+    lock file instead of conda.
 * `CODE-LANG-008` **Default layout (a project MAY override it):
   `src/<package>/` library code, `src/scripts/` command-line drivers, `src/notebooks/`
   analysis notebooks, `tests/`, `data/` inputs, `results/` outputs.**
@@ -544,7 +547,7 @@ cross-references; write rules with their rationale; or change code that existing
 * `CODE-DOC-009` **`TODO` comments use the format `# TODO: <issue or link> - <description>` and are reported to
   the user when created.**
 * `CODE-DOC-010` **Documents that define rules (guidelines, `PROJECT_CONTEXT.md`) give each non-obvious rule its
-  rationale**: the mechanism (*Why*), its cost (*Trade-off*) and the justified exceptions (*Deviate when*).
+  rationale**: the mechanism (*Why*), its cost (*Trade-off*) and the situations it does not cover (*Deviate when*).
   * *Why:* a rule whose reason is visible can be checked and applied to cases it does not mention; a bare rule
     can only be obeyed or broken.
 * `CODE-DOC-011` **Keep documentation minimal and current: delete or update documents that no longer describe
@@ -566,10 +569,11 @@ cross-references; write rules with their rationale; or change code that existing
 * `CODE-DOC-014` **Fenced code blocks always declare their language (`python`, `bash`, `text`).**
 * `CODE-DOC-015` **Inline equations use `$...$`; display equations use `$$...$$` on their own lines.**
   MUST NOT use `\(...\)` or `\[...\]`. This also applies to notebook Markdown cells.
-* `CODE-DOC-016` **Cross-references state what they point to.** A reference to a section, rule, figure, table
-  or numbered item MUST be followed by a short description, e.g. `§13 (data provenance)`,
-  `Fig. 2 (copy-age distribution)`, `step 4 (normalization)`. The description need not be the
-  exact title, only enough to identify the target without opening it.
+* `CODE-DOC-016` **Cross-references state what they point to.** A reference to a section, figure, table or numbered
+  item MUST be followed by a short description, e.g. `§13 (data provenance)`, `Fig. 2 (copy-age distribution)`,
+  `step 4 (normalization)`. A rule identifier needs one only when the sentence around it does not already say what
+  the rule is about. The description need not be the exact title, only enough to identify the target without
+  opening it.
 
 ## 10. Robustness
 
@@ -636,7 +640,7 @@ parameters; compare or round numbers; report a count; or produce a classificatio
   * *Why:* a bound or an agreement computed from rounded output can be wrong by the rounding step, and a value
     rounded twice (stored rounded, rounded again for display) can differ from the value rounded once.
   * *Deviate when:* (a) inputs are rounded to a stated precision before comparisons or ranking to guarantee
-    cross-thread and cross-CPU reproducibility (`CODE-REPRO-005`, `SC-CLUST-004`), or (b) full-precision storage
+    reproducibility across thread counts (`CODE-REPRO-005`, `SC-CLUST-004`), or (b) full-precision storage
     would cause an excessive disk-space increase (e.g. storing large matrices in float32 or quantized precision),
     provided the precision loss is recorded and checked not to alter downstream decisions.
 
@@ -766,7 +770,8 @@ archive.
   Git commit. Verify recovery from another checkout. For reproduction, fetch inputs only and rebuild without a
   populated cache.
   * A project that versions results with DVC uses stable output paths that `dvc repro` overwrites, instead of the
-    dated run directories of `CODE-PROV-007`; do not mix both in one project.
+    dated run directories of `CODE-PROV-007`; do not mix both in one project. A project whose DVC versions only
+    inputs keeps the dated runs.
   * There the run rules map as follows. A result is identified by the commit and `dvc.lock`, not by a run ID
     (`CODE-PROV-003`). Each stage that runs a notebook also writes its executed copy and HTML to a stable path as
     declared outputs (`CODE-NB-014`); figures go to stable paths under `results/` (`CODE-NB-003`). Git history
@@ -1011,10 +1016,11 @@ external data into `data/`, or are about to store a secret, token or credential.
 * `CODE-CONF-002` **Library code MUST NOT contain absolute or machine-specific paths.** Paths enter through
   function parameters, command-line arguments or tracked configuration, and are relative to the
   project root.
-* `CODE-CONF-003` **In project scripts and applications, resolve the project root by locating `pyproject.toml` upwards
-  from the calling file**; an environment variable (e.g. `PROJECT_ROOT`) MAY override it. Library code that may be
-  installed as a package does not depend on the repository layout: it receives paths as parameters, and locates its own
-  data files with `importlib.resources`.
+* `CODE-CONF-003` **In project scripts and applications, locate the project root from the calling file upwards:
+  `pyproject.toml`, or `PROJECT_CONTEXT.md` in a project without one** (`CODE-PROJ-013`, documentation set), such as
+  an R project; an environment variable (e.g. `PROJECT_ROOT`) MAY override it. Library code that may be installed as
+  a package does not depend on the repository layout: it receives paths as parameters, and locates its own data files
+  with `importlib.resources`.
 * `CODE-CONF-004` **Inputs that must live outside the repository (large data) are linked into `data/` and their
   origin is documented as in §13 (data provenance).**
 * `CODE-CONF-005` **Executable scripts put their logic in a `main()` function guarded by
@@ -1045,18 +1051,21 @@ resume the analysis.
     not change whether run on a laptop or a cluster.
 * `CODE-REPRO-003` **Document operations whose results may vary across runs or environments.**
 * `CODE-REPRO-004` **Keep the environment lockfile (see §3, environment) current.**
-* `CODE-REPRO-005` **Discrete results MUST be identical across thread counts and CPUs.** A discrete result (a selection,
-  a ranking, a neighbour set, a label, a removed item) computed from floating-point values whose order of operations may
-  change (threaded BLAS, parallel reductions, approximate search) MUST be identical across thread counts and CPUs. Make
-  the step order-independent: an exact algorithm without threaded reductions, inputs rounded to a stated precision
-  before comparisons and ranking, explicit tie-breaking. If that is not possible, fix and record the thread count and
-  CPU model and say that the result is environment-specific (`CODE-REPRO-003`). Test it: run the step at two thread
-  counts (e.g. `threadpoolctl.threadpool_limits`) and compare the discrete output exactly.
+* `CODE-REPRO-005` **Discrete results MUST NOT depend on the thread count.** A discrete result (a selection, a ranking,
+  a neighbour set, a label, a removed item) computed from floating-point values whose order of operations may change
+  (threaded BLAS, parallel reductions, approximate search) MUST be identical at any thread count. Make the step
+  order-independent: an exact algorithm without threaded reductions, inputs rounded to a stated precision before
+  comparisons and ranking, explicit tie-breaking. Test it: run the step at two thread counts (e.g.
+  `threadpoolctl.threadpool_limits`) and compare the discrete output exactly. A test on one machine says nothing
+  about other CPUs: record the CPU model it was validated on, and compare across CPUs only where a second one is
+  available.
   * *Why:* `CODE-REPRO-002` tolerates small floating-point differences, but a threshold, a rank or a graph turns them
     into different decisions. Observed: with 8 instead of 1-4 threads, 1.1 % of the k-NN rows of a single-cell capture
     changed (identical PCA, both with approximate search and with exact brute force through BLAS) and the Leiden
     partition at resolution 2 dropped to ARI 0.72.
   * *Trade-off:* exact single-threaded steps are slower; the rule covers steps whose discrete output is used downstream.
+  * *Deviate when:* the step cannot be made order-independent: fix and record the thread count and CPU model, and
+    say that the result is environment-specific (`CODE-REPRO-003`).
 
 * `CODE-REPRO-006` **Declare the re-entry points.** The project documentation states, for each stage a third party
   can resume the analysis from: the deposited artefact that corresponds to it, the first notebook or script that
@@ -1156,9 +1165,10 @@ or review a licence, list dependency licences, or redistribute third-party data,
 * `CODE-LIC-001` **Choose the licence from the most restrictive obligation the project actually carries**, not from
   habit: the licences of the dependencies that are distributed or linked, the terms of the data redistributed in the
   deposits, and any institutional or funder requirement. Record the decision and its inputs in `PROJECT_CONTEXT.md`.
-  * **Default when the obligations are unclear: take the most restrictive licence among those present in the
-    project**, within the set of well-known public licences (MIT, BSD, Apache-2.0, GPL, CC family). Any licence
-    outside that set is read individually before it is relied on.
+  * **Default when the obligations are unclear: license the code with the most restrictive code licence present**
+    (MIT, BSD, Apache-2.0, GPL family), and deposited data and text under the terms of the data (CC family). When
+    the obligations conflict (e.g. GPL code with a proprietary dependency), ask the user. Any licence outside these
+    sets is read individually before it is relied on.
   * *Why:* the licence of a public repository is a promise to third parties. Choosing it by default and finding an
     incompatible obligation later forces a relicensing, which needs the agreement of everyone who contributed.
   * *Trade-off:* a conservative default can be more restrictive than necessary and limit reuse; it is reversible
@@ -1346,7 +1356,8 @@ and handover requirements to maintained notebooks. Exploratory drafts follow `AG
   each. It sits at the notebook's path inside the run
   (`results/20260510_qc-min100/notebooks/010_quality/020_filter.html`), next to the executed copy, and the run's
   provenance records the commit, the parameters, the date, the duration and a hash of the code cells. A project
-  that uses DVC writes it to a stable path instead (`CODE-EXP-003`).
+  that versions its results with DVC writes it to a stable path instead (`CODE-EXP-003`); DVC used only for inputs
+  changes nothing here.
   * `workspace runs execute` runs the notebook with papermill and exports the HTML with nbconvert. Interactive work
     in Jupyter leaves no valid HTML: a run is sealed only when every notebook that wrote into it has its HTML from a
     clean execution, so a notebook worked on interactively is executed again before sealing.
@@ -1419,6 +1430,8 @@ rules of this section.
   log, the data); ask about what remains before doing the work that depends on it.
   * Ask one focused question per decision, with the concrete readings as options and the recommended one first;
     group independent questions in one message.
+  * Where a file goes and whether it is a notebook or a script follow `AGT-EXP-001`; open-ended design follows
+    `AGENTIC_GUIDELINES.md` §13 (eliciting intent).
   * When one reading is clearly the most plausible, or the readings lead to the same result, proceed and state the
     assumption explicitly in the reply, next to the result it affects, not only in code or logs. Assumptions that
     outlive the task go to the decisions log.
@@ -1429,13 +1442,15 @@ rules of this section.
     at once.
   * *Trade-off:* questions interrupt the user; asking what the project already answers, or about choices that do not
     change the result, moves the agent's work to the user.
-  * *Deviate when:* no one can answer in time (unattended runs): choose the most plausible reversible reading, record
-    it as an assumption in the output, and flag it for review.
+  * *Deviate when:* no one can answer in time (unattended runs): choose the most plausible reversible reading,
+    record it as an assumption in the output, and flag it for review; a doubt about where a file goes is deferred
+    instead (`AGT-EXP-001`, placement of new files).
 * `CODE-AGENT-002` **State important assumptions explicitly rather than silently choosing defaults**, especially
   analysis parameters, thresholds and reference versions (`CODE-AGENT-001`, stating assumptions).
 * `CODE-AGENT-003` **MUST NOT fabricate results, numbers, citations, accessions or tool outputs.** Report only what
   was computed or read, and say where it came from.
-* `CODE-AGENT-004` **MUST NOT delete or overwrite data, results or user files without explicit confirmation.**
+* `CODE-AGENT-004` **MUST NOT delete or overwrite data or results, or user files outside the requested edit,
+  without explicit confirmation.**
 * `CODE-AGENT-005` **Ask before launching jobs that are long-running, expensive, or download large resources.**
   * *Why:* compute, storage and shared resources are limited and their use is the user's decision; a misconfigured
     long job can also occupy resources for hours before the error is visible.
