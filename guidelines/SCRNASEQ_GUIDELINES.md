@@ -1,11 +1,11 @@
 # Single-cell and single-nucleus RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.2.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 6.2.1 (2026-12-27)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Heumos 2023]` point to
 > `OMICS_REFERENCES.md`; keys with a dagger, e.g. `[Squair 2021†]`, point to `STATISTICS_REFERENCES.md`. Each rule is
-> followed by ***Why*** (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions) where they
-> apply.
+> followed by ***Why*** (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (situations the rule does not cover;
+> after a MUST rule they are outside its scope, not exceptions to it), where they apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `SC-DATA-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 >
@@ -679,6 +679,8 @@ cells that remain, and its layer from normalization (§5) onwards.
 *Read when:* you compare conditions within cell types: pseudobulk, DESeq2, edgeR, limma or mixed models; you count, rank or
 interpret DE genes, pick genes for validation, or test detection, variability or distribution shape.
 
+### 10.1 Pseudobulk and mixed models
+
 * `SC-DE-001` **Compare conditions with pseudobulk or mixed models, never with tests that treat cells as replicates.** MUST
   use pseudobulk, or mixed models with the donor (and the sample, when donors have several) as random effects; MUST NOT
   use tests that treat cells as independent replicates to compare conditions [Squair 2021†;
@@ -738,6 +740,9 @@ interpret DE genes, pick genes for validation, or test detection, variability or
   * Precision-weighted pseudobulk (dreamlet) models the number of cells and reads per sample with precision weights
     and the donor with a random effect, and controlled the false positive rate in large cohorts [Hoffman 2026†]. Use it
     when the number of cells per pseudobulk sample varies widely or the design has repeated measures (§2).
+
+### 10.2 Correction, calibration and reading DE lists
+
 * `SC-DE-005` **State whether multiple-testing correction is per cell type or across all tests** (`STATISTICS_GUIDELINES.md`
   §7).
 * `SC-DE-007` **Run a global-null diagnostic when the control group has enough donors** (e.g. 6 or more): split the
@@ -793,6 +798,9 @@ interpret DE genes, pick genes for validation, or test detection, variability or
   * *Note:* one preprint (2026), on sex differences in three brain cell types of one cohort (1,494 donors), with the
     reference genes from a held-out half of it.
   * Recipe: columns `rank` and `significance_quartile` of `pseudobulk_de` in `recipes/scrnaseq/pseudobulk.py`.
+
+### 10.3 Other aggregations, detection, variability and zero inflation
+
 * `SC-DE-011` **Other aggregation functions are not the default input for DE between conditions.**
   * `mean` of log-normalized values MAY be tested with limma-trend; it detected DE almost as well as summed counts
     but estimated log fold changes less accurately [Crowell 2020†], consistent with the mean of logs not being the log

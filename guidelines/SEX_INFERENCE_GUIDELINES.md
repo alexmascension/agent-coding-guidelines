@@ -1,11 +1,11 @@
 # Sex inference guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.3 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.0.4 (2026-12-27)
 >
 > Key words **MUST**, **SHOULD**, **MAY** follow RFC 2119. Bracketed keys such as `[Olney 2020]` point to
-> `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by its
-> rationale: ***Why*** (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (justified exceptions), where they
-> apply.
+> `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`. Each rule is followed by its rationale:
+> ***Why*** (mechanism), ***Trade-off*** (cost) and ***Deviate when*** (situations the rule does not cover; after a MUST
+> rule they are outside its scope, not exceptions to it), where they apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `SEX-WHY-001`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 

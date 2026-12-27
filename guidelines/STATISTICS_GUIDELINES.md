@@ -1,6 +1,6 @@
 # Statistics guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.3.0 (2026-12-17)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 3.3.1 (2026-12-27)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119, as in
 > `CODING_GUIDELINES.md`. Bracketed keys such as `[Squair 2021]` point to entries in
@@ -19,7 +19,8 @@ belongs to this guide or to an omics or figure guide, or resolve a conflict betw
   of `PROJECT_CONTEXT.md`, as described in `CODING_GUIDELINES.md` §0 (how to use the guidelines).
   * *Note:* Audience: coding agents and people with introductory statistics (one or two university courses). Each rule
     is followed by its rationale so the reasoning can be checked, not only followed: *Why* (mechanism), *Trade-off*
-    (cost) and *Deviate when* (justified exceptions).
+    (cost) and *Deviate when* (situations the rule does not cover; after a MUST rule they are outside its scope, not
+    exceptions to it).
 * `STAT-USE-003` **Follow tool-specific guides for sequencing procedures and the figure guide for figure design.** This
   file covers principles that apply to any data type. Tool-specific procedures for sequencing data (normalization,
   differential expression (DE) packages, single-cell workflows) belong in `RNASEQ_BULK_GUIDELINES.md`,

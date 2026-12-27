@@ -45,14 +45,10 @@ would go; remove an item in the change that completes it.
 - `CODING_GUIDELINES.md` *Read when* lines: shorten them to the situations that trigger a read, starting with the
   subsections of §13 and §22, and keep a shortening only when the navigation test of `CODE-USE-009` still routes its
   tasks correctly (proposed by the audit of 2026-12-25 as about 19 % off the CODING router).
-- Sections above ~1,500 tokens without `###` subsections: SCRNASEQ §10 (about 4,100 tokens) takes its route to about
-  8,400 tokens, above the budget of `CODE-USE-009`; the others stay within it but the router asks to narrow them first
-  (AGENTIC §2 and §13, CODING §0, DECONVOLUTION §1 and §5, MANUSCRIPT §2, MICROBIAL_PROFILING §12, RNASEQ_BULK §7,
-  RNASEQ_LONGREAD §1 and §6, SCRNASEQ §3, STATISTICS §1). Divide them, one PR per guide, SCRNASEQ first (found by the
-  review of #54).
-- Preambles of the MANUSCRIPT, SCRNASEQ, SEX_INFERENCE, RNASEQ_BULK, RNASEQ_LONGREAD, MICROBIAL_PROFILING and STATISTICS
-  guides: they still call *Deviate when* "justified exceptions"; align them with the CODING, AGENTIC and HPC preambles
-  (situations a rule does not cover), PATCH each (found by the review of #53).
+- Sections above ~1,500 tokens without `###` subsections: they stay within the budget of `CODE-USE-009`, but the router
+  asks to narrow them first (AGENTIC §2 and §13, CODING §0, DECONVOLUTION §1 and §5, MANUSCRIPT §2, MICROBIAL_PROFILING
+  §12, RNASEQ_BULK §7, RNASEQ_LONGREAD §1 and §6, SCRNASEQ §3, STATISTICS §1). Divide them when a guide is next edited,
+  one PR per guide (found by the review of #54; SCRNASEQ §10, the one over the budget, was divided on 2026-12-27).
 - `AGENTIC_GUIDELINES.md` §5 (verification) and §15 (reviews), a MAJOR round (AGENTIC 2.0.0): adapt the checking route
   of co-scientist-toolkit (`guidance/CLAUDE-starter.md` at `df6784a`), approved in content in the review of #16.
   Compare each value with what is expected at the printed digits or a tolerance fixed in advance; loud failures; one

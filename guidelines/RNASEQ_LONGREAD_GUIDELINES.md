@@ -1,11 +1,12 @@
 # Long-read RNA-seq guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.0.1 (2026-12-15)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.0.2 (2026-12-27)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT** and **MAY** follow RFC 2119. Bracketed keys such as
 > `[Pardo-Palacios 2024a]` point to `OMICS_REFERENCES.md`; keys with a dagger point to `STATISTICS_REFERENCES.md`.
 > Each rule is followed by its rationale: ***Why*** (mechanism), ***Trade-off*** (cost) and ***Deviate when***
-> (justified exceptions), where they apply.
+> (situations the rule does not cover; after a MUST rule they are outside its scope, not exceptions to it), where they
+> apply.
 > A rule without a key word is a default with the force of SHOULD. Rules carry stable identifiers (e.g.
 > `LRRNA-ASM-003`); overrides refer to them (`CODING_GUIDELINES.md` §0, rule identifiers).
 >
