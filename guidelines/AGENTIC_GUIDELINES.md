@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.11.0 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.11.1 (2026-12-25)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
 > e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
@@ -54,9 +54,8 @@ effort and which can be delegated.
 * `AGT-PROP-002` **Within a task, spend the effort where the risk is**: on the parts the scope flagged as uncertain
   (§2, scope before work) and on the results a conclusion rests on. Mechanical parts get mechanical treatment and
   may be delegated (§9, delegation).
-* `AGT-PROP-003` **Spare capacity is not a reason to check more.** Unused budget, compute or model allowance never
-  justifies an extra review, a second pass of a check or a further layer of checking; the stakes of the result decide
-  how much checking it gets (`AGT-PROP-001`).
+* `AGT-PROP-003` **Spare budget, compute or model allowance never justifies more checks.** Base extra reviews,
+  repeated checks and new checks on the cost of error (`AGT-PROP-001`).
   * *Why:* checking that is added because it is affordable grows without bound and displaces the work it checks;
     its cost is the user's time to read it and the real output not produced meanwhile.
 
@@ -142,8 +141,8 @@ work, or are about to launch an expensive run.
 act on a file named in a request; read a paper or PDF; or apply a guideline, brief or skill.
 
 * `AGT-EVID-001` **MUST NOT argue from memory about an artefact that can be read.** Read the file, table, log or
-  source before drawing conclusions about it; when behaviour is the question, run the code rather than reading it.
-  A recollection of what a file "probably contains" is a hypothesis.
+  source before drawing conclusions about it; to know how code behaves, run it. A recollection of what a file
+  contains is a hypothesis.
   * *Read when:* always.
 * `AGT-EVID-002` **Check that a file or resource named in a request exists and matches its description** before
   acting on it, and say so when it is missing or different.
@@ -212,9 +211,9 @@ code, a check fails or disagrees with a source, testing bad input, or claiming p
 * `AGT-VER-002` **A finished process is not a result.** A zero exit code, a completed job or a well-formed output
   file show that the process ran. A result counts only when its stated evidence is in hand, and a failed, missing
   or unresolved prerequisite blocks every conclusion that depends on it.
-* `AGT-VER-003` **MUST NOT loosen an acceptance criterion, expected value or test to obtain a pass.** If a check
-  turns out to be defective, justify its repair from the requirements or from theory, keep the original verdict on
-  record (decisions log), and validate the replacement on known cases before using it.
+* `AGT-VER-003` **MUST NOT loosen acceptance criteria, expected values or tests to obtain a pass.** For a defective
+  check, justify the repair from the requirements or from theory, keep the original verdict in the decisions log,
+  and validate the replacement on known cases before using it.
   * *Read when:* always.
   * *Why:* a criterion adjusted after seeing the result measures nothing, and the original verdict is the evidence
     that the problem existed.
@@ -226,9 +225,9 @@ code, a check fails or disagrees with a source, testing bad input, or claiming p
   should have been retired rather than a regression.
 * `AGT-VER-005` **Test that the workflow refuses bad input**, with negative controls, known cases or deliberately
   corrupted data, not only that it accepts good input (`STAT-DES-007`, controls; `CODE-TEST-003`, error paths).
-* `AGT-VER-006` **Every claim of progress or completion maps to an observation made in this session**: a command
-  output, a test run, a file read. Anything else is reported as not verified. One clean run of an intermittent
-  failure is not a fix; report it as intermittent.
+* `AGT-VER-006` **Back every claim of progress or completion with an observation made in this session** (a command
+  output, a test run, a file read). Report anything else as not verified. After one clean run of an intermittent
+  failure, still report it as intermittent.
   * *Read when:* always.
 * `AGT-VER-007` **Run the check that proves a statement about the work before making it.** Name the command or
   observation that would show the claim, run it in full on the current state, read its whole output (exit status,
