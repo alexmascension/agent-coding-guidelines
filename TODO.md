@@ -5,8 +5,6 @@ would go; remove an item in the change that completes it.
 
 ## Guides
 
-- `recipes/common/workspace.py`: review which rules of the other guides (CODING, HPC, domain guides) can be checked
-  or automated by the same tool, and propose them as new command groups.
 - `SCRNASEQ_GUIDELINES.md` `SC-QC-017`: test the mixture filter on real bimodal captures (brain snRNA-seq), and
   calibrate the minimum weight (5%) and the spread ratio (2) that decide which components are populations. With a third
   population between the two modes the mixture can merge two of them and flag few low-quality cells (2 to 60 of 60 in
@@ -44,10 +42,13 @@ would go; remove an item in the change that completes it.
   (`CODE-PROJ-*`) or of an ordered list (`ID-ORDER-*`), where a label may suit. The other 116 remain to be audited;
   some already state a requirement (`AGT-CHAL-004` *Hold positions on merit*), others name a topic (`BULK-EXPL-002`
   *PCA*, `SC-TRAJ-002` *Pseudotime*, `STAT-HIER-001` *Pseudoreplication*).
-- `tools/check_deviations.py`: read the `pipeline_deviations` block of `PROJECT_CONTEXT.md` (`CODE-PIPE-004`), check
-  each typed return condition (`schema_accepts` against the `nextflow_schema.json` of a release, `first_release`,
-  `pipeline_includes`, `issue_closed`) and list the deviations whose condition is met (`CODE-PIPE-005`); `manual`
-  conditions listed for review.
+- `AGENTIC_GUIDELINES.md` §5 (verification) and §15 (reviews), a MAJOR round (AGENTIC 2.0.0): adapt the checking route
+  of co-scientist-toolkit (`guidance/CLAUDE-starter.md` at `df6784a`), approved in content in the review of #16.
+  Compare each value with what is expected at the printed digits or a tolerance fixed in advance; loud failures; one
+  review by another model; no check of a check; and an order for findings (a silent change blocks, a loud failure is
+  fixed when met, an impossible input is noted). It narrows `AGT-VER-005` (deliberately corrupted inputs) to failures
+  a real run can meet, except for inputs from outside (downloads, uploads), and touches `AGT-VER-001`; review the
+  *Overrides* of projects that adapt either rule.
 - `recipes/common/build_gene_groups.py`: the shipped lists predate source snapshots and cannot be rebuilt offline.
   The next networked rebuild (`python -m recipes.common.build_gene_groups --overwrite`) writes the first snapshot under
   `build/gene_groups_sources/<date and time>`; archive it outside git (the HGNC response is about 19 MB, above the pre-commit

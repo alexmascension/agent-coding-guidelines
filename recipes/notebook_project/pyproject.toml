@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qc-demo"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "dvc==3.67.1",
+    "papermill==2.7.0",
+    "nbconvert==7.18.0",
+    "nbformat==5.11.1",
+    "ipykernel>=6,<8",
+    "PyYAML>=6,<7",
+]

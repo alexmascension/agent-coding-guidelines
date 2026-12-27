@@ -9,14 +9,14 @@ Checks
   ``OMICS_REFERENCES.md``; every ``[Author Year†]`` key, and every key in
   ``STATISTICS_GUIDELINES.md``, is a bold key of ``STATISTICS_REFERENCES.md``.
 * Every ```X_GUIDELINES.md` §N`` reference points to an existing section of an existing guide.
-* Guides (``guidelines/*_GUIDELINES.md``) and site profiles (``guidelines/hpc_sites/*.md``) are
-  checked for citations, cross-references, rule IDs and recipe paths; reference files are in
-  ``references/``.
+* Guides (``guidelines/*_GUIDELINES.md``), site profiles (``guidelines/hpc_sites/*.md``) and the
+  glossary (``guidelines/GLOSSARY.md``) are checked for citations, cross-references, rule IDs and
+  recipe paths; reference files are in ``references/``.
 * Every relative Markdown link ``[text](path)`` in the guides and top-level docs resolves on disk.
 * Every inline rule identifier (``PREFIX-TOPIC-NNN``) cited in guides and docs is ``active`` in
   ``RULE_IDS.tsv``.
 * Every ``recipes/...`` path (file or directory) cited in a guide exists.
-* Every guide declares ``Version MAJOR.MINOR.PATCH`` in its header.
+* Every guide, and the glossary, declares ``Version MAJOR.MINOR.PATCH`` in its header.
 * Every ``references/*_REFERENCES.bib`` has unique keys, no empty author names (Crossref exports a
   group author as an empty name) and months written as BibTeX macros (``sep``, not ``Sept``); it
   holds the same DOIs as its Markdown list, one entry per DOI on each side.
@@ -190,14 +190,15 @@ def main() -> int:
     """Run all checks and print the problems found."""
     guides = sorted((ROOT / "guidelines").glob("*_GUIDELINES.md"))
     site_profiles = sorted((ROOT / "guidelines" / "hpc_sites").glob("*.md"))
+    companions = [p for p in [ROOT / "guidelines" / "GLOSSARY.md"] if p.exists()]
     omics_keys = bold_keys(ROOT / "references" / "OMICS_REFERENCES.md")
     stats_keys = bold_keys(ROOT / "references" / "STATISTICS_REFERENCES.md")
     statuses = registry_statuses(ROOT / "RULE_IDS.tsv")
     headings = {g.name: set(HEADING.findall(g.read_text(encoding="utf-8"))) for g in guides}
     problems = []
-    for guide in [*guides, *site_profiles]:
+    for guide in [*guides, *site_profiles, *companions]:
         text = guide.read_text(encoding="utf-8")
-        if guide in guides and not VERSION.search(text[:500]):
+        if (guide in guides or guide in companions) and not VERSION.search(text[:500]):
             problems.append(f"{guide.name}: no version in header")
         for group in GROUP.findall(text):
             for key in (k.strip() for k in group.split(";")):

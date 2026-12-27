@@ -13,11 +13,21 @@ Installation, supported domains and CI are described in [README.md](README.md).
 3. [Recipe index](recipes/README.md): locate the implementation of a procedure before editing it.
    For example, `recipes/scrnaseq/normalization.py` explains its public normalization functions in its
    opening docstring; `recipes/scrnaseq/layers.py` owns input-layer selection and output-layer protection.
-   `recipes/common/workspace.py` holds the exploration, notebook and run workflow: one section per command group
-   (`research`, `notebooks`, `runs`), then the command line.
+   `recipes/common/workspace/` holds the exploration, notebook and run workflow: one module per command group
+   (`research.py`, `notebooks.py`, `runs.py`, `data.py`, `project.py`, `session.py`) on top of `core.py`; `provenance.py`
+   holds what runs record (environment, inputs, Slurm, external tools), `cli.py` the command line, and
+   `__init__.py` re-exports the public names.
 4. [Guide checker](tools/check_guides.py): start at `main`, then follow the relevant check.
    [Rule registry tool](tools/rule_ids.py): start at `main` for assignment versus validation.
 5. [Tool tests](tools/tests/) and [recipe tests](recipes/tests/): locate the behaviour you are changing.
+
+### Notebook project
+
+For the [standalone example](recipes/notebook_project/README.md), edit the question and declared file edges
+in `recipes/notebook_project/dvc.yaml`. The stage IDs survive notebook moves. Run
+`python -m recipes.common.workspace notebooks index --write` from the example directory and review the generated
+table. The checker reads declarations and local Markdown links; it does not execute notebooks. Use the clean clone
+exercise for that and [the unit tests](recipes/tests/test_notebook_project.py) for structural and input failures.
 
 ## Responsibilities and dependency boundaries
 

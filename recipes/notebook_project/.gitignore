@@ -1,0 +1,10 @@
+/_research/
+/_sandbox/
+/_research_work
+/_sandbox_work
+/results/
+/data/counts.csv
+.venv/
+*.egg-info/
+__pycache__/
+.ipynb_checkpoints/

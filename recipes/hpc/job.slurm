@@ -32,8 +32,12 @@ trap 'rm -rf "${PROJECT_NODE}"' EXIT
 export TMPDIR="${PROJECT_NODE}"
 
 module load Apptainer
-image="images/analysis.sif"
-echo "job=${SLURM_JOB_ID} node=$(hostname) commit=$(git rev-parse HEAD) image_sha256=$(sha256sum "${image}" | cut -d' ' -f1)"
+# The image and its digest go to every run's provenance (HPC-ENV-002): open_run and
+# `workspace runs execute` read PROJECT_IMAGE and PROJECT_IMAGE_SHA256, which Apptainer passes on.
+export PROJECT_IMAGE="images/analysis.sif"
+PROJECT_IMAGE_SHA256="$(sha256sum "${PROJECT_IMAGE}" | cut -d' ' -f1)"
+export PROJECT_IMAGE_SHA256
+echo "job=${SLURM_JOB_ID} node=$(hostname) commit=$(git rev-parse HEAD) image_sha256=${PROJECT_IMAGE_SHA256}"
 
-apptainer exec --bind "${PROJECT_WORK},${PROJECT_NODE}" "${image}" \
+apptainer exec --bind "${PROJECT_WORK},${PROJECT_NODE}" "${PROJECT_IMAGE}" \
     python -m my_project.cli run --threads "${SLURM_CPUS_PER_TASK}" --out "results/<run>/"

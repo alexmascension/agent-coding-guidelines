@@ -21,6 +21,7 @@ documentation/routing maintenance tools (`tools/`). See [`README.md`](README.md)
   verbatim by downstream projects (`CODE-USE-001`).
 - `guidelines/routing/`: gitignored in this upstream repo; generated in adopting projects by `tools/build_core.py`.
 - `recipes/`: tested Python/R/shell reference implementations (`recipes/README.md` indexes coverage).
+- `recipes/notebook_project/`: standalone DVC example with its own environment, excluded from the recipes wheel.
 - `tools/`: stdlib validation, registry, CI-scoping, lookup and routing-tier generators (`tools/tests/`).
 - `references/`: literature notes (`*_REFERENCES.md` / `.bib`), maintainability notes and `SOURCE_REPOS.toml`.
 - `templates/`: adaptable project templates (`CODE_MAP.template.md`).
@@ -68,7 +69,7 @@ documentation/routing maintenance tools (`tools/`). See [`README.md`](README.md)
 
 - 2026-12-24: Exploratory work lives in `_research/` and `_sandbox/` with dated folders, outside Git; maintained
   notebooks use three-digit reading positions independent of dependencies; outputs go to dated run directories
-  sealed when used and tracked in `RUNS.tsv`; one tool, `recipes/common/workspace.py`, implements the checks and the
+  sealed when used and tracked in `RUNS.tsv`; one tool, `recipes/common/workspace/`, implements the checks and the
   run workflow. Merged from two external proposals after a step-by-step review; DVC stays optional.
 
 - 2026-12-06: Added root `AGENTS.md` (plus `CLAUDE.md`/`GEMINI.md` pointers), `PROJECT_CONTEXT.md`, `.rgignore` and
