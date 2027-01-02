@@ -8,6 +8,7 @@ AGT-BATCH-006	active	AGENTIC_GUIDELINES.md	MUST NOT rephrase, split or wrap a co
 AGT-BATCH-007	active	AGENTIC_GUIDELINES.md	Within an authorised batch, settle ambiguities of implementation and record each decision as a ruling.
 AGT-BATCH-008	active	AGENTIC_GUIDELINES.md	Within an authorised batch, do not stop to ask whether to continue.
 AGT-BATCH-009	active	AGENTIC_GUIDELINES.md	The ledger is written as the work happens and outranks memory.
+AGT-BATCH-010	active	AGENTIC_GUIDELINES.md	A batch that commits works on a branch of its own, created before the first edit, unless the user named the main branch for it.
 AGT-CHAL-001	active	AGENTIC_GUIDELINES.md	Before committing to a plan or reporting a finding, make one honest attempt to refute it.
 AGT-CHAL-002	active	AGENTIC_GUIDELINES.md	For results others will build on, use a reviewer with a fresh context
 AGT-CHAL-003	active	AGENTIC_GUIDELINES.md	Treat adversarial or delegated output as raw material.
