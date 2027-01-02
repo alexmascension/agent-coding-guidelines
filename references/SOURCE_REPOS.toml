@@ -102,13 +102,13 @@ name = "superpowers"
 url = "https://github.com/obra/superpowers"
 branch = "main"
 licence = "MIT"
-reviewed_commit = "22f0b463e7a5e579904dd6211a520321035526f7"
-reviewed_on = "2026-12-02"
+reviewed_commit = "522986dabe61efd8bee711a6ffe30df679cf6195"
+reviewed_on = "2027-01-02"
 
 [[repo.path]]
 glob = "skills/brainstorming/SKILL.md"
 status = "integrated"
-into = "AGENTIC §13 (AGT-INTENT; 2026-12: AGT-INTENT-004, 006; the AGT-INTENT-002 and 003 changes declined by the maintainer)"
+into = "AGENTIC §13 (AGT-INTENT; 2026-12: AGT-INTENT-004, 006; the AGT-INTENT-002 and 003 changes declined by the maintainer; 2027-01: AGT-INTENT-001 one-file tools, AGT-INTENT-004 the why stated as a reading, AGT-INTENT-007 a change shown whole; the v7.1.0 first-message changes to AGT-INTENT-003 put to the maintainer)"
 
 [[repo.path]]
 glob = "skills/brainstorming/builder-check-prompt.md"
@@ -123,12 +123,17 @@ into = "visual companion and its server: a tool, not rules"
 [[repo.path]]
 glob = "skills/writing-plans/SKILL.md"
 status = "integrated"
-into = "AGENTIC §14 (AGT-PLAN)"
+into = "AGENTIC §14 (AGT-PLAN; 2027-01: files by path in AGT-PLAN-001)"
 
 [[repo.path]]
 glob = "skills/executing-plans/SKILL.md"
 status = "integrated"
-into = "AGT-PLAN-005, AGT-EVID-007, AGT-BATCH-007 to AGT-BATCH-009"
+into = "AGT-PLAN-005 (2027-01: the plan's closing checks), AGT-EVID-007, AGT-BATCH-007 to AGT-BATCH-009, AGT-BATCH-010 (2027-01: branch before the first edit)"
+
+[[repo.path]]
+glob = "skills/executing-plans/scripts/*"
+status = "not-integrated"
+into = "helper scripts of the skill"
 
 [[repo.path]]
 glob = "skills/requesting-code-review/*"
@@ -158,7 +163,7 @@ into = "read in the 2026-12 review: scoped re-review of a fix round, not adapted
 [[repo.path]]
 glob = "skills/subagent-driven-development/*"
 status = "integrated"
-into = "AGENTIC §8 (AGT-BATCH-007 to AGT-BATCH-009), §9 (AGT-DEL-007 to AGT-DEL-011)"
+into = "AGENTIC §8 (AGT-BATCH-007 to AGT-BATCH-010; 2027-01: deferred findings in AGT-BATCH-007, references/branch-guard.md in AGT-BATCH-010), §9 (AGT-DEL-007 to AGT-DEL-011; 2027-01: plan goal and constraints in each brief, AGT-DEL-007)"
 
 [[repo.path]]
 glob = "skills/dispatching-parallel-agents/SKILL.md"
@@ -515,13 +520,28 @@ name = "isomatch"
 url = "https://github.com/zhengxinchang/isomatch"
 branch = "main"
 licence = "MIT"
-reviewed_commit = "27f467d02a8819b08640c97372c5b9410f77f4ed"
-reviewed_on = "2026-12-15"
+reviewed_commit = "077a462e3d18ec9c740ebc06ea8243714e52ec0e"
+reviewed_on = "2027-01-02"
 
 [[repo.path]]
 glob = "README.md"
 status = "integrated"
-into = "RNASEQ_LONGREAD (LRRNA-ASM-006 merge tolerances and outputs, LRRNA-REF-003, LRRNA-IQC-001, LRRNA-RQC-003)"
+into = "RNASEQ_LONGREAD (LRRNA-ASM-006 merge tolerances and outputs, LRRNA-REF-003, LRRNA-IQC-001, LRRNA-RQC-003); since 077a462 the README is a quick start and the details are in docs/"
+
+[[repo.path]]
+glob = "docs/merge.md"
+status = "integrated"
+into = "LRRNA-ASM-006 (tolerances, guide flanks, outputs; moved from the README at 077a462, defaults unchanged)"
+
+[[repo.path]]
+glob = "docs/classify.md"
+status = "integrated"
+into = "LRRNA-IQC-001, LRRNA-REF-003 (classification; moved from the README at 077a462)"
+
+[[repo.path]]
+glob = "docs/bench.md"
+status = "integrated"
+into = "LRRNA-RQC-003 (spike-in detection with isomatch bench)"
 
 [[repo.path]]
 glob = "src/*"

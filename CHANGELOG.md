@@ -7,6 +7,44 @@ versioned with [Semantic Versioning](https://semver.org/) as defined in `CODING_
 
 
 
+## 2027-01-02 (upstream source review of 2027-01)
+
+Adapts obra/superpowers v7.1.0 (commit `522986d`, reviewed from `22f0b46`). zhengxinchang/isomatch moved from
+`27f467d` to `077a462` without changing the defaults the long-read guide cites.
+
+### AGENTIC_GUIDELINES.md [1.12.0]
+
+#### Added
+
+- `AGT-BATCH-010` (§8, batches): a batch that commits works on a branch of its own, created before the first edit,
+  unless the user named the main branch; "go ahead" authorises the work, not where it lands (superpowers
+  `executing-plans` and `subagent-driven-development/references/branch-guard.md`).
+
+#### Changed
+
+- `AGT-INTENT-001` (§13): a new, standalone one-file tool whose missing details have obvious defaults is built
+  directly, with the defaults stated (superpowers `brainstorming`).
+- `AGT-INTENT-004` (§13): when the request and the project make the why plain, it is stated as a reading the user
+  can correct instead of asked (superpowers `brainstorming`, with its 15-to-6-of-35 test result).
+- `AGT-INTENT-007` (§13): a change that fits whole in a message is its own design: shown, approved, then made, with
+  no written design or plan (superpowers `brainstorming`).
+- `AGT-BATCH-007` (§8): the closing report, and the pull request description, also list deferred findings; the
+  version history does not recover rulings or deferred findings (superpowers `subagent-driven-development`).
+- `AGT-DEL-007` (§9): a task brief from a plan opens with the plan's goal and the constraints that bind every task
+  (superpowers `subagent-driven-development`).
+- `AGT-PLAN-001` (§14): files are named by path, not line numbers (superpowers `writing-plans`).
+- `AGT-PLAN-005` (§14): the plan's checks outside its tasks run before the final review (superpowers
+  `executing-plans`, `subagent-driven-development/references/final-review.md`).
+- §0: superpowers reviewed at commit `522986d`.
+
+MINOR: one new rule and requirements added to existing rules; no rule removed or reversed.
+
+### references
+
+- `SOURCE_REPOS.toml`: superpowers reviewed up to `522986d` and isomatch up to `077a462` (2027-01-02); `into` fields
+  updated; new paths for superpowers' `executing-plans/scripts/` and isomatch's `docs/merge.md`, `docs/classify.md`
+  and `docs/bench.md`, where the README content the guide cites now lives.
+
 ## 2026-12-27 (preambles and SCRNASEQ §10 subsections)
 
 The two items the reviews of #53 and #54 left in `TODO.md` for the domain guides. No rule changes.

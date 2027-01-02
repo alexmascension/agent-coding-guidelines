@@ -1,6 +1,6 @@
 # Agentic guidelines
 
-> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.11.1 (2026-12-25)
+> Source: <https://github.com/alexmascension/agent-coding-guidelines> · Version 1.12.0 (2027-01-02)
 >
 > Key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY** follow RFC 2119. Bracketed keys with a dagger,
 > e.g. `[Si 2025†]`, point to `STATISTICS_REFERENCES.md` (`references/` upstream, `guidelines/references/` in a
@@ -31,7 +31,7 @@ rule names a mechanism (subagents, scheduled runs, decision pages) that your age
   `guidance/CLAUDE-starter.md`, `guidance/paper-CLAUDE.md`, `guidance/handoff-CURRENT.md` and the skills
   `fable-mode`, `pre-register`, `convergence-check`, `decision-page` and `claim-fact-checker`. Others adapt the
   skills of superpowers (Jesse Vincent and Prime Radiant; <https://github.com/obra/superpowers>; MIT licence;
-  reviewed at commit `22f0b46`): `brainstorming` (§13), `writing-plans` and `executing-plans` (§14),
+  reviewed at commit `522986d`): `brainstorming` (§13), `writing-plans` and `executing-plans` (§14),
   `requesting-code-review` and `receiving-code-review` (§15), `writing-skills` with its references and the
   design note on positive instructions (§16), and `verification-before-completion`, `subagent-driven-development`,
   `dispatching-parallel-agents` and `systematic-debugging` (rules in §3, §5, §6, §8, §9 and §12). All of them were
@@ -354,11 +354,14 @@ mid-run.
 * `AGT-BATCH-007` **Within an authorised batch, settle ambiguities of implementation and record each decision as a
   ruling.** Conflicts between tasks, gaps in the plan and choices the brief leaves open are decided with the
   specification as the authority, and written to the run's ledger as `Ruling: <decision> — <reason> — <cost if wrong>`.
-  The closing report (`AGT-BATCH-004`) lists every ruling, in order. A doubt about where a file goes, or whether it is a
-  notebook or a script, is not a ruling: that step is deferred and the question recorded (`AGT-EXP-001`). Scientific
-  decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
+  The closing report (`AGT-BATCH-004`) lists every ruling, in order, and every finding deferred for later (minor review
+  findings noted, not fixed); when the work goes to a pull request, both lists go in its description. A doubt about
+  where a file goes, or whether it is a notebook or a script, is not a ruling: that step is deferred and the question
+  recorded (`AGT-EXP-001`). Scientific decisions are not rulings: they stop the batch (`AGT-BATCH-002`).
   * *Why:* a run parked on a question the agent could settle costs the user's day; a ruling costs rework the user
-    can see and undo. A ruling left out of the report is a decision made on the user's behalf in secret.
+    can see and undo. A ruling left out of the report is a decision made on the user's behalf in secret. The
+    version history recovers completed units, not rulings or deferred findings: a ledger kept in ignored scratch
+    space loses them when the workspace is cleaned.
   * *Trade-off:* some rulings will be wrong; the cost stated with each tells the user which to check first.
 * `AGT-BATCH-008` **Within an authorised batch, do not stop to ask whether to continue.** Progress goes to the
   ledger, with at most one short line of narration between steps; the user is interrupted only for what
@@ -369,6 +372,15 @@ mid-run.
   history, not from recollection.
   * *Why:* in long delegated runs, agents that lost their place have re-run entire sequences of completed work,
     the most expensive failure superpowers recorded for subagent-driven development.
+* `AGT-BATCH-010` **A batch that commits works on a branch of its own, created before the first edit, unless the user
+  named the main branch for it.** If the working copy is on `main` or `master`, create the branch (named after the
+  plan, e.g. `deseq2-covariates`) without stopping to ask, commit every unit there and name the branch in the
+  closing report. "Run the plan", "implement it" and "go ahead" authorise the work, not where it lands. Merging stays
+  with the user (`AGT-BATCH-002`).
+  * *Why:* in superpowers' tests of its plan executor, the agent committed to `main` without permission in 21 of 21
+    runs before this instruction and in none of 21 after it; a branch leaves the user a diff to review, as
+    `CODE-VCS-004` intends, instead of history to unpick.
+  * *Deviate when:* `PROJECT_CONTEXT.md` records that agents commit to the main branch directly.
 
 ## 9. Delegation to subagents
 
@@ -403,11 +415,12 @@ parallel.
     fan-out (`CODE-AGENT-005`, expensive jobs).
 * `AGT-DEL-006` **Use a subagent for substantial reading** that would otherwise fill the main context (a long
   paper, many files), not for a lookup in one or two files.
-* `AGT-DEL-007` **Construct the subagent's context; never pass the session's history.** The dispatch contains:
-  one line on where the task fits; the path of the file that holds its requirements, with exact values only
-  there; the interfaces and decisions from earlier work that it needs; the resolution of any ambiguity noticed in
-  the requirements; and the path of its report file with the report contract (`AGT-DEL-008`). Artefacts
-  (requirements, diffs, summaries of data) are handed over as files, not pasted.
+* `AGT-DEL-007` **Construct the subagent's context; never pass the session's history.** The dispatch contains: one line
+  on where the task fits; the path of the file that holds its requirements, with exact values only there, opening with
+  the goal and the constraints that bind every task when the task comes from a plan; the interfaces and decisions from
+  earlier work that it needs; the resolution of any ambiguity noticed in the requirements; and the path of its report
+  file with the report contract (`AGT-DEL-008`). Artefacts (requirements, diffs, summaries of data) are handed over as
+  files, not pasted.
   * *Why:* everything pasted into a dispatch, or printed back, stays in the orchestrator's context and is re-read
     on every later turn; pasted history buries the task, and values copied into several places diverge.
 * `AGT-DEL-008` **Workers report to a contract.** The full report goes to the named file; the reply is short: a
@@ -553,8 +566,10 @@ This section applies when the user asks for something new and open-ended (an ana
 document) and what they want, or why, is not settled. Disambiguating a defined task follows `CODE-AGENT-001`.
 
 * `AGT-INTENT-001` **Start with a private check: what do I know about what the user wants, and why?** If everything
-  that matters is in the request ("rename this column", "rerun with seed 2"), do it and say what was done. If
-  something non-trivial is missing, start the conversation this section describes.
+  that matters is in the request ("rename this column", "rerun with seed 2"), do it and say what was done. If the
+  request is a new, standalone tool that fits in one file and everything left out has an obvious default (a script
+  that converts a GTF to BED, a one-off plot of read lengths), build it and say what was built and which defaults
+  were chosen. If something non-trivial is missing, start the conversation this section describes.
   * *Why:* agents build what they believe the user wants, and that belief is usually thinner than it feels; an
     agent that knows the why makes the many unstated decisions the way the user would.
   * *Trade-off:* questions cost the user's time; the check keeps trivial requests cheap.
@@ -572,21 +587,24 @@ document) and what they want, or why, is not settled. Disambiguating a defined t
   question only when its answer would change what gets built and neither the request nor the project answers it;
   otherwise state the call and its reason as a proposal the user can correct, and go on. Process steps (writing things
   up, looking further, how to show something) are the agent's calls: make them and say so; where a file goes and whether
-  it is a notebook or a script follow `AGT-EXP-001`. Until the why is known, ask open questions with no example answers:
-  options steer people towards the agent's assumptions. Once the why is known, present a decision whose choices can be
-  named as those choices, each sketched concretely with its trade-off, and the one the agent would pick. Read from how
-  the user talks which choices of method and tool they want to make: someone who raises the how or asks about trade-offs
-  gets the options with a pick; someone who talks about outcomes is handing the how over, so make those calls and state
-  each in a line. Build each question on the last answer or on something found, say what the answer would change, and
-  when the user says "just guess", propose something concrete with its reason. Cover, as territory rather than as a
-  script: what the thing is and what makes it special; why now, and what success looks like; goals, non-goals and
-  anti-goals (what would make it a failure even if it technically works); prior art; the current state; the details the
-  user cares about; and which choices the user wants to make and which they hand over. This rhythm is for eliciting
-  intent; the questions that disambiguate a defined task are grouped (`CODE-AGENT-001`).
+  it is a notebook or a script follow `AGT-EXP-001`. When the request and the project make the why plain, state it as a
+  reading the user can correct ("I think this is for the grant figure") instead of asking; ask about the why only when
+  neither shows it, and then about the part the agent cannot see. Until the why is known, ask open questions with no
+  example answers: options steer people towards the agent's assumptions. Once the why is known, present a decision whose
+  choices can be named as those choices, each sketched concretely with its trade-off, and the one the agent would pick.
+  Read from how the user talks which choices of method and tool they want to make: someone who raises the how or asks
+  about trade-offs gets the options with a pick; someone who talks about outcomes is handing the how over, so make those
+  calls and state each in a line. Build each question on the last answer or on something found, say what the answer
+  would change, and when the user says "just guess", propose something concrete with its reason. Cover, as territory
+  rather than as a script: what the thing is and what makes it special; why now, and what success looks like; goals,
+  non-goals and anti-goals (what would make it a failure even if it technically works); prior art; the current state;
+  the details the user cares about; and which choices the user wants to make and which they hand over. This rhythm is
+  for eliciting intent; the questions that disambiguate a defined task are grouped (`CODE-AGENT-001`).
   * *Why:* in superpowers' blind-graded test conversations, asking only questions whose answer changes the build,
     asking the why first and giving named choices with a recommendation cut filler questions from 41 to 23 and
-    brought out the reason for the request before any approach in 33 of 33 conversations (28 of 33 before). The
-    evidence is one project's scenario tests with one harness; check it against the conversations observed
+    brought out the reason for the request before any approach in 33 of 33 conversations (28 of 33 before). Stating
+    a plain why as a reading, instead of asking it, lowered the opening replies that asked why from 15 of 35 to 6 of
+    35. The evidence is one project's scenario tests with one harness; check it against the conversations observed
     (`AGT-INSTR-004`).
   * *Example:* first "What will the gene list be used for?"; once the user says wet-lab validation, "a short list
     favours precision and a long one recall; for validation I would make the short one".
@@ -601,14 +619,15 @@ document) and what they want, or why, is not settled. Disambiguating a defined t
   why, in a message of its own; if the user has handed the how over, say which one will be used instead of asking.
   When only one way is sensible, say why the others do not fit, and give the design in the next message. The user's
   approval of a design shown in a message covers the approach and the design; write it up as approved.
-* `AGT-INTENT-007` **Size the work and write it down.** Say how big the work is, in plain words; the user can
-  override it. A small change gets a short written summary of what was agreed. A project gets a design that a
-  competent person in the domain could plan from without going back to the user: the intent and why; goals,
-  non-goals and anti-goals; constraints; the approaches considered, the one chosen and why; the decisions the user
-  made; and what is left to the implementer. For an analysis, the design is its analysis plan (`STAT-DES-009` in
-  `STATISTICS_GUIDELINES.md`). It goes in `PROJECT_SCOPE.md` or where `PROJECT_CONTEXT.md` says (`AGT-REP-005`).
-  If the work grows, say so and move up a size; if it is several independent projects, agree an order and treat
-  them one at a time.
+* `AGT-INTENT-007` **Size the work and write it down.** Say how big the work is, in plain words; the user can override
+  it. A change that fits whole in a message (the lines to add or edit) is its own design: show it, say why this way and
+  ask for approval; once approved, make it, test first where there is behaviour to test, with no written design and no
+  plan. A small change gets a short written summary of what was agreed. A project gets a design that a competent person
+  in the domain could plan from without going back to the user: the intent and why; goals, non-goals and anti-goals;
+  constraints; the approaches considered, the one chosen and why; the decisions the user made; and what is left to the
+  implementer. For an analysis, the design is its analysis plan (`STAT-DES-009` in `STATISTICS_GUIDELINES.md`). It goes
+  in `PROJECT_SCOPE.md` or where `PROJECT_CONTEXT.md` says (`AGT-REP-005`). If the work grows, say so and move up a
+  size; if it is several independent projects, agree an order and treat them one at a time.
 * `AGT-INTENT-008` **Check a project's design with a fresh reader before handing it over.** A reviewer with a fresh
   context, playing a competent implementer in the domain who cannot talk to the user, lists the questions it would
   still need answered where a wrong guess would matter, most important first. Sort them: already answered (put the
@@ -639,6 +658,7 @@ A plan turns an approved design into tasks that another agent, or a later sessio
   or command with its expected result). Constraints that bind every task (versions, genome build and annotation
   release, naming rules) are copied once, verbatim, at the top. A line that decides nothing ("TBD", "handle edge
   cases") is a gap; a function body that the signature and the test already determine is a transcript.
+  Files are named by path, not by line numbers, which earlier tasks make stale.
   * *Why:* an implementer that sees only its task can reconstruct anything except the decisions; a plan longer
     than the code it describes has written the code instead.
 * `AGT-PLAN-002` **Tasks are the smallest units that carry their own check and are worth reviewing separately**;
@@ -654,6 +674,9 @@ A plan turns an approved design into tasks that another agent, or a later sessio
   `AGT-PLAN-003` are in place. Fix what the review finds, then hand the plan over.
 * `AGT-PLAN-005` **Execute from the plan, not from memory.** Read each task's text before doing it
   (`AGT-EVID-007`); a departure from the plan is recorded as a ruling (`AGT-BATCH-007`), never made silently.
+  After the last task, run the checks the plan names outside its tasks (closing checks, an end-to-end run on the
+  full sample sheet), comparing each expected result, before the final review; notes about writing or handing over
+  the plan are not steps.
 
 ## 15. Reviews
 
